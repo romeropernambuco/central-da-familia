@@ -5,7 +5,18 @@ import { nomeInformado } from '../../lib/nomePessoa'
 import { Conferencia } from '../../componentes/Conferencia'
 import { ChevronDown } from 'lucide-react'
 import { nomesPrivados, textoDeAgente } from '../../lib/textoAgente'
-import { lazy, Suspense, memo, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  Fragment,
+  lazy,
+  Suspense,
+  memo,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { useOlhoApp, useSessaoAtual } from '../../app/contexto'
 import { useEscritorio } from '../../app/useDados2'
 import { useInsightsDaAba } from '../../app/useInsightsDaAba'
@@ -201,6 +212,14 @@ function AgenteAutorizado({ rota, semCena }: { rota: Rota; semCena?: boolean }) 
   }, [])
   const [aberto, setAberto] = useState(false)
   const [celebrando, setCelebrando] = useState<{ funcionario: string } | null>(null)
+  // Toque no boneco: quem foi tocado acena; se for o colega da sala, abre a ficha curta dele.
+  const [colega, setColega] = useState<{ id: string; tarefas: boolean } | null>(null)
+  const [aceno, setAceno] = useState<string | null>(null)
+  useEffect(() => {
+    if (!aceno) return
+    const timer = setTimeout(() => setAceno(null), 1400)
+    return () => clearTimeout(timer)
+  }, [aceno])
   const elencoBase = elencoDaAba({ rota, papel: familia!.papel, ehDono: !!sessao?.dono, subaba })
   const idCanonico = (id: string) => APELIDO_BANCO[id] || id
   const primeira = insights.primeiraPerguntaInicio
@@ -385,14 +404,16 @@ function AgenteAutorizado({ rota, semCena }: { rota: Rota; semCena?: boolean }) 
   }, [chaveVisita, p?.id, conferindo, falhou])
   const funcionarios = ids.map(id => ({
     id,
-    estado: (id === m.id
-      ? estado
-      : celebrando?.funcionario === id
-        ? 'resolvido'
-        : e?.funcionarios.find(f => f.id === id)?.estado === 'trabalhando' ||
-            e?.trabalhando?.some(t => t.funcionario === id)
-          ? 'trabalhando'
-          : 'parado') as EstadoAgente,
+    estado: (id === aceno
+      ? 'resolvido'
+      : id === m.id
+        ? estado
+        : celebrando?.funcionario === id
+          ? 'resolvido'
+          : e?.funcionarios.find(f => f.id === id)?.estado === 'trabalhando' ||
+              e?.trabalhando?.some(t => t.funcionario === id)
+            ? 'trabalhando'
+            : 'parado') as EstadoAgente,
   }))
   const descricao =
     'Escritório ilustrativo com ' +
@@ -405,6 +426,37 @@ function AgenteAutorizado({ rota, semCena }: { rota: Rota; semCena?: boolean }) 
         ? 'Acompanha seu próprio ponto.'
         : 'Acompanha as tarefas da casa, sem valores em dinheiro.'
       : m.papel
+  const COM_CADASTRO = ['cartao', 'fiscal', 'guardado', 'tesoureiro', 'secretaria', 'contador']
+  const mc = colega && colega.id !== m.id && ids.includes(colega.id) ? EQUIPE.find(x => x.id === colega.id) : undefined
+  const fc = mc && e?.funcionarios.find(x => x.id === mc.id)
+  const papelColega = !mc
+    ? ''
+    : restrito && rota === 'casa'
+      ? mc.id === 'presenca'
+        ? 'Acompanha seu próprio ponto.'
+        : 'Acompanha as tarefas da casa, sem valores em dinheiro.'
+      : mc.papel
+  const falaColega = !mc
+    ? ''
+    : !restrito && fc?.frase && fc.frase !== papelColega
+      ? fc.trechosPrivados
+        ? textoDeAgente(fc.frase, fc.trechosPrivados, oculto)
+        : textoPrivado(fc.frase, oculto)
+      : CONVITE[mc.id] || 'Estou por aqui. Quer ver o que eu cuido?'
+  const tocar = (tocado: string) => {
+    if (!ids.includes(tocado)) return
+    setAceno(tocado)
+    if (tocado !== m.id) {
+      setColega(c => (c?.id === tocado ? null : { id: tocado, tarefas: false }))
+      return
+    }
+    setColega(null)
+    if (!conversa) alternarConversa()
+    else setAberto(a => !a)
+  }
+  const tocarAtual = useRef(tocar)
+  tocarAtual.current = tocar
+  const aoTocarBoneco = useCallback((tocado: string) => tocarAtual.current(tocado), [])
   return (
     <section
       className={
@@ -422,6 +474,7 @@ function AgenteAutorizado({ rota, semCena }: { rota: Rota; semCena?: boolean }) 
             sala={elenco.sala}
             estado={estado}
             funcionarios={funcionarios}
+            aoTocar={aoTocarBoneco}
           />
         )}
         <header className="agente-aba-cabecalho">
@@ -435,8 +488,20 @@ function AgenteAutorizado({ rota, semCena }: { rota: Rota; semCena?: boolean }) 
               Com{' '}
               {ids
                 .filter(id => id !== m.id)
-                .map(id => EQUIPE.find(m => m.id === id)!.nome)
-                .join(', ')}
+                .map((id, i) => (
+                  <Fragment key={id}>
+                    {i > 0 && ', '}
+                    <button
+                      type="button"
+                      className="agente-colega-botao"
+                      aria-expanded={mc?.id === id}
+                      aria-controls={painel + '-colega'}
+                      onClick={() => tocar(id)}
+                    >
+                      {EQUIPE.find(m => m.id === id)!.nome}
+                    </button>
+                  </Fragment>
+                ))}
             </small>
           )}
           {api.modo === 'exemplo' && (
@@ -515,6 +580,42 @@ function AgenteAutorizado({ rota, semCena }: { rota: Rota; semCena?: boolean }) 
           <Icone desenho={ChevronDown} aria-hidden="true" />
         </button>
       </div>
+      <div id={painel + '-colega'} className="agente-colega" hidden={!mc}>
+        {mc && (
+          <>
+            <p className="agente-colega-quem">
+              <b>{mc.nome}</b>
+              <small>{papelColega}</small>
+            </p>
+            <p className="agente-colega-fala">{falaColega}</p>
+            <div className="agente-colega-acoes">
+              <button
+                type="button"
+                className="btn ghost"
+                aria-expanded={colega!.tarefas}
+                onClick={() => setColega({ id: mc.id, tarefas: !colega!.tarefas })}
+              >
+                <Icone nome="escritorio" />
+                {COM_CADASTRO.includes(mc.id) ? 'Ver tarefas' : 'Ver resumo'}
+              </button>
+              <button type="button" className="btn ghost" onClick={() => setColega(null)}>
+                Fechar
+              </button>
+            </div>
+            {colega!.tarefas && (
+              <Suspense fallback={<Carregando />}>
+                {restrito && rota === 'casa' && mc.id !== 'fiscal' ? (
+                  <p>Consulte suas tarefas na Casa. A lista e o gás ficam nas opções desta tela.</p>
+                ) : COM_CADASTRO.includes(mc.id) ? (
+                  <Cadastro id={mc.id} />
+                ) : (
+                  <NumerosAba id={mc.id} fechar={() => setColega({ id: mc.id, tarefas: false })} />
+                )}
+              </Suspense>
+            )}
+          </>
+        )}
+      </div>
       <div id={painel} hidden={!aberto}>
         {aberto && (
           <Suspense fallback={<Carregando />}>
@@ -557,7 +658,9 @@ export const MiniAgente = memo(function MiniAgente({
   estado = 'trabalhando',
   funcionarios,
   conferencia,
+  aoTocar,
 }: {
+  aoTocar?: (id: string) => void
   conferencia?: 'erro' | 'buscando'
   id: string
   sala: SalaEquipe
@@ -571,6 +674,8 @@ export const MiniAgente = memo(function MiniAgente({
   const estados = JSON.stringify(pessoas)
   const estadoAtual = useRef(pessoas)
   estadoAtual.current = pessoas
+  const toque = useRef(aoTocar)
+  toque.current = aoTocar
   const [lista, setLista] = useState(false)
   const [visivel, setVisivel] = useState(() => typeof IntersectionObserver === 'undefined')
   useEffect(() => {
@@ -618,7 +723,7 @@ export const MiniAgente = memo(function MiniAgente({
           funcionarios: estadoAtual.current.map(p => ({ id: p.id, sala, estado: 'trabalhando' as const })),
           etiqueta: () => null,
           placa: () => null,
-          aoTocar() {},
+          aoTocar: (tocado: string) => toque.current?.(tocado),
           escuro: escuroAgora(),
           celular: () => true,
           hora: () => 12,
@@ -674,7 +779,7 @@ export const MiniAgente = memo(function MiniAgente({
           }[estado]}
     </span>
   ) : (
-    <div className="cena3d mini-agente" ref={caixa} aria-hidden="true">
+    <div className={'cena3d mini-agente' + (aoTocar ? ' toca' : '')} ref={caixa} aria-hidden="true">
       {!visivel && (
         <span className="cena3d-espera">
           <Icone nome="escritorio" />

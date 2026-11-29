@@ -579,6 +579,10 @@ export function Desejos() {
             Guardar na lista
           </Botao>
         </section>
+        {/* No computador as viagens sobem para a coluna do formulário; no celular continuam depois da lista */}
+        <div className="sobe-no-computador">
+          <ViagensPlanejadas />
+        </div>
       </div>
       <div className="col">
         <section className="card" aria-labelledby="dLista" data-secao="desejo">
@@ -724,7 +728,6 @@ export function Desejos() {
             </p>
           )}
         </section>
-        <ViagensPlanejadas />
       </div>
     </div>
   )

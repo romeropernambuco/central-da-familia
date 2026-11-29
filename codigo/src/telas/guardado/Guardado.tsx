@@ -372,6 +372,10 @@ export function Guardado() {
               </>
             )}
           </section>
+          {/* No computador os imóveis sobem para a coluna do gráfico; no celular continuam depois do dinheiro na rua */}
+          <div className="sobe-no-computador">
+            <Imoveis aplicado={g.total} />
+          </div>
         </div>
         <div className="col">
           <section className="card" aria-labelledby="gApps" data-secao="aplicacoes">
@@ -439,12 +443,13 @@ export function Guardado() {
           </section>
           {/* RODADA_PATRIMONIO: imóveis dentro do Guardado (só o casal; o bloco some pra filha e equipe) */}
           <DinheiroNaRua taxaAno={g.cdi_usado.pct_ano} aplicacoes={g.aplicacoes} />
-          <Imoveis aplicado={g.total} />
-          {saida && saida.avisos_fgc.length > 0 && <AvisoFGC avisos={saida.avisos_fgc} />}
-          <p className="sub guard-taxa">
-            <Icone desenho={Droplets} aria-hidden="true" />
-            <span>{taxaTexto(g)}</span>
-          </p>
+          <div className="fica-por-ultimo">
+            {saida && saida.avisos_fgc.length > 0 && <AvisoFGC avisos={saida.avisos_fgc} />}
+            <p className="sub guard-taxa">
+              <Icone desenho={Droplets} aria-hidden="true" />
+              <span>{taxaTexto(g)}</span>
+            </p>
+          </div>
         </div>
       </div>
 

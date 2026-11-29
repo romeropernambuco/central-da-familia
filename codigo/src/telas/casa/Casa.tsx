@@ -194,69 +194,8 @@ function Feira() {
     <div className="tela-larga">
       <div className="col">
         <FalhaConfig m={falhaLista} />
-        {casal && (
-          <section className="card" aria-labelledby="fHoje">
-            <div className="card-h">
-              <h2 id="fHoje">
-                <Icone desenho={Users} aria-hidden="true" />
-                Hoje, {diaSemana(hoje)} {dataCurta(hoje)}
-              </h2>
-            </div>
-            <p className="sub" style={{ marginTop: -8, marginBottom: 12 }}>
-              quem veio e o que saiu para casa
-            </p>
-            <div className="duas">
-              <div>
-                <p className="lbl">Quem veio</p>
-                {nomes.length ? (
-                  <div className="pills" style={{ marginTop: 8 }}>
-                    {nomes.map((n, i) =>
-                      nomeInformado(n) ? (
-                        <button
-                          key={n}
-                          type="button"
-                          className="pill"
-                          aria-pressed={veio.includes(n)}
-                          onClick={() => togglePres(n)}
-                        >
-                          {veio.includes(n) && <Icone desenho={Check} />}
-                          {textoPrivado(n)}
-                        </button>
-                      ) : (
-                        <NomeDaPessoa key={i} pessoa={{ tipo: 'assessor', id: folha.pessoas[i]?.id || '', nome: n }} />
-                      ),
-                    )}
-                  </div>
-                ) : (
-                  <p className="sub" style={{ marginTop: 6 }}>
-                    <Icone nome="assessor" /> Nenhum Assessor da Casa cadastrado.
-                  </p>
-                )}
-                {Object.entries(ponto[hoje] || {}).map(([n, h]) => (
-                  <p key={textoPrivado(n)} className="sub" style={{ marginTop: 6 }}>
-                    <NomeDaPessoa pessoa={{ tipo: 'membro', id: `ponto:${hoje}:${n}`, nome: n }} />: chegou{' '}
-                    {h.chegou || 'sem hora'}
-                    {h.saiu ? `, saiu ${h.saiu}` : ''}
-                  </p>
-                ))}
-              </div>
-              <div>
-                <p className="lbl">O que saiu</p>
-                {leitura.carregando || leitura.erro || !leitura.dado ? (
-                  <Conferencia erro={!!leitura.erro} repetir={leitura.repetir} />
-                ) : (
-                  <>
-                    <Din v={saiuHoje} tam="mid" />
-                    <p className="sub">{saiuHoje ? 'em compras da casa hoje' : 'nenhuma compra hoje'}</p>
-                  </>
-                )}
-              </div>
-            </div>
-          </section>
-        )}
-
         {feira && !equipe && (
-          <section className="card aba-destaque" aria-labelledby="fSem">
+          <section className="card aba-destaque cel-1" aria-labelledby="fSem">
             <div className="card-h">
               <h2 id="fSem">
                 <Icone nome="casa" />
@@ -341,10 +280,136 @@ function Feira() {
             </button>
           </section>
         )}
+        {casal && (
+          <section className="card cel-3" aria-labelledby="fEq">
+            <div className="card-h">
+              <h2 id="fEq">
+                <Icone nome="assessor" />
+                Assessores da Casa
+              </h2>
+            </div>
+            <p className="sub" style={{ marginBottom: 10 }}>
+              Cada Assessor da Casa entra com um convite e um código de 4 números. O acesso permite cuidar da Casa, sem
+              ver valores de dinheiro.
+            </p>
+            {folha.pessoas.length ? (
+              folha.pessoas.map(p => (
+                <div key={p.id} className="li" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}>
+                  <span className="m">
+                    <b>
+                      <Icone nome="assessor" />{' '}
+                      <NomeDaPessoa editar pessoa={{ tipo: 'assessor', id: p.id, nome: p.nome, funcao: p.funcao }} />
+                    </b>
+                    <small>
+                      {textoPrivado(p.funcao || 'Função não informada')}
+                      {p.celular && <> · {textoPrivado(p.celular)}</>}
+                    </small>
+                  </span>
+                  <button
+                    className="btn sm line"
+                    type="button"
+                    disabled={gerando}
+                    onClick={async () => {
+                      setGerando(true)
+                      await tentar(async () => {
+                        const r = await api.convidar(familia!.id, 'equipe', p.nome)
+                        // o link leva o id do convite; o código de 4 números vai separado. Sem os 2, ninguém entra.
+                        if (!r.codigo_4_digitos || !r.convite)
+                          throw new Error('Não foi possível gerar o convite. Tente novamente.')
+                        setCod({
+                          nome: p.nome,
+                          codigo: r.codigo_4_digitos,
+                          link: linkEquipe(location.origin + location.pathname + location.search, r.convite),
+                        })
+                      })
+                      setGerando(false)
+                    }}
+                  >
+                    <Icone desenho={KeyRound} />
+                    Gerar código
+                  </button>
+                </div>
+              ))
+            ) : (
+              <EstadoVazio
+                ilustracao="AssessorDaCasa"
+                titulo="Quem cuida da Casa?"
+                frase="Cadastre um Assessor da Casa para gerar o convite."
+              />
+            )}
+            <button className="btn line" type="button" onClick={() => setCadastro(true)}>
+              <Icone desenho={Plus} />
+              Cadastrar Assessor da Casa
+            </button>
+            <p className="sub" style={{ marginTop: 10 }}>
+              Renovação de convite e desligamento de acesso ainda não estão disponíveis.
+            </p>
+          </section>
+        )}
       </div>
 
       <div className="col">
-        <section className="card" aria-labelledby="fLista">
+        {casal && (
+          <section className="card" aria-labelledby="fHoje">
+            <div className="card-h">
+              <h2 id="fHoje">
+                <Icone desenho={Users} aria-hidden="true" />
+                Hoje, {diaSemana(hoje)} {dataCurta(hoje)}
+              </h2>
+            </div>
+            <p className="sub" style={{ marginTop: -8, marginBottom: 12 }}>
+              quem veio e o que saiu para casa
+            </p>
+            <div className="duas">
+              <div>
+                <p className="lbl">Quem veio</p>
+                {nomes.length ? (
+                  <div className="pills" style={{ marginTop: 8 }}>
+                    {nomes.map((n, i) =>
+                      nomeInformado(n) ? (
+                        <button
+                          key={n}
+                          type="button"
+                          className="pill"
+                          aria-pressed={veio.includes(n)}
+                          onClick={() => togglePres(n)}
+                        >
+                          {veio.includes(n) && <Icone desenho={Check} />}
+                          {textoPrivado(n)}
+                        </button>
+                      ) : (
+                        <NomeDaPessoa key={i} pessoa={{ tipo: 'assessor', id: folha.pessoas[i]?.id || '', nome: n }} />
+                      ),
+                    )}
+                  </div>
+                ) : (
+                  <p className="sub" style={{ marginTop: 6 }}>
+                    <Icone nome="assessor" /> Nenhum Assessor da Casa cadastrado.
+                  </p>
+                )}
+                {Object.entries(ponto[hoje] || {}).map(([n, h]) => (
+                  <p key={textoPrivado(n)} className="sub" style={{ marginTop: 6 }}>
+                    <NomeDaPessoa pessoa={{ tipo: 'membro', id: `ponto:${hoje}:${n}`, nome: n }} />: chegou{' '}
+                    {h.chegou || 'sem hora'}
+                    {h.saiu ? `, saiu ${h.saiu}` : ''}
+                  </p>
+                ))}
+              </div>
+              <div>
+                <p className="lbl">O que saiu</p>
+                {leitura.carregando || leitura.erro || !leitura.dado ? (
+                  <Conferencia erro={!!leitura.erro} repetir={leitura.repetir} />
+                ) : (
+                  <>
+                    <Din v={saiuHoje} tam="mid" />
+                    <p className="sub">{saiuHoje ? 'em compras da casa hoje' : 'nenhuma compra hoje'}</p>
+                  </>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+        <section className="card cel-2" aria-labelledby="fLista">
           <div className="card-h">
             <h2 id="fLista">
               <Icone nome="casa" />
@@ -412,73 +477,6 @@ function Feira() {
             </button>
           </form>
         </section>
-
-        {casal && (
-          <section className="card" aria-labelledby="fEq">
-            <div className="card-h">
-              <h2 id="fEq">
-                <Icone nome="assessor" />
-                Assessores da Casa
-              </h2>
-            </div>
-            <p className="sub" style={{ marginBottom: 10 }}>
-              Cada Assessor da Casa entra com um convite e um código de 4 números. O acesso permite cuidar da Casa, sem
-              ver valores de dinheiro.
-            </p>
-            {folha.pessoas.length ? (
-              folha.pessoas.map(p => (
-                <div key={p.id} className="li" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}>
-                  <span className="m">
-                    <b>
-                      <Icone nome="assessor" />{' '}
-                      <NomeDaPessoa editar pessoa={{ tipo: 'assessor', id: p.id, nome: p.nome, funcao: p.funcao }} />
-                    </b>
-                    <small>
-                      {textoPrivado(p.funcao || 'Função não informada')}
-                      {p.celular && <> · {textoPrivado(p.celular)}</>}
-                    </small>
-                  </span>
-                  <button
-                    className="btn sm line"
-                    type="button"
-                    disabled={gerando}
-                    onClick={async () => {
-                      setGerando(true)
-                      await tentar(async () => {
-                        const r = await api.convidar(familia!.id, 'equipe', p.nome)
-                        // o link leva o id do convite; o código de 4 números vai separado. Sem os 2, ninguém entra.
-                        if (!r.codigo_4_digitos || !r.convite)
-                          throw new Error('Não foi possível gerar o convite. Tente novamente.')
-                        setCod({
-                          nome: p.nome,
-                          codigo: r.codigo_4_digitos,
-                          link: linkEquipe(location.origin + location.pathname + location.search, r.convite),
-                        })
-                      })
-                      setGerando(false)
-                    }}
-                  >
-                    <Icone desenho={KeyRound} />
-                    Gerar código
-                  </button>
-                </div>
-              ))
-            ) : (
-              <EstadoVazio
-                ilustracao="AssessorDaCasa"
-                titulo="Quem cuida da Casa?"
-                frase="Cadastre um Assessor da Casa para gerar o convite."
-              />
-            )}
-            <button className="btn line" type="button" onClick={() => setCadastro(true)}>
-              <Icone desenho={Plus} />
-              Cadastrar Assessor da Casa
-            </button>
-            <p className="sub" style={{ marginTop: 10 }}>
-              Renovação de convite e desligamento de acesso ainda não estão disponíveis.
-            </p>
-          </section>
-        )}
       </div>
       {cadastro && (
         <CadastroAssessor
