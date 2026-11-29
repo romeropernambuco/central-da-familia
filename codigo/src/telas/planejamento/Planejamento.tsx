@@ -282,6 +282,93 @@ export function Planejamento() {
           {/* E7 (F8): no mês do reajuste, o teto novo pela inflação; vale com os 2 aprovando */}
           {casal && <Reajuste envelopes={resumo.envelopes} mudaLimite={mudaLimite} />}
         </section>
+        {/* no computador ficam ao lado das rendas, para a coluna não sobrar vazia; no celular continuam no fim (ordem pelo estilo) */}
+        <div className="plan-resto">
+          {/* contas que vêm uma vez por ano (IPTU, IPVA...): o app diz quanto separar e o Contador lembra */}
+          <ContasDoAno />
+
+          <section className="card" aria-labelledby="pMet">
+            <div className="card-h">
+              <h2 id="pMet">
+                <Icone desenho={Target} aria-hidden="true" />
+                Metas
+              </h2>
+              {casal && (
+                <button className="lnk" type="button" onClick={() => setForm('meta')}>
+                  <Icone desenho={Plus} />
+                  Meta
+                </button>
+              )}
+            </div>
+            {metas.map(m => (
+              <div key={m.id} style={{ padding: '8px 0' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                  <b>{textoPrivado(m.nome)}</b>
+                  <span className="sub">
+                    <Din v={m.guardado} /> de {reais(m.valor)}
+                  </span>
+                </div>
+                <div className="meter ok" style={{ marginTop: 6 }} aria-hidden="true">
+                  <i style={{ width: (oculto ? 0 : Math.min(100, (m.guardado / (m.valor || 1)) * 100)) + '%' }} />
+                </div>
+              </div>
+            ))}
+            {!metas.length && metasLidas && (
+              <>
+                <EstadoVazio
+                  ilustracao="Plano2029"
+                  titulo="Cada passo conta"
+                  frase="Nenhuma meta. Ex.: viagem de julho, material escolar."
+                />
+              </>
+            )}
+          </section>
+
+          {meses.length > 0 && (
+            <section className="card" aria-labelledby="pPrev">
+              <div className="card-h">
+                <h2 id="pPrev">Próximos meses</h2>
+              </div>
+              <p className="sub" style={{ marginBottom: 8 }}>
+                O que sobra do salário depois dos limites e das faturas do cartão.
+              </p>
+              {meses.map(m => {
+                // E2: a conta é da família, então entram as faturas de todos os cartões
+                const fat = centavos(faturas.filter(f => f.mes === m).reduce((s, f) => s + f.total, 0))
+                const s = centavos(renda - limites - fat)
+                return (
+                  <div key={m} className="fat prev">
+                    <span>{mesCurto(m)}</span>
+                    <span className="sub">faturas {reais(fat)}</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      {oculto || s >= 0 ? (
+                        <Din v={s} />
+                      ) : (
+                        <span className="din-warn" title="passa da renda">
+                          passa <Din v={-s} />
+                        </span>
+                      )}
+                      <Qm
+                        titulo={`Previsão de ${mesCurto(m)}`}
+                        linhas={[
+                          { linha: sozinho ? 'Rendas' : 'Rendas da família', valor: renda },
+                          { linha: sozinho ? 'Limites' : 'Limites de todos e da Casa', valor: -limites },
+                          {
+                            linha: sozinho
+                              ? 'Já comprometido nas suas faturas'
+                              : 'Já comprometido nas faturas da família',
+                            valor: -fat,
+                          },
+                          { linha: 'Sobra prevista', valor: s },
+                        ]}
+                      />
+                    </span>
+                  </div>
+                )
+              })}
+            </section>
+          )}
+        </div>
       </div>
       <div className="col">
         <section className="card" aria-labelledby="pRen">
@@ -479,91 +566,6 @@ export function Planejamento() {
 
         {/* E5: recebimentos com data, dentro do Planejamento (sem tela nova) */}
         <Recebimentos />
-
-        {/* contas que vêm uma vez por ano (IPTU, IPVA...): o app diz quanto separar e o Contador lembra */}
-        <ContasDoAno />
-
-        <section className="card" aria-labelledby="pMet">
-          <div className="card-h">
-            <h2 id="pMet">
-              <Icone desenho={Target} aria-hidden="true" />
-              Metas
-            </h2>
-            {casal && (
-              <button className="lnk" type="button" onClick={() => setForm('meta')}>
-                <Icone desenho={Plus} />
-                Meta
-              </button>
-            )}
-          </div>
-          {metas.map(m => (
-            <div key={m.id} style={{ padding: '8px 0' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                <b>{textoPrivado(m.nome)}</b>
-                <span className="sub">
-                  <Din v={m.guardado} /> de {reais(m.valor)}
-                </span>
-              </div>
-              <div className="meter ok" style={{ marginTop: 6 }} aria-hidden="true">
-                <i style={{ width: (oculto ? 0 : Math.min(100, (m.guardado / (m.valor || 1)) * 100)) + '%' }} />
-              </div>
-            </div>
-          ))}
-          {!metas.length && metasLidas && (
-            <>
-              <EstadoVazio
-                ilustracao="Plano2029"
-                titulo="Cada passo conta"
-                frase="Nenhuma meta. Ex.: viagem de julho, material escolar."
-              />
-            </>
-          )}
-        </section>
-
-        {meses.length > 0 && (
-          <section className="card" aria-labelledby="pPrev">
-            <div className="card-h">
-              <h2 id="pPrev">Próximos meses</h2>
-            </div>
-            <p className="sub" style={{ marginBottom: 8 }}>
-              O que sobra do salário depois dos limites e das faturas do cartão.
-            </p>
-            {meses.map(m => {
-              // E2: a conta é da família, então entram as faturas de todos os cartões
-              const fat = centavos(faturas.filter(f => f.mes === m).reduce((s, f) => s + f.total, 0))
-              const s = centavos(renda - limites - fat)
-              return (
-                <div key={m} className="fat prev">
-                  <span>{mesCurto(m)}</span>
-                  <span className="sub">faturas {reais(fat)}</span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    {oculto || s >= 0 ? (
-                      <Din v={s} />
-                    ) : (
-                      <span className="din-warn" title="passa da renda">
-                        passa <Din v={-s} />
-                      </span>
-                    )}
-                    <Qm
-                      titulo={`Previsão de ${mesCurto(m)}`}
-                      linhas={[
-                        { linha: sozinho ? 'Rendas' : 'Rendas da família', valor: renda },
-                        { linha: sozinho ? 'Limites' : 'Limites de todos e da Casa', valor: -limites },
-                        {
-                          linha: sozinho
-                            ? 'Já comprometido nas suas faturas'
-                            : 'Já comprometido nas faturas da família',
-                          valor: -fat,
-                        },
-                        { linha: 'Sobra prevista', valor: s },
-                      ]}
-                    />
-                  </span>
-                </div>
-              )
-            })}
-          </section>
-        )}
       </div>
       {form && (
         <Sheet titulo={form === 'renda' ? 'Nova renda' : 'Nova meta'} fechar={() => setForm(null)}>

@@ -22,4 +22,20 @@
 /* Guardado: o patrimônio total numa linha só, sem quebrar o número no meio */
 .central-app .imoveis .imo-total{grid-template-columns:1fr 1fr;margin-top:12px}
 .central-app .imoveis .imo-total>.tot{grid-column:1/-1}
-.central-app .imoveis .imo-total .din{white-space:nowrap;overflow-wrap:normal}
+.central-app .imoveis .imo-total .din{white-space:nowrap;overflow-wrap:normal}/* Planejamento: Contas do ano, Metas e Próximos meses sobem para a coluna da esquerda no computador; no celular a ordem é a de sempre */
+.central-app .f30-planejamento .plan-resto{display:grid;gap:16px;min-width:0}
+@media(max-width:899px){.central-app .f30-planejamento{display:flex;flex-direction:column}.central-app .f30-planejamento>.col{display:contents}.central-app .f30-planejamento>.col>.plan-resto{order:1}}
+/* Planejamento: nos cenários o número acompanha a frase, sem quebrar no meio nem gritar */
+.central-app .f30-cenarios .din{font-size:1.15em;white-space:nowrap}
+.central-app .f30-cenarios>div[aria-current]>p:first-child{font-weight:600}
+/* A etiqueta do cenário tem o tamanho do texto, não a largura do cartão */
+.central-app .card>.chip{justify-self:start;width:fit-content}
+/* Cartões: no computador o botão de conferir fica na própria linha da fatura */
+@media(min-width:700px){
+#main .aba-conteudo .lista-conferencia>li{grid-template-columns:auto minmax(0,1fr) auto auto}
+#main .aba-conteudo .lista-conferencia .btn{grid-column:auto;margin:0 0 0 12px}
+}
+/* Desejos: o campo do valor ocupa a linha inteira, como os outros campos do formulário */
+.central-app .f30-desejos .campo>.inp-rs{width:100%;max-width:none;justify-self:stretch;margin-inline-start:0}
+/* "Editar nome" também não cola no que vem depois */
+.central-app .nome-pessoa.lnk{margin-inline-end:6px}
