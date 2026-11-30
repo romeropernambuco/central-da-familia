@@ -44,7 +44,11 @@ a{color:inherit}
 .mark{width:32px;height:32px;border-radius:8px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;flex:none}
 .top h1{font-size:18px;line-height:1.2}
 .sub{color:var(--muted);font-size:13px}
-.top .volta{margin-left:auto;font-size:13px;color:var(--muted)}
+/* menu da Central: o mesmo nas 2 abas */
+.abas{display:flex;gap:4px;border-bottom:1px solid var(--border)}
+.abas a{padding:11px 12px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.abas a:hover{color:var(--text)}
+.abas a[aria-current="page"]{color:var(--text);border-bottom-color:var(--text)}
 
 .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
 .col{display:grid;gap:16px;min-width:0}
@@ -121,13 +125,13 @@ tr.oferta+tr td{border-top:1px solid var(--border)}
 </style>
 
 <div class="wrap">
+  <nav class="abas" aria-label="Abas da Central da Família" id="abas" hidden><a href="../parcelas/">Parcelas</a><a href="./" aria-current="page">Milhas</a></nav>
   <header class="top">
     <div class="mark"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.800 6.200c-.5-.1-.9.1-1.100.5l-.3.5c-.2.5-.1 1 .3 1.300L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.500 5.300c.3.4.8.5 1.300.3l.5-.2c.4-.3.6-.7.5-1.200z"/></svg></div>
     <div>
       <h1>Milhas ou dinheiro</h1>
       <p class="sub">Central da Família</p>
     </div>
-    <a class="volta" href="../parcelas/" hidden>Parcelas</a>
   </header>
 
   <div class="grid">
@@ -299,7 +303,7 @@ function gravar(){clearTimeout(t);t=setTimeout(function(){
 function salvo(msg){el.textContent=msg+" ";var b=document.createElement("button");b.type="button";b.className="lk";b.textContent="Sair desta conta";
   b.onclick=function(){sb.auth.signOut().finally(function(){location.reload()})};el.appendChild(b)}
 function carregar(){$("conta").hidden=true;
-  sb.from("pessoas").select("papel").maybeSingle().then(function(r){if(r.data&&r.data.papel==="romero"){var v=document.querySelector(".volta");if(v)v.hidden=false}},function(){});
+  sb.from("pessoas").select("papel").maybeSingle().then(function(r){if(r.data&&r.data.papel==="romero"){$("abas").hidden=false}},function(){});
   return sb.from("docs").select("dados").eq("painel","milhas").eq("colecao","config").eq("doc_id","milheiros").maybeSingle().then(function(q){
     if(q.error){salvo("Não deu para ler a conta da família agora. Usando o que está neste aparelho.");return}
     M.aoMudar=gravar;

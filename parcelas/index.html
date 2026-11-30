@@ -46,6 +46,12 @@ button{cursor:pointer}
 h1,h2,h3{margin:0;font-weight:500;text-wrap:balance}
 p{margin:0}
 
+/* menu da Central: o mesmo nas 2 abas */
+.abas{display:flex;gap:4px;border-bottom:1px solid var(--border)}
+.abas a{padding:11px 12px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.abas a:hover{color:var(--text)}
+.abas a[aria-current="page"]{color:var(--text);border-bottom-color:var(--text)}
+
 /* topo */
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
@@ -203,6 +209,7 @@ details.more summary::-webkit-details-marker{display:none}
 </style>
 
 <div class="wrap">
+  <nav class="abas" aria-label="Abas da Central da Família" style="margin-bottom:16px"><a href="./" aria-current="page">Parcelas</a><a href="../milhas/">Milhas</a></nav>
   <header class="top">
     <div class="brand">
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="var(--text)"/><rect x="7" y="9" width="18" height="3" rx="1.5" fill="var(--surface)"/><rect x="7" y="14.5" width="12" height="3" rx="1.5" fill="var(--hue)"/><rect x="7" y="20" width="7" height="3" rx="1.5" fill="var(--surface)" opacity=".6"/></svg>
