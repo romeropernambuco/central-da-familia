@@ -72,7 +72,7 @@ Calculadora que traduz milhas em reais e diz se a passagem vale em milhas ou em 
 
 ## Pendências
 
-- Andreza ainda não tem conta na Central: sem ela, o milheiro dela fica salvo só no celular dela. Criar com `criar_acesso` quando tiver o e-mail.
+- Andreza tem conta desde 30/11/2026 (papel `andreza`). A tela de entrar só existe no Parcelas, que ela não vê: falta uma tela de entrar na aba de milhas.
 
 - Migrar Orçamento da Andreza e Feira da Casa (precisa do e-mail da Andreza e do Jobson).
 - Rotinas "atualiza a Central" e "fecha o mês" ainda leem o painel antigo do Parcelas; trocar pra ler `parcelas / resumo / atual` no Supabase.

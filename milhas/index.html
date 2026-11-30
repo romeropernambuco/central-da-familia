@@ -105,6 +105,10 @@ tr.oferta+tr td{border-top:1px solid var(--border)}
 .ajuda .t b{font-weight:500;color:var(--text)}
 .btn{grid-column:1/-1;height:44px;padding:0 14px;border-radius:var(--r-ctl);border:1px solid var(--primary);background:var(--primary);color:var(--on-primary);font-weight:500}
 .btn[disabled]{opacity:.35;cursor:not-allowed}
+.conta{margin-top:14px}
+.err{grid-column:1/-1;font-size:13px;color:var(--neg);min-height:1em}
+.err:empty{display:none}
+.lk{background:none;border:0;padding:0;color:inherit;font-size:inherit;text-decoration:underline}
 
 @media (max-width:860px){
   .grid{grid-template-columns:minmax(0,1fr)}
@@ -123,7 +127,7 @@ tr.oferta+tr td{border-top:1px solid var(--border)}
       <h1>Milhas ou dinheiro</h1>
       <p class="sub">Central da Família</p>
     </div>
-    <a class="volta" href="../parcelas/">Parcelas</a>
+    <a class="volta" href="../parcelas/" hidden>Parcelas</a>
   </header>
 
   <div class="grid">
@@ -163,6 +167,14 @@ tr.oferta+tr td{border-top:1px solid var(--border)}
         </div>
         <p class="nota">Valores de partida: os valores-alvo de <a href="https://www.melhoresdestinos.com.br/milhas/valor-milheiro-azul-latam-smiles-2026" target="_blank" rel="noopener">Melhores Destinos, julho de 2026</a>. Troque pelo que a família paga.</p>
         <p class="nota" id="nuvem">Salvo neste aparelho.</p>
+        <div class="conta" id="conta" hidden><form class="ajuda" id="ctForm" novalidate style="margin-top:0">
+          <p class="t" id="ctTxt"></p>
+          <div class="f" id="ctEmailBox"><label for="ctEmail">E-mail</label><input id="ctEmail" type="email" autocomplete="username" inputmode="email"></div>
+          <div class="f"><label for="ctSenha" id="ctSenhaL">Senha</label><input id="ctSenha" type="password" autocomplete="current-password"></div>
+          <div class="f" id="ctSenha2Box" hidden><label for="ctSenha2">Repita a senha nova</label><input id="ctSenha2" type="password" autocomplete="new-password"></div>
+          <p class="err" id="ctErr" role="alert"></p>
+          <button class="btn" id="ctBtn" type="submit">Entrar</button>
+        </form></div>
       </section>
     </div>
   </div>
@@ -260,29 +272,56 @@ pintar();
 })();
 </script>
 <script>
-/* Milheiro igual em todos os celulares: quem já entrou na Central (mesmo login do Parcelas) lê e grava em docs, painel "milhas".
+/* Milheiro igual em todos os celulares: quem entra na Central lê e grava em docs, painel "milhas".
    Sem login a calculadora funciona do mesmo jeito e guarda só no aparelho. Aqui não mora dado da família além do preço do milheiro. */
 (function(){
 "use strict";
-var M=window.__milhas,el=document.getElementById("nuvem");
-var SO_AQUI='Salvo só neste aparelho. <a href="../parcelas/">Entre na Central</a> para ficar igual em todos os celulares.';
-if(!window.supabase){el.innerHTML=SO_AQUI;return}
+var M=window.__milhas,$=function(id){return document.getElementById(id)},el=$("nuvem");
+var SO_AQUI="Salvo só neste aparelho.";
+if(!window.supabase){el.textContent=SO_AQUI;return}
 var sb;
-try{sb=window.supabase.createClient("https://kcwaxvvivdckebjmjbkb.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtjd2F4dnZpdmRja2Viam1qYmtiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQwMTkxMTAsImV4cCI6MjEwOTU5NTExMH0.XchFINT2qoPNDYaabdgVsZZqTHjMZ5BlGZ_vqW09FVg",{auth:{persistSession:true,autoRefreshToken:true,storageKey:"central-familia-acesso"}})}catch(e){el.innerHTML=SO_AQUI;return}
+try{sb=window.supabase.createClient("https://kcwaxvvivdckebjmjbkb.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtjd2F4dnZpdmRja2Viam1qYmtiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQwMTkxMTAsImV4cCI6MjEwOTU5NTExMH0.XchFINT2qoPNDYaabdgVsZZqTHjMZ5BlGZ_vqW09FVg",{auth:{persistSession:true,autoRefreshToken:true,storageKey:"central-familia-acesso"}})}catch(e){el.textContent=SO_AQUI;return}
+
+var modo="entrar";
+function tela(m){modo=m;var troca=m==="trocar";$("conta").hidden=false;$("ctErr").textContent="";
+  el.textContent=SO_AQUI;
+  $("ctTxt").innerHTML=troca?"<b>Primeira entrada.</b> Troque a senha provisória por uma sua, com pelo menos 8 letras ou números.":"<b>Entre na Central</b> para o milheiro ficar igual em todos os celulares da família.";
+  $("ctEmailBox").hidden=troca;$("ctSenha2Box").hidden=!troca;
+  $("ctSenhaL").textContent=troca?"Senha nova":"Senha";
+  $("ctSenha").setAttribute("autocomplete",troca?"new-password":"current-password");
+  $("ctSenha").value="";$("ctSenha2").value="";$("ctBtn").textContent=troca?"Salvar senha":"Entrar"}
+
 var t=null;
 function gravar(){clearTimeout(t);t=setTimeout(function(){
   sb.from("docs").upsert({painel:"milhas",colecao:"config",doc_id:"milheiros",dados:{mil:M.S.mil,atualizado:new Date().toISOString()}},{onConflict:"painel,colecao,doc_id"})
-    .then(function(r){el.textContent=r.error?"Não salvou na conta da família. Ficou salvo neste aparelho.":"Salvo na conta da família."},
-          function(){el.textContent="Sem internet agora. Ficou salvo neste aparelho."})},800)}
-sb.auth.getSession().then(function(r){
-  if(!(r.data&&r.data.session)){el.innerHTML=SO_AQUI;return}
+    .then(function(r){salvo(r.error?"Não salvou na conta da família. Ficou salvo neste aparelho.":"Salvo na conta da família.")},
+          function(){salvo("Sem internet agora. Ficou salvo neste aparelho.")})},800)}
+function salvo(msg){el.textContent=msg+" ";var b=document.createElement("button");b.type="button";b.className="lk";b.textContent="Sair desta conta";
+  b.onclick=function(){sb.auth.signOut().finally(function(){location.reload()})};el.appendChild(b)}
+function carregar(){$("conta").hidden=true;
+  sb.from("pessoas").select("papel").maybeSingle().then(function(r){if(r.data&&r.data.papel==="romero"){var v=document.querySelector(".volta");if(v)v.hidden=false}},function(){});
   return sb.from("docs").select("dados").eq("painel","milhas").eq("colecao","config").eq("doc_id","milheiros").maybeSingle().then(function(q){
-    if(q.error){el.textContent="Não deu para ler a conta da família agora. Usando o que está neste aparelho.";return}
+    if(q.error){salvo("Não deu para ler a conta da família agora. Usando o que está neste aparelho.");return}
     M.aoMudar=gravar;
-    if(q.data&&q.data.dados&&q.data.dados.mil){M.aplicar(q.data.dados.mil);el.textContent="Salvo na conta da família."}
+    if(q.data&&q.data.dados&&q.data.dados.mil){M.aplicar(q.data.dados.mil);salvo("Salvo na conta da família.")}
     else gravar();
-  })
-}).catch(function(){el.innerHTML=SO_AQUI});
+  })}
+function seguir(user){if(user&&user.user_metadata&&user.user_metadata.trocar_senha)tela("trocar");else carregar()}
+
+$("ctForm").addEventListener("submit",function(ev){ev.preventDefault();var b=$("ctBtn"),err=$("ctErr");if(b.disabled)return;err.textContent="";
+  if(modo==="trocar"){var s1=$("ctSenha").value,s2=$("ctSenha2").value;
+    if(s1.length<8){err.textContent="A senha precisa de pelo menos 8 letras ou números.";return}
+    if(s1!==s2){err.textContent="As 2 senhas estão diferentes. Digite de novo.";return}
+    b.disabled=true;sb.auth.updateUser({password:s1,data:{trocar_senha:false}}).then(function(r){b.disabled=false;if(r.error){err.textContent="Não salvou a senha. Tente de novo em 1 minuto.";return}carregar()},function(){b.disabled=false;err.textContent="Sem internet agora. Tente de novo."});return}
+  var em=$("ctEmail").value.trim().toLowerCase(),se=$("ctSenha").value;
+  if(!em||!se){err.textContent="Preencha o e-mail e a senha.";return}
+  b.disabled=true;b.textContent="Entrando…";
+  sb.auth.signInWithPassword({email:em,password:se}).then(function(r){b.disabled=false;b.textContent="Entrar";
+    if(r.error){err.textContent=/invalid/i.test(r.error.message||"")?"E-mail ou senha errados.":"Não entrou: "+(r.error.message||"erro")+".";return}
+    seguir(r.data&&r.data.user)},function(){b.disabled=false;b.textContent="Entrar";err.textContent="Sem internet agora. Tente de novo."});
+});
+
+sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(!s){tela("entrar");return}seguir(s.user)}).catch(function(){el.textContent=SO_AQUI});
 })();
 </script>
 </body></html>
