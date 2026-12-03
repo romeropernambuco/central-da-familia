@@ -630,6 +630,8 @@ export type ChaveConfig =
   | 'aluguel_caderno'
   /** Viagens planejadas: pacote parcelado, custos lá, mês da viagem (lib/viagem.ts, 22/11/2026). */
   | 'viagens'
+  /** O roteiro das viagens: datas, quem vai, orçamento por parte, lista antes de ir (lib/viagemRoteiro.ts, 03/12/2026). */
+  | 'viagens_roteiro'
   /** O salário da gordura: % ao ano do guardado, fixo por 12 meses (lib/salarioDaGordura.ts, 22/11/2026). */
   | 'salario_gordura'
   /** Contas do ano (IPTU, IPVA, matrícula...): valor, mês e dia; o Contador lembra (lib/contasDoAno.ts, 22/11/2026). */

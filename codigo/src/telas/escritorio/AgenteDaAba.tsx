@@ -110,6 +110,7 @@ const SOBRE: Record<string, string> = {
   guardado: 'Aqui você acompanha aplicações e imóveis.',
   planejamento: 'Aqui você define limites e planeja os próximos meses.',
   desejos: 'Aqui você organiza o que quer comprar.',
+  viagens: 'Aqui você prepara a próxima viagem e vê quanto as outras custaram.',
   escritorio: 'Aqui você vê tarefas e cadastros dos funcionários.',
   ajustes: 'Aqui você cuida da aparência e dos convites.',
   'primeiro-uso': 'Aqui você cria sua família e define os limites mensais.',

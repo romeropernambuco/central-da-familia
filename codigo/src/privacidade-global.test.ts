@@ -118,6 +118,10 @@ const telas = [
   'FolhaNegocio',
   'NovoNegocio',
   'ColarExtrato',
+  'AbaViagens',
+  'Roteiro',
+  'FolhaRoteiro',
+  'FolhaMapa',
 ]
 const segredo = 'NomeSentinelaPrivado'
 const dinheiro = 9876.54
@@ -147,6 +151,42 @@ const negocioPrivado = {
   movimentos: [{ id: 'mv', data: '2026-11-01', tipo: 'pus', valor: dinheiro, nota: segredo }],
   encerrado_em: null,
   criado_em: '2026-11-01T12:00:00-03:00',
+}
+/** Roteiro de viagem com nome, tarefa, valores e "o que volta" privados: o cartão e a folha seguem a regra do olho. */
+const roteiroPrivado = {
+  id: 'rot-privado',
+  nome: segredo,
+  ida: '2027-05-29',
+  volta: '2027-06-06',
+  pessoas: 7,
+  quartos: 3,
+  situacao: 'planejando',
+  orcado: { hospedagem: dinheiro, comida: dinheiro },
+  pago: { passagens: dinheiro },
+  compras: { ligado: true, teto: dinheiro, gasto: dinheiro + 1000 },
+  aReceber: [{ id: 'v1', nome: segredo, valor: dinheiro, recebido: false }],
+  tarefas: [{ id: 't1', texto: segredo, ate: '2026-11-20', feita: false }],
+}
+const reguaPrivada = { viagens: 1, porNoite: dinheiro, porPessoaDia: dinheiro, imprevisto: 10 }
+const propsViagens: Record<string, object> = {
+  Roteiro: {
+    r: roteiroPrivado,
+    hoje: '2026-11-15',
+    comCompras: true,
+    regua: reguaPrivada,
+    mudar() {},
+    trocar: async () => true,
+    apagar() {},
+  },
+  FolhaRoteiro: {
+    atual: roteiroPrivado,
+    feita: false,
+    hoje: '2026-11-15',
+    regua: reguaPrivada,
+    fechar() {},
+    salvar: async () => true,
+  },
+  FolhaMapa: { link: 'https://exemplo.test/' + segredo, fechar() {}, salvar: async () => true },
 }
 const rotasAgentes = [
   'inicio',
@@ -535,7 +575,7 @@ describe('regra do olho em cada tela real', () => {
                                             }
                                           : nome === 'ColarExtrato'
                                             ? { fechar() {} }
-                                            : { aplicado: dinheiro }
+                                            : (propsViagens[nome] ?? { aplicado: dinheiro })
       let alternar: () => void = () => {}
       function App() {
         const [oculto, setOculto] = useState(true)

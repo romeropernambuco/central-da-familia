@@ -33,6 +33,7 @@ const Painel = lazy(() => import('../telas/painel/Painel').then(m => ({ default:
 const Privacidade = lazy(() => import('../telas/privacidade/Privacidade').then(m => ({ default: m.Privacidade })))
 const Ajustes = lazy(() => import('../telas/ajustes/Ajustes').then(m => ({ default: m.Ajustes })))
 const Desejos = lazy(() => import('../telas/desejos/Desejos').then(m => ({ default: m.Desejos })))
+const AbaViagens = lazy(() => import('../telas/viagens/AbaViagens').then(m => ({ default: m.AbaViagens })))
 import { dataCurta, mesLongo, hojeRecife } from '../lib/formato'
 import { rotaDoHash, rotaPermitida, type Rota } from '../lib/rotas'
 import { ehAtalho, lerAtalho } from '../lib/atalho'
@@ -49,6 +50,7 @@ const TITULO: Record<string, [string, string]> = {
   cartoes: ['faturas e "E se eu comprar?"', 'Cartões'],
   planejamento: ['limites, reserva, rendas e metas', 'Planejamento'],
   desejos: ['o que quero, quando e se cabe', 'Desejos'],
+  viagens: ['a próxima, o que resolver antes e quanto custa', 'Viagens'],
   escritorio: ['quem ajuda você a acompanhar', 'Escritório'],
   ajustes: ['quem está na família e aparência', 'Família e ajustes'],
   privacidade: ['seu papel e seus dados', 'Privacidade'],
@@ -226,6 +228,7 @@ export function App() {
             {r === 'cartoes' && <Cartoes />}
             {r === 'planejamento' && <Planejamento />}
             {r === 'desejos' && <Desejos />}
+            {r === 'viagens' && <AbaViagens />}
             {r === 'escritorio' && <Escritorio />}
             {r === 'ajustes' && <Ajustes />}
             {r === 'privacidade' && <Privacidade />}

@@ -1,0 +1,172 @@
+/* Aba Viagens: a próxima viagem, a lista antes de ir, o orçamento por parte e a régua das feitas. */
+.aba-viagens {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.aba-viagens > .card,
+.vj-roteiro,
+.vj-proxima {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.aba-viagens .card-h {
+  margin-bottom: 0;
+  flex-wrap: wrap;
+}
+.vj-nome {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  line-height: 28px;
+}
+.vj-proxima p,
+.vj-roteiro p {
+  margin: 0;
+}
+.vj-h3 {
+  margin: 8px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.vj-tarefas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.vj-tarefas > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+}
+.vj-tarefas > li + li {
+  border-top: 1px solid var(--rule);
+}
+.vj-tarefas .check {
+  flex: 1;
+  min-width: 0;
+  padding-block: 6px;
+}
+.vj-tarefas small {
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.vj-feita {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.vj-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.vj-tabela th,
+.vj-tabela td {
+  padding: 10px 4px;
+  text-align: left;
+  font-weight: 400;
+  border-top: 1px solid var(--rule);
+}
+.vj-tabela thead th {
+  border-top: 0;
+  font-size: 14px;
+  color: var(--muted);
+  padding-block: 4px;
+}
+.vj-tabela .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.vj-tabela tfoot th,
+.vj-tabela tfoot td {
+  font-weight: 700;
+}
+.vj-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 15px;
+}
+.vj-total {
+  font-weight: 700;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+.vj-nums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.vj-nums dt {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 20px;
+}
+.vj-nums dd {
+  margin: 0;
+}
+.vj-pct {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 32px;
+  font-variant-numeric: tabular-nums;
+}
+.vj-folha {
+  display: grid;
+  gap: 14px;
+}
+.vj-duas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.vj-cat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+.vj-cat-nome {
+  grid-column: 1 / -1;
+  font-weight: 600;
+  font-size: 15px;
+}
+.vj-volta {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 44px;
+  gap: 8px;
+  align-items: end;
+}
+.vj-folha .iconbtn {
+  min-width: 44px;
+  min-height: 44px;
+}
+.vj-folha .inp,
+.vj-folha .inp-rs {
+  min-width: 0;
+  width: 100%;
+}
+@media (max-width: 520px) {
+  .vj-nums {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .vj-volta {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+  .vj-volta > .campo:first-child {
+    grid-column: 1 / -1;
+  }
+}
