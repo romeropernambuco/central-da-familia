@@ -1,0 +1,164 @@
+/* Estilo base copiado dos exemplos da skill mapa-de-projeto (folhas .mc e .mapab) */
+
+@page{size:297mm 210mm;margin:0}
+.mc{position:relative;width:1122px;height:793px;background:#f1ede6;color:#161513;overflow:hidden;break-after:page;page-break-after:always;font-family:"Barlow",system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;margin:0 auto}
+.mc *{box-sizing:border-box}
+.mc svg{position:absolute;left:0;top:0}
+.mc>div{position:absolute}
+.mc .sobre{font:700 11.5px/12px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c9301a}
+.mc .sobre.cz{color:#77736b}
+.mc .tit{font:400 44px/44px "Bebas Neue","Barlow Condensed",sans-serif;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap}
+.mc .tit em{font-style:normal;color:#e2432a}
+.mc .lead{font:400 12.5px/17px "Barlow",sans-serif;color:#3d3b37}
+.mc .lead b{font-weight:600;color:#161513}
+.mc .lomb{transform:translate(-50%,-50%) rotate(-90deg);font:700 11px/12px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#77736b;white-space:nowrap}
+.mc .n{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4px 8px;font:400 11px/13px "Barlow",sans-serif;color:#3d3b37;font-variant-numeric:tabular-nums}
+.mc .n .t{display:block;font:700 12px/13px "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#161513;margin-bottom:2px}
+.mc .n .f{font:600 12px/14px "Barlow",sans-serif;color:#161513}
+.mc .n .k{display:block;font:400 21px/21px "Bebas Neue",sans-serif;font-style:normal;letter-spacing:.02em;color:#161513;text-transform:uppercase;margin-bottom:1px}
+.mc .n .k.m{font-size:19px;line-height:19px;white-space:nowrap}
+.mc .n .k.g{font-size:30px;line-height:28px}
+.mc .n .k.rx{color:#e2432a}
+.mc .n .cd b{font-weight:700;color:#161513}
+.mc .n .cd{font:500 11.5px/13px "Barlow Condensed",sans-serif;letter-spacing:.01em}
+.mc .n.br,.mc .n.br .t,.mc .n.br .k{color:#fff}
+.mc .n.br{color:#ece7de}
+.mc .n.ab .t{color:#c9301a}
+.mc .n.fx{font:700 11.5px/12px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff;padding:0 16px;white-space:nowrap}
+.mc .n .lin{display:block;white-space:nowrap}
+.mc .n .lin b{margin:0}
+.mc .nb{white-space:nowrap}
+.mc .n .lin b{font:700 12px/13px "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#161513}
+.mc .n.fato .par{display:flex;gap:12px;margin-top:1px}
+.mc .n.fato .par span{white-space:nowrap}
+.mc .n.fato .par span{font:500 11px/12px "Barlow Condensed",sans-serif}
+.mc .n.fato .k{font-size:23px;line-height:22px}
+.mc .n.pes b{font:700 11px/12px "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#161513}
+.mc .n.pes b.g{font-size:14px;line-height:15px;letter-spacing:.05em}
+.mc .n.pes i{font:400 16px/15px "Bebas Neue",sans-serif;font-style:normal;color:#77736b}
+.mc .n.pes{padding:0}
+.mc .n.pes.br b{color:#fff}.mc .n.pes.br i{color:#ff8f78;font-size:19px;line-height:18px}
+.mc .c{font:500 11px/12px "Barlow",sans-serif;color:#77736b;white-space:nowrap;transform:translateX(-50%);text-align:center}
+.mc .c.e{transform:none;text-align:left}
+.mc .c.d{transform:translateX(-100%);text-align:right}
+.mc .v{transform:translate(-50%,-50%);font:600 11.5px/12px "Barlow Condensed",sans-serif;letter-spacing:.02em;background:#f1ede6;padding:0 3px;white-space:nowrap;text-align:center;color:#161513}
+.mc .v.e{transform:translate(0,-50%);text-align:left}
+.mc .v.d{transform:translate(-100%,-50%);text-align:right}
+.mc .v.vm{color:#c9301a}
+.mc .v.cota{font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:0 10px}
+.mc .leg{font:500 11px/13px "Barlow",sans-serif;color:#3d3b37;white-space:nowrap}
+.mc .reg{font:500 11px/12px "Barlow Condensed",sans-serif;color:#3d3b37;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mc .reg b{font-weight:700;color:#161513}
+.mc .reg.tt{font:700 12px/13px "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#161513}
+.mc .reg.vm,.mc .reg.vm b{color:#c9301a}
+.mc .etn{display:flex;align-items:center;justify-content:center;font:400 30px/30px "Bebas Neue",sans-serif;color:#fff}
+.mc .et{font:500 11px/12px "Barlow Condensed",sans-serif;color:#3d3b37;font-variant-numeric:tabular-nums}
+.mc .et b{display:block;font:700 12.5px/13px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#161513;white-space:nowrap}
+.mc .rn{transform:translate(-50%,-50%);font:400 17px/17px "Bebas Neue",sans-serif}
+.mc .rn.br{color:#fff}
+.mc .rl{transform:translateY(-50%);width:66px;font:500 11px/12px "Barlow Condensed",sans-serif;color:#77736b}
+.mc .rl b{display:block;font:700 13px/14px "Barlow Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#161513}
+.mc .tf{background:#fbf9f4;border:1.4px solid #161513;border-radius:3px;padding:4px 6px;font:500 11.5px/13px "Barlow Condensed",sans-serif;letter-spacing:.01em;color:#3d3b37;font-variant-numeric:tabular-nums}
+.mc .tf b{font-weight:700;color:#161513}
+.mc .tf.pr{background:#161513;color:#fff;border-color:#161513;font-size:13px;line-height:15px;padding:8px 7px}
+.mc .tf.pr b{color:#ff8f78}
+.mc .leg .sv{display:inline-block;width:22px;height:0;border-top:1.6px solid #e2432a;vertical-align:middle;margin-right:2px}
+@media print{html,body{margin:0;background:#f1ede6}}
+
+@page{size:297mm 210mm;margin:0}
+.mapab{--papel:#f1ede6;--cartao:#fbf9f4;--tinta:#161513;--corpo:#3d3b37;--apagado:#77736b;--vermelho:#e2432a;--vt:#c9301a;--linha:#cfc8bb;
+  position:relative;width:1122px;height:793px;overflow:hidden;background:var(--papel);color:var(--tinta);font-family:"Barlow",system-ui,sans-serif;
+  break-after:page;page-break-after:always;margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}
+.mapab *{box-sizing:border-box;margin:0}
+.mapab svg.base{position:absolute;left:0;top:0}
+.mapab [style*="left:"]{position:absolute}
+.mapab h1{font-family:"Bebas Neue","Barlow Condensed",Impact,sans-serif;font-weight:400;font-size:40px;line-height:.95;letter-spacing:.01em;text-transform:uppercase}
+.mapab h1 em{font-style:normal;color:var(--vermelho)}
+.mapab .cab{position:absolute;left:28px;top:22px;width:1066px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.mapab .cab p{width:440px;font-size:12.5px;line-height:16px;color:var(--corpo)}
+.mapab .cab p b{color:var(--tinta)}
+.mapab .rod{font:600 11px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--apagado)}
+/* etapas: as estações de baldeação no topo */
+.mapab .et{height:42px;display:flex;align-items:center;gap:7px;padding:0 8px;background:var(--tinta);color:#fff;border-radius:8px}
+.mapab .et b{font:400 32px/1 "Bebas Neue",sans-serif;padding-top:3px}
+.mapab .et span{font:500 11px/12px "Barlow",sans-serif;display:flex;flex-direction:column;gap:1px;white-space:nowrap}
+.mapab .et i{font:700 12.5px/13px "Barlow Condensed",sans-serif;font-style:normal;letter-spacing:.07em;text-transform:uppercase;white-space:normal}
+.mapab .et.estreita{padding:0 5px;gap:5px}.mapab .et.estreita b{font-size:26px}.mapab .et.estreita span{font:600 11px/11.5px "Barlow Condensed",sans-serif}.mapab .et.estreita i{font-size:11.5px;line-height:11.5px;letter-spacing:.04em}
+.mapab .et.dia{background:var(--vermelho)}
+.mapab .et.lin{background:none;color:var(--tinta);border:1.5px solid var(--tinta)}
+/* ponta da linha: o nome */
+.mapab .pes b{display:block;width:76px;height:26px;background:var(--tinta);color:#fff;border-radius:6px;font:400 15.5px/28px "Bebas Neue",sans-serif;letter-spacing:.03em;text-align:center}
+.mapab .pes span{display:block;margin-top:3px;font:600 11px/11.5px "Barlow Condensed",sans-serif;color:var(--apagado);width:78px}
+/* rótulo de parada */
+.mapab .lab{font:600 11.5px/12.5px "Barlow Condensed",sans-serif;color:var(--corpo);white-space:nowrap;letter-spacing:.005em;text-align:center}
+.mapab .lab.a-s{text-align:left}.mapab .lab.a-e{text-align:right}
+.mapab .lab b{font-weight:700;color:var(--tinta)}
+.mapab .lab.verm,.mapab .lab.verm b{color:var(--vt);font-weight:700}
+/* placa da estação de conexão */
+.mapab .tag{background:var(--tinta);color:#fff;border-radius:4px;padding:3px 7px 3px;white-space:nowrap;text-align:center}
+.mapab .tag b{display:block;font:700 12px/13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.mapab .tag span{display:block;font:600 11px/12px "Barlow Condensed",sans-serif;letter-spacing:.01em}
+.mapab .tag.verm{background:var(--vermelho)}
+.mapab .tag.grande b{font:400 24px/22px "Bebas Neue",sans-serif;letter-spacing:.03em;padding-top:3px}
+.mapab .tag.grande span{font-size:12.5px;line-height:14px}
+.mapab .regua{background:var(--cartao);border:1.6px solid var(--vermelho);border-radius:8px;padding:4px 8px 5px}
+.mapab .regua>b{display:block;font:700 11.5px/13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--vt);margin-bottom:3px}
+.mapab .regua>div,.mapab .regua2>div{display:flex}
+.mapab .regua span,.mapab .regua2 span{font:600 11.5px/12.5px "Barlow Condensed",sans-serif;padding:1px 9px 1px 7px;border-left:2px solid var(--tinta);white-space:nowrap}
+.mapab .regua i,.mapab .regua2 i{display:block;font-style:normal;font-weight:700}
+.mapab .regua span.v,.mapab .regua2 span.v{border-left-color:var(--vermelho);color:var(--vt)}
+/* legenda */
+.mapab .leg{background:var(--cartao);border:1.5px solid var(--tinta);border-radius:12px;padding:9px 9px 5px}
+.mapab h3{font:700 12.5px/14px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.mapab .leg h3{margin-bottom:7px}
+.mapab .leg p{display:flex;gap:6px;align-items:center;border-top:1px solid var(--linha);padding:4px 0}
+.mapab .leg p svg{flex:none}
+.mapab .leg p span{font:600 11.5px/12.5px "Barlow Condensed",sans-serif;color:var(--corpo)}
+.mapab .leg p b{display:block;white-space:nowrap;font:700 12px/13px "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--tinta)}
+.mapab .leg p b.v{color:var(--vt)}
+/* folha 2 */
+.mapab .cab2{position:absolute;left:28px;top:22px;width:540px}
+.mapab .cab2 p{margin-top:8px;font-size:13px;line-height:17px;color:var(--corpo);width:530px}
+.mapab .porq{background:var(--cartao);border:1.5px solid var(--tinta);border-radius:12px;padding:9px 14px 8px}
+.mapab .porq h3{margin-bottom:4px}
+.mapab .porq p{display:flex;gap:9px;align-items:baseline;font-size:12.5px;line-height:16px;color:var(--corpo);padding:3px 0;border-top:1px solid var(--linha)}
+.mapab .porq p b{font:400 17px/14px "Bebas Neue",sans-serif;color:var(--vermelho)}
+.mapab .porq p:first-of-type span{color:var(--tinta);font-weight:600}
+.mapab .fita{background:var(--tinta);color:#fff;border-radius:3px;padding:3px 10px 2px;font:700 12.5px/15px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.mapab .nst{font:700 12px "Barlow Condensed",sans-serif;fill:var(--tinta)}
+.mapab .naula{font:400 22px "Bebas Neue",sans-serif;fill:#fff}
+.mapab .est{font:500 11.5px/13px "Barlow",sans-serif;color:var(--corpo);text-align:center}
+.mapab .est b{display:block;font:700 12.5px/14px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta)}
+.mapab .proj{background:var(--tinta);color:#fff;border-radius:12px;padding:10px 16px 10px}
+.mapab .proj .nums{display:flex;gap:26px;margin:6px 0 7px}
+.mapab .proj .nums p{font:600 12px/13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#e4dfd5}
+.mapab .proj .nums b{display:block;font:400 50px/.9 "Bebas Neue",sans-serif;letter-spacing:.015em;color:#fff}
+.mapab .proj small{display:block;font-size:11.5px;line-height:14.5px;color:#e4dfd5}
+.mapab .ang{font:600 11.5px/12.5px "Barlow Condensed",sans-serif;color:var(--corpo);white-space:nowrap;transform-origin:0 100%;transform:translateY(-100%) rotate(-60deg)}
+.mapab .ang b{color:var(--tinta);font-weight:700}
+.mapab .ang.v,.mapab .ang.v b{color:var(--vt);font-weight:700;letter-spacing:.04em}
+.mapab .tema{font:700 12.5px/13.5px "Barlow Condensed",sans-serif;text-align:center;color:var(--tinta)}
+.mapab .folga{font:600 11px/11.5px "Barlow Condensed",sans-serif;color:var(--apagado);white-space:nowrap}
+.mapab .fase i{display:block;font:700 11.5px/13px "Barlow Condensed",sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--apagado)}
+.mapab .fase b{display:block;font:400 38px/.92 "Bebas Neue",sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.mapab .fase span{display:block;white-space:nowrap;font:700 13px/15px "Barlow Condensed",sans-serif;color:var(--corpo)}
+.mapab .trava{border:1.6px dashed var(--vermelho);background:#fbe3dc;border-radius:8px;padding:5px 8px 6px;font:500 11.5px/13.5px "Barlow",sans-serif;color:var(--tinta)}
+.mapab .trava b{display:block;font:700 11.5px/13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--vt)}
+.mapab .tur{font:600 11.5px/13px "Barlow Condensed",sans-serif;color:var(--corpo);white-space:nowrap}
+.mapab .tur b{font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--tinta)}
+.mapab .caixa{background:var(--cartao);border:1.5px solid var(--tinta);border-radius:12px;padding:10px 12px}
+.mapab .regua2 p{font-size:12px;line-height:15px;color:var(--corpo);margin:3px 0 7px}
+.mapab .regua2>div{flex-direction:column;gap:7px}
+.mapab .regua2 span{font-size:13px;line-height:14px;white-space:normal}
+.mapab .regua2 i{display:block}
+.mapab .aberto{border:1.8px dashed var(--vermelho)}
+.mapab .aberto h3{color:var(--vt);margin-bottom:5px}
+.mapab .aberto p{font-size:12px;line-height:15px;color:var(--tinta);padding:5px 0 5px 12px;border-top:1px solid var(--linha);position:relative}
+.mapab .aberto p::before{content:"?";position:absolute;left:0;font-weight:700;color:var(--vt)}
+.mapab .final{background:var(--tinta);color:#fff;border-radius:12px;padding:11px 16px}
+.mapab .final h3{font:400 24px/1 "Bebas Neue",sans-serif;letter-spacing:.02em;margin-bottom:6px}
+.mapab .final h3 i{font:700 11.5px/1 "Barlow Condensed",sans-serif;font-style:normal;letter-spacing:.1em;color:#ff8f78;margin-right:9px;vertical-align:3px}
+.mapab .final>div{columns:3;column-gap:16px}
+.mapab .final p{display:flex;gap:7px;break-inside:avoid;font:600 12.5px/14px "Barlow Condensed",sans-serif;color:#e4dfd5;border-top:1.5px solid #77736b;padding:4px 0 5px}
+.mapab .final p b{flex:none;width:11px;font:400 18px/15px "Bebas Neue",sans-serif;color:#fff}
+@media print{html,body{margin:0;background:#f1ede6}.mapab{margin:0}}

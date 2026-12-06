@@ -1,0 +1,349 @@
+<title>Mapa da Central</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Bebas+Neue&display=swap">
+<style>/* Estilo base copiado dos exemplos da skill mapa-de-projeto (folhas .mc e .mapab) */
+
+@page{size:297mm 210mm;margin:0}
+.mc{position:relative;width:1122px;height:793px;background:#f1ede6;color:#161513;overflow:hidden;break-after:page;page-break-after:always;font-family:"Barlow",system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;margin:0 auto}
+.mc *{box-sizing:border-box}
+.mc svg{position:absolute;left:0;top:0}
+.mc>div{position:absolute}
+.mc .sobre{font:700 11.5px/12px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c9301a}
+.mc .sobre.cz{color:#77736b}
+.mc .tit{font:400 44px/44px "Bebas Neue","Barlow Condensed",sans-serif;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap}
+.mc .tit em{font-style:normal;color:#e2432a}
+.mc .lead{font:400 12.5px/17px "Barlow",sans-serif;color:#3d3b37}
+.mc .lead b{font-weight:600;color:#161513}
+.mc .lomb{transform:translate(-50%,-50%) rotate(-90deg);font:700 11px/12px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#77736b;white-space:nowrap}
+.mc .n{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4px 8px;font:400 11px/13px "Barlow",sans-serif;color:#3d3b37;font-variant-numeric:tabular-nums}
+.mc .n .t{display:block;font:700 12px/13px "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#161513;margin-bottom:2px}
+.mc .n .f{font:600 12px/14px "Barlow",sans-serif;color:#161513}
+.mc .n .k{display:block;font:400 21px/21px "Bebas Neue",sans-serif;font-style:normal;letter-spacing:.02em;color:#161513;text-transform:uppercase;margin-bottom:1px}
+.mc .n .k.m{font-size:19px;line-height:19px;white-space:nowrap}
+.mc .n .k.g{font-size:30px;line-height:28px}
+.mc .n .k.rx{color:#e2432a}
+.mc .n .cd b{font-weight:700;color:#161513}
+.mc .n .cd{font:500 11.5px/13px "Barlow Condensed",sans-serif;letter-spacing:.01em}
+.mc .n.br,.mc .n.br .t,.mc .n.br .k{color:#fff}
+.mc .n.br{color:#ece7de}
+.mc .n.ab .t{color:#c9301a}
+.mc .n.fx{font:700 11.5px/12px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff;padding:0 16px;white-space:nowrap}
+.mc .n .lin{display:block;white-space:nowrap}
+.mc .n .lin b{margin:0}
+.mc .nb{white-space:nowrap}
+.mc .n .lin b{font:700 12px/13px "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#161513}
+.mc .n.fato .par{display:flex;gap:12px;margin-top:1px}
+.mc .n.fato .par span{white-space:nowrap}
+.mc .n.fato .par span{font:500 11px/12px "Barlow Condensed",sans-serif}
+.mc .n.fato .k{font-size:23px;line-height:22px}
+.mc .n.pes b{font:700 11px/12px "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#161513}
+.mc .n.pes b.g{font-size:14px;line-height:15px;letter-spacing:.05em}
+.mc .n.pes i{font:400 16px/15px "Bebas Neue",sans-serif;font-style:normal;color:#77736b}
+.mc .n.pes{padding:0}
+.mc .n.pes.br b{color:#fff}.mc .n.pes.br i{color:#ff8f78;font-size:19px;line-height:18px}
+.mc .c{font:500 11px/12px "Barlow",sans-serif;color:#77736b;white-space:nowrap;transform:translateX(-50%);text-align:center}
+.mc .c.e{transform:none;text-align:left}
+.mc .c.d{transform:translateX(-100%);text-align:right}
+.mc .v{transform:translate(-50%,-50%);font:600 11.5px/12px "Barlow Condensed",sans-serif;letter-spacing:.02em;background:#f1ede6;padding:0 3px;white-space:nowrap;text-align:center;color:#161513}
+.mc .v.e{transform:translate(0,-50%);text-align:left}
+.mc .v.d{transform:translate(-100%,-50%);text-align:right}
+.mc .v.vm{color:#c9301a}
+.mc .v.cota{font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:0 10px}
+.mc .leg{font:500 11px/13px "Barlow",sans-serif;color:#3d3b37;white-space:nowrap}
+.mc .reg{font:500 11px/12px "Barlow Condensed",sans-serif;color:#3d3b37;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mc .reg b{font-weight:700;color:#161513}
+.mc .reg.tt{font:700 12px/13px "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#161513}
+.mc .reg.vm,.mc .reg.vm b{color:#c9301a}
+.mc .etn{display:flex;align-items:center;justify-content:center;font:400 30px/30px "Bebas Neue",sans-serif;color:#fff}
+.mc .et{font:500 11px/12px "Barlow Condensed",sans-serif;color:#3d3b37;font-variant-numeric:tabular-nums}
+.mc .et b{display:block;font:700 12.5px/13px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#161513;white-space:nowrap}
+.mc .rn{transform:translate(-50%,-50%);font:400 17px/17px "Bebas Neue",sans-serif}
+.mc .rn.br{color:#fff}
+.mc .rl{transform:translateY(-50%);width:66px;font:500 11px/12px "Barlow Condensed",sans-serif;color:#77736b}
+.mc .rl b{display:block;font:700 13px/14px "Barlow Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#161513}
+.mc .tf{background:#fbf9f4;border:1.4px solid #161513;border-radius:3px;padding:4px 6px;font:500 11.5px/13px "Barlow Condensed",sans-serif;letter-spacing:.01em;color:#3d3b37;font-variant-numeric:tabular-nums}
+.mc .tf b{font-weight:700;color:#161513}
+.mc .tf.pr{background:#161513;color:#fff;border-color:#161513;font-size:13px;line-height:15px;padding:8px 7px}
+.mc .tf.pr b{color:#ff8f78}
+.mc .leg .sv{display:inline-block;width:22px;height:0;border-top:1.6px solid #e2432a;vertical-align:middle;margin-right:2px}
+@media print{html,body{margin:0;background:#f1ede6}}
+
+@page{size:297mm 210mm;margin:0}
+.mapab{--papel:#f1ede6;--cartao:#fbf9f4;--tinta:#161513;--corpo:#3d3b37;--apagado:#77736b;--vermelho:#e2432a;--vt:#c9301a;--linha:#cfc8bb;
+  position:relative;width:1122px;height:793px;overflow:hidden;background:var(--papel);color:var(--tinta);font-family:"Barlow",system-ui,sans-serif;
+  break-after:page;page-break-after:always;margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}
+.mapab *{box-sizing:border-box;margin:0}
+.mapab svg.base{position:absolute;left:0;top:0}
+.mapab [style*="left:"]{position:absolute}
+.mapab h1{font-family:"Bebas Neue","Barlow Condensed",Impact,sans-serif;font-weight:400;font-size:40px;line-height:.95;letter-spacing:.01em;text-transform:uppercase}
+.mapab h1 em{font-style:normal;color:var(--vermelho)}
+.mapab .cab{position:absolute;left:28px;top:22px;width:1066px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.mapab .cab p{width:440px;font-size:12.5px;line-height:16px;color:var(--corpo)}
+.mapab .cab p b{color:var(--tinta)}
+.mapab .rod{font:600 11px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--apagado)}
+/* etapas: as estações de baldeação no topo */
+.mapab .et{height:42px;display:flex;align-items:center;gap:7px;padding:0 8px;background:var(--tinta);color:#fff;border-radius:8px}
+.mapab .et b{font:400 32px/1 "Bebas Neue",sans-serif;padding-top:3px}
+.mapab .et span{font:500 11px/12px "Barlow",sans-serif;display:flex;flex-direction:column;gap:1px;white-space:nowrap}
+.mapab .et i{font:700 12.5px/13px "Barlow Condensed",sans-serif;font-style:normal;letter-spacing:.07em;text-transform:uppercase;white-space:normal}
+.mapab .et.estreita{padding:0 5px;gap:5px}.mapab .et.estreita b{font-size:26px}.mapab .et.estreita span{font:600 11px/11.5px "Barlow Condensed",sans-serif}.mapab .et.estreita i{font-size:11.5px;line-height:11.5px;letter-spacing:.04em}
+.mapab .et.dia{background:var(--vermelho)}
+.mapab .et.lin{background:none;color:var(--tinta);border:1.5px solid var(--tinta)}
+/* ponta da linha: o nome */
+.mapab .pes b{display:block;width:76px;height:26px;background:var(--tinta);color:#fff;border-radius:6px;font:400 15.5px/28px "Bebas Neue",sans-serif;letter-spacing:.03em;text-align:center}
+.mapab .pes span{display:block;margin-top:3px;font:600 11px/11.5px "Barlow Condensed",sans-serif;color:var(--apagado);width:78px}
+/* rótulo de parada */
+.mapab .lab{font:600 11.5px/12.5px "Barlow Condensed",sans-serif;color:var(--corpo);white-space:nowrap;letter-spacing:.005em;text-align:center}
+.mapab .lab.a-s{text-align:left}.mapab .lab.a-e{text-align:right}
+.mapab .lab b{font-weight:700;color:var(--tinta)}
+.mapab .lab.verm,.mapab .lab.verm b{color:var(--vt);font-weight:700}
+/* placa da estação de conexão */
+.mapab .tag{background:var(--tinta);color:#fff;border-radius:4px;padding:3px 7px 3px;white-space:nowrap;text-align:center}
+.mapab .tag b{display:block;font:700 12px/13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.mapab .tag span{display:block;font:600 11px/12px "Barlow Condensed",sans-serif;letter-spacing:.01em}
+.mapab .tag.verm{background:var(--vermelho)}
+.mapab .tag.grande b{font:400 24px/22px "Bebas Neue",sans-serif;letter-spacing:.03em;padding-top:3px}
+.mapab .tag.grande span{font-size:12.5px;line-height:14px}
+.mapab .regua{background:var(--cartao);border:1.6px solid var(--vermelho);border-radius:8px;padding:4px 8px 5px}
+.mapab .regua>b{display:block;font:700 11.5px/13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--vt);margin-bottom:3px}
+.mapab .regua>div,.mapab .regua2>div{display:flex}
+.mapab .regua span,.mapab .regua2 span{font:600 11.5px/12.5px "Barlow Condensed",sans-serif;padding:1px 9px 1px 7px;border-left:2px solid var(--tinta);white-space:nowrap}
+.mapab .regua i,.mapab .regua2 i{display:block;font-style:normal;font-weight:700}
+.mapab .regua span.v,.mapab .regua2 span.v{border-left-color:var(--vermelho);color:var(--vt)}
+/* legenda */
+.mapab .leg{background:var(--cartao);border:1.5px solid var(--tinta);border-radius:12px;padding:9px 9px 5px}
+.mapab h3{font:700 12.5px/14px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.mapab .leg h3{margin-bottom:7px}
+.mapab .leg p{display:flex;gap:6px;align-items:center;border-top:1px solid var(--linha);padding:4px 0}
+.mapab .leg p svg{flex:none}
+.mapab .leg p span{font:600 11.5px/12.5px "Barlow Condensed",sans-serif;color:var(--corpo)}
+.mapab .leg p b{display:block;white-space:nowrap;font:700 12px/13px "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--tinta)}
+.mapab .leg p b.v{color:var(--vt)}
+/* folha 2 */
+.mapab .cab2{position:absolute;left:28px;top:22px;width:540px}
+.mapab .cab2 p{margin-top:8px;font-size:13px;line-height:17px;color:var(--corpo);width:530px}
+.mapab .porq{background:var(--cartao);border:1.5px solid var(--tinta);border-radius:12px;padding:9px 14px 8px}
+.mapab .porq h3{margin-bottom:4px}
+.mapab .porq p{display:flex;gap:9px;align-items:baseline;font-size:12.5px;line-height:16px;color:var(--corpo);padding:3px 0;border-top:1px solid var(--linha)}
+.mapab .porq p b{font:400 17px/14px "Bebas Neue",sans-serif;color:var(--vermelho)}
+.mapab .porq p:first-of-type span{color:var(--tinta);font-weight:600}
+.mapab .fita{background:var(--tinta);color:#fff;border-radius:3px;padding:3px 10px 2px;font:700 12.5px/15px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.mapab .nst{font:700 12px "Barlow Condensed",sans-serif;fill:var(--tinta)}
+.mapab .naula{font:400 22px "Bebas Neue",sans-serif;fill:#fff}
+.mapab .est{font:500 11.5px/13px "Barlow",sans-serif;color:var(--corpo);text-align:center}
+.mapab .est b{display:block;font:700 12.5px/14px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta)}
+.mapab .proj{background:var(--tinta);color:#fff;border-radius:12px;padding:10px 16px 10px}
+.mapab .proj .nums{display:flex;gap:26px;margin:6px 0 7px}
+.mapab .proj .nums p{font:600 12px/13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#e4dfd5}
+.mapab .proj .nums b{display:block;font:400 50px/.9 "Bebas Neue",sans-serif;letter-spacing:.015em;color:#fff}
+.mapab .proj small{display:block;font-size:11.5px;line-height:14.5px;color:#e4dfd5}
+.mapab .ang{font:600 11.5px/12.5px "Barlow Condensed",sans-serif;color:var(--corpo);white-space:nowrap;transform-origin:0 100%;transform:translateY(-100%) rotate(-60deg)}
+.mapab .ang b{color:var(--tinta);font-weight:700}
+.mapab .ang.v,.mapab .ang.v b{color:var(--vt);font-weight:700;letter-spacing:.04em}
+.mapab .tema{font:700 12.5px/13.5px "Barlow Condensed",sans-serif;text-align:center;color:var(--tinta)}
+.mapab .folga{font:600 11px/11.5px "Barlow Condensed",sans-serif;color:var(--apagado);white-space:nowrap}
+.mapab .fase i{display:block;font:700 11.5px/13px "Barlow Condensed",sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--apagado)}
+.mapab .fase b{display:block;font:400 38px/.92 "Bebas Neue",sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.mapab .fase span{display:block;white-space:nowrap;font:700 13px/15px "Barlow Condensed",sans-serif;color:var(--corpo)}
+.mapab .trava{border:1.6px dashed var(--vermelho);background:#fbe3dc;border-radius:8px;padding:5px 8px 6px;font:500 11.5px/13.5px "Barlow",sans-serif;color:var(--tinta)}
+.mapab .trava b{display:block;font:700 11.5px/13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--vt)}
+.mapab .tur{font:600 11.5px/13px "Barlow Condensed",sans-serif;color:var(--corpo);white-space:nowrap}
+.mapab .tur b{font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--tinta)}
+.mapab .caixa{background:var(--cartao);border:1.5px solid var(--tinta);border-radius:12px;padding:10px 12px}
+.mapab .regua2 p{font-size:12px;line-height:15px;color:var(--corpo);margin:3px 0 7px}
+.mapab .regua2>div{flex-direction:column;gap:7px}
+.mapab .regua2 span{font-size:13px;line-height:14px;white-space:normal}
+.mapab .regua2 i{display:block}
+.mapab .aberto{border:1.8px dashed var(--vermelho)}
+.mapab .aberto h3{color:var(--vt);margin-bottom:5px}
+.mapab .aberto p{font-size:12px;line-height:15px;color:var(--tinta);padding:5px 0 5px 12px;border-top:1px solid var(--linha);position:relative}
+.mapab .aberto p::before{content:"?";position:absolute;left:0;font-weight:700;color:var(--vt)}
+.mapab .final{background:var(--tinta);color:#fff;border-radius:12px;padding:11px 16px}
+.mapab .final h3{font:400 24px/1 "Bebas Neue",sans-serif;letter-spacing:.02em;margin-bottom:6px}
+.mapab .final h3 i{font:700 11.5px/1 "Barlow Condensed",sans-serif;font-style:normal;letter-spacing:.1em;color:#ff8f78;margin-right:9px;vertical-align:3px}
+.mapab .final>div{columns:3;column-gap:16px}
+.mapab .final p{display:flex;gap:7px;break-inside:avoid;font:600 12.5px/14px "Barlow Condensed",sans-serif;color:#e4dfd5;border-top:1.5px solid #77736b;padding:4px 0 5px}
+.mapab .final p b{flex:none;width:11px;font:400 18px/15px "Bebas Neue",sans-serif;color:#fff}
+@media print{html,body{margin:0;background:#f1ede6}.mapab{margin:0}}
+
+.mc .n .f .nb{white-space:nowrap}
+.mc .n .cd{display:block}
+.mc .n.ab .cd{text-align:left;color:#161513;line-height:13px}
+.mapab .lab.aba b{font:700 12.5px/13px "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.mapab .lab.cuida{white-space:normal;line-height:12px}
+.mapab .lab.cuida br{display:block;content:"";margin-top:3px}
+.mapab .pes span{white-space:nowrap}
+.mapab .final>div{columns:3;column-gap:16px}
+.mapab .proj .nums{gap:22px}
+.mapab .leg.curta p{padding:2px 0}
+.mapab .regua2 h3{margin-bottom:9px}
+</style>
+<section class="mc" id="mc-1">
+<svg width="1122" height="793" viewBox="0 0 1122 793" aria-hidden="true"><defs><marker id="p1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 0.8L10 5L0 9.2Z" fill="#161513"/></marker><marker id="p1v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 0.8L10 5L0 9.2Z" fill="#e2432a"/></marker></defs>
+<path d="M47 88V172" stroke="#161513" stroke-width="1.5"/><path d="M47 88h5M47 172h5" stroke="#161513" stroke-width="1.5"/>
+<path d="M47 200V292" stroke="#161513" stroke-width="1.5"/><path d="M47 200h5M47 292h5" stroke="#161513" stroke-width="1.5"/>
+<path d="M47 330V424" stroke="#161513" stroke-width="1.5"/><path d="M47 330h5M47 424h5" stroke="#161513" stroke-width="1.5"/>
+<path d="M47 462V556" stroke="#161513" stroke-width="1.5"/><path d="M47 462h5M47 556h5" stroke="#161513" stroke-width="1.5"/>
+<path d="M47 592V664" stroke="#161513" stroke-width="1.5"/><path d="M47 592h5M47 664h5" stroke="#161513" stroke-width="1.5"/>
+<path d="M47 696V758" stroke="#161513" stroke-width="1.5"/><path d="M47 696h5M47 758h5" stroke="#161513" stroke-width="1.5"/>
+<circle cx="118" cy="122" r="34" fill="#161513" stroke="#161513" stroke-width="0"/>
+<circle cx="198" cy="122" r="30" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M228 122 L296 122" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<rect x="296" y="92" width="140" height="60" rx="3" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M436 122 L500 122" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<path d="M514 88H676L690 122L676 156H514L500 122Z" fill="#fbf9f4" stroke="#161513" stroke-width="2.2"/>
+<path d="M754 122 L690 122" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<rect x="754" y="92" width="160" height="60" rx="3" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<circle cx="1012" cy="122" r="34" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M978 122 L914 122" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<rect x="84" y="200" width="320" height="92" rx="12" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<rect x="426" y="200" width="180" height="92" rx="12" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<rect x="628" y="200" width="180" height="92" rx="12" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<rect x="830" y="200" width="262" height="92" rx="12" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M595 156 L595 184" fill="none" stroke="#161513" stroke-width="1.4"/>
+<path d="M244 184H961" stroke="#161513" stroke-width="1.4" fill="none"/>
+<path d="M244 184 L244 200" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<path d="M516 184 L516 200" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<path d="M718 184 L718 200" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<path d="M961 184 L961 200" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<circle cx="595" cy="184" r="2.6" fill="#161513"/>
+<rect x="84" y="330" width="190" height="94" rx="3" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<rect x="336" y="330" width="290" height="94" rx="3" fill="#161513" stroke="#161513" stroke-width="1.5"/>
+<rect x="690" y="330" width="216" height="94" rx="3" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<rect x="946" y="342" width="146" height="70" rx="12" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M179 292 L179 330" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<path d="M274 377 L336 377" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<path d="M370 292 L370 330" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<path d="M516 292 L516 330" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<path d="M626 377 L690 377" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<path d="M1019 342 L1019 318 Q1019 311 1012 311 L597 311 Q590 311 590 318 L590 330" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<rect x="84" y="462" width="180" height="94" rx="3" fill="#161513" stroke="#161513" stroke-width="1.5"/>
+<path d="M420 424 L420 436 Q420 443 413 443 L181 443 Q174 443 174 450 L174 462" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<path d="M264 509 L316 509" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<rect x="316" y="462" width="98" height="94" rx="3" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M414 509h15" stroke="#161513" stroke-width="1.4"/>
+<rect x="429" y="462" width="98" height="94" rx="3" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M527 509h15" stroke="#161513" stroke-width="1.4"/>
+<rect x="542" y="462" width="98" height="94" rx="3" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M640 509h15" stroke="#161513" stroke-width="1.4"/>
+<rect x="655" y="462" width="98" height="94" rx="3" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M753 509h15" stroke="#161513" stroke-width="1.4"/>
+<rect x="768" y="462" width="98" height="94" rx="3" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M866 509h15" stroke="#161513" stroke-width="1.4"/>
+<rect x="881" y="462" width="98" height="94" rx="3" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M979 509h15" stroke="#161513" stroke-width="1.4"/>
+<rect x="994" y="462" width="98" height="94" rx="3" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M84 509 L75 509 Q68 509 68 502 L68 253 Q68 246 75 246 L84 246" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<rect x="84" y="594" width="118" height="68" rx="3" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M84 611V597Q84 594 87 594H199Q202 594 202 597V611Z" fill="#161513"/>
+<circle cx="94" cy="602.5" r="2" fill="#f1ede6"/><circle cx="192" cy="602.5" r="2" fill="#f1ede6"/>
+<path d="M202 628 L262 628" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<path d="M276 594H366L380 628L366 662H276L262 628Z" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M380 628 L440 628" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<rect x="440" y="594" width="118" height="68" rx="12" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M558 628 L618 628" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<path d="M632 594H722L736 628L722 662H632L618 628Z" fill="#e2432a" stroke="#e2432a" stroke-width="1.5"/>
+<path d="M736 628 L796 628" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<rect x="796" y="594" width="118" height="68" rx="3" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M796 611V597Q796 594 799 594H911Q914 594 914 597V611Z" fill="#161513"/>
+<circle cx="806" cy="602.5" r="2" fill="#f1ede6"/><circle cx="904" cy="602.5" r="2" fill="#f1ede6"/>
+<path d="M914 628 L974 628" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/>
+<rect x="974" y="594" width="118" height="68" rx="12" fill="#161513" stroke="#161513" stroke-width="1.5"/>
+<path d="M98 696H236L250 727L236 758H98L84 727Z" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M278 696H416L430 727L416 758H278L264 727Z" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M458 696H562L576 727L562 758H458L444 727Z" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M604 696H750L764 727L750 758H604L590 727Z" fill="#fbf9f4" stroke="#161513" stroke-width="1.5"/>
+<path d="M677 696 L677 662" fill="none" stroke="#e2432a" stroke-width="1.4" marker-end="url(#p1v)"/>
+<rect x="790" y="696" width="302" height="62" rx="3" fill="none" stroke="#e2432a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M855 662 L855 696" fill="none" stroke="#e2432a" stroke-width="1.4" marker-end="url(#p1v)"/>
+<g transform="translate(150 770)"><circle cx="11" cy="6" r="6.5" fill="#fbf9f4" stroke="#161513" stroke-width="1.4"/></g>
+<g transform="translate(231.6 770)"><rect x="0" y="0" width="22" height="12" rx="5" fill="#fbf9f4" stroke="#161513" stroke-width="1.4"/></g>
+<g transform="translate(328.8 770)"><rect x="0" y="0" width="22" height="12" rx="2" fill="#fbf9f4" stroke="#161513" stroke-width="1.4"/></g>
+<g transform="translate(446.8 770)"><rect x="0" y="0" width="22" height="12" rx="2" fill="#fbf9f4" stroke="#161513" stroke-width="1.4"/><rect x="0" y="0" width="22" height="5" fill="#161513"/></g>
+<g transform="translate(570 770)"><path d="M5 0h12l5 6l-5 6h-12l-5 -6z" fill="#fbf9f4" stroke="#161513" stroke-width="1.4"/></g>
+<g transform="translate(682.8 770)"><rect x="0" y="0" width="22" height="12" rx="2" fill="none" stroke="#e2432a" stroke-width="1.4" stroke-dasharray="3 2.5"/></g>
+<g transform="translate(800.8 770)"><path d="M0 6h20" stroke="#161513" stroke-width="1.4" marker-end="url(#p1)"/></g>
+<g transform="translate(913.5999999999999 770)"><path d="M5 0h12l5 6l-5 6h-12l-5 -6z" fill="#e2432a" stroke="#e2432a" stroke-width="1.4"/></g>
+</svg>
+<div class="sobre" style="left:84px;top:20px;">Folha 1 de 3</div>
+<div class="tit" style="left:84px;top:33px;">Como a Central <em>funciona</em></div>
+<div class="lead" style="left:540px;top:34px;width:552px">App de dinheiro e de casa da família, que instala no iPhone pela web. A família anota, o banco guarda e 19 funcionários de desenho avisam o que precisa de atenção. São 13 abas e 3 papéis.</div>
+<div class="lomb" style="left:36px;top:130px">1 · Quem entra</div>
+<div class="lomb" style="left:36px;top:246px">2 · Telas</div>
+<div class="lomb" style="left:36px;top:377px">3 · Dados</div>
+<div class="lomb" style="left:36px;top:509px">4 · Escritório</div>
+<div class="lomb" style="left:36px;top:628px">5 · Publicar</div>
+<div class="lomb" style="left:36px;top:727px">6 · Regras</div>
+<div class="n pes br" style="left:84px;top:88px;width:68px;height:68px"><b>Casal</b><i>12 abas</i></div>
+<div class="n pes" style="left:168px;top:92px;width:60px;height:60px"><b>Filhos</b><i>7 abas</i></div>
+<div class="c c" style="left:118px;top:159px">tudo da família</div>
+<div class="c e" style="left:204px;top:159px">só o que é deles</div>
+<div class="v  " style="left:262px;top:122px">entram com</div>
+<div class="n " style="left:296px;top:92px;width:140px;height:60px"><b class="t">Código de 6 números</b>que chega por e-mail</div>
+<div class="v  " style="left:468px;top:122px">passa por</div>
+<div class="n " style="left:500px;top:88px;width:190px;height:68px;padding:4px 22px"><b class="f">O banco decide o que cada papel abre</b>negado por padrão</div>
+<div class="v  " style="left:722px;top:122px">passa por</div>
+<div class="n " style="left:754px;top:92px;width:160px;height:60px"><b class="t">Link + código de 4 números</b>que o casal gera na aba Casa</div>
+<div class="n pes" style="left:978px;top:88px;width:68px;height:68px"><b>Equipe<br>da casa</b><i>2 abas</i></div>
+<div class="v  " style="left:946px;top:122px">entra com</div>
+<div class="c c" style="left:1012px;top:159px">nunca vê dinheiro</div>
+<div class="n " style="left:84px;top:200px;width:320px;height:92px;padding:4px 12px"><b class="t">Dia a dia · 7 abas</b><span class="f"><span class="nb">Início</span> · <span class="nb">Gastos e entradas</span> · <span class="nb">Meu orçamento</span> · <span class="nb">Cartões</span> · <span class="nb">Casa</span> · <span class="nb">Desejos</span> · <span class="nb">Viagens</span></span><span style="margin-top:3px">onde se anota o gasto: digitado, por foto do cupom ou colando o extrato</span></div>
+<div class="n " style="left:426px;top:200px;width:180px;height:92px;padding:4px 12px"><b class="t">Patrimônio · 2 abas</b><span class="f"><span class="nb">Guardado</span> · <span class="nb">Planejamento</span></span><span style="margin-top:3px">aplicações, imóveis e o plano de 2029</span></div>
+<div class="n " style="left:628px;top:200px;width:180px;height:92px;padding:4px 12px"><b class="t">Equipe · 1 aba</b><span class="f"><span class="nb">Escritório</span></span><span style="margin-top:3px">a sala em 3D, as tarefas e os lembretes</span></div>
+<div class="n " style="left:830px;top:200px;width:262px;height:92px;padding:4px 12px"><b class="t">Conta · 3 abas</b><span class="f"><span class="nb">Família e ajustes</span> · <span class="nb">Privacidade</span> · <span class="nb">Painel do dono</span></span><span style="margin-top:3px">convites, olho fechado e avisos no celular</span></div>
+<div class="v  " style="left:595px;top:170px">libera</div>
+<div class="n " style="left:84px;top:330px;width:190px;height:94px"><b class="t">No celular, sem internet</b>o que foi anotado fica guardado e é reenviado depois, sem duplicar</div>
+<div class="n br" style="left:336px;top:330px;width:290px;height:94px"><i class="k">Supabase: 1 banco</i><span class="lin">área do app: 41 tabelas</span><span class="lin">área dos painéis antigos: tabela docs</span></div>
+<div class="n " style="left:690px;top:330px;width:216px;height:94px"><b class="t">2 funções no servidor</b>lê a foto do cupom com IA, até 6 por minuto; avisa no celular todo dia às 19h, sem valor e sem nome</div>
+<div class="n " style="left:946px;top:342px;width:146px;height:70px"><b class="t">2 painéis antigos</b>Parcelas e Milhas, no ar pelo ramo main</div>
+<div class="v  " style="left:179px;top:311px">anota</div>
+<div class="v  " style="left:305px;top:377px">reenvia</div>
+<div class="v  " style="left:370px;top:311px">grava</div>
+<div class="v  " style="left:516px;top:311px">grava</div>
+<div class="v  " style="left:658px;top:377px">roda</div>
+<div class="v  " style="left:800px;top:311px">gravam na tabela docs</div>
+<div class="n br" style="left:84px;top:462px;width:180px;height:94px"><i class="k">Escritório</i>19 funcionários em 7 salas, sempre os 19 à vista</div>
+<div class="v  " style="left:297px;top:443px">manda 8 dos 19; o app completa 11</div>
+<div class="v  " style="left:290px;top:509px">tem</div>
+<div class="n " style="left:316px;top:462px;width:98px;height:94px;padding:3px 4px"><b class="t">Caixa · 3</b><span class="cd">Contador<br>Guardião da Reserva<br>Tesoureiro de Receitas</span></div>
+<div class="n " style="left:429px;top:462px;width:98px;height:94px;padding:3px 4px"><b class="t">Casa · 3</b><span class="cd">Folha da Casa<br>Comprador<br>Ajudante da Feira</span></div>
+<div class="n " style="left:542px;top:462px;width:98px;height:94px;padding:3px 4px"><b class="t">Cartões · 2</b><span class="cd">Analista de Cartão<br>Assistente do Orçamento</span></div>
+<div class="n " style="left:655px;top:462px;width:98px;height:94px;padding:3px 4px"><b class="t">Patrimônio · 3</b><span class="cd">Gestor do Guardado<br>Gerente da Usina<br>Ajudante dos Imóveis</span></div>
+<div class="n " style="left:768px;top:462px;width:98px;height:94px;padding:3px 4px"><b class="t">Recepção · 3</b><span class="cd">Secretária<br>Ajudante de Presença<br>Ajudante de Estoque</span></div>
+<div class="n " style="left:881px;top:462px;width:98px;height:94px;padding:3px 4px"><b class="t">Gestão · 3</b><span class="cd">Anfitrião<br>Consultora de Desejos<br>Analista do Painel</span></div>
+<div class="n " style="left:994px;top:462px;width:98px;height:94px;padding:3px 4px"><b class="t">Apoio · 2</b><span class="cd">Zelador dos Ajustes<br>Protetora da Privacidade</span></div>
+<div class="v e " style="left:73px;top:311px">avisa no Início</div>
+<div class="n fx" style="left:84px;top:594px;width:118px;height:17px">Ramo de trabalho</div>
+<div class="n" style="left:84px;top:611px;width:118px;height:51px">onde o time programa e salva</div>
+<div class="v  " style="left:232px;top:628px">passa por</div>
+<div class="n " style="left:262px;top:594px;width:118px;height:68px;padding:2px 16px"><b class="t">Verificação</b>tipos, padrão, formatação e testes</div>
+<div class="v  " style="left:410px;top:628px">gera</div>
+<div class="n " style="left:440px;top:594px;width:118px;height:68px"><b class="t">Prévia</b>link para olhar no celular</div>
+<div class="v  " style="left:588px;top:628px">espera</div>
+<div class="n br" style="left:618px;top:594px;width:118px;height:68px"><i class="k m">O "pode"</i>do dono</div>
+<div class="v  " style="left:766px;top:628px">publica em</div>
+<div class="n fx" style="left:796px;top:594px;width:118px;height:17px">Ramo fase-final</div>
+<div class="n" style="left:796px;top:611px;width:118px;height:51px">a versão que a família usa</div>
+<div class="v  " style="left:944px;top:628px">abre no</div>
+<div class="n br" style="left:974px;top:594px;width:118px;height:68px"><b class="t">No iPhone</b>app que instala pela web</div>
+<div class="n " style="left:84px;top:696px;width:166px;height:62px;padding:2px 18px"><b class="f">Quem ajuda na casa nunca vê dinheiro</b></div>
+<div class="n " style="left:264px;top:696px;width:166px;height:62px;padding:2px 18px"><b class="f">O olho fechado esconde tudo: número, nome e gráfico</b></div>
+<div class="n " style="left:444px;top:696px;width:132px;height:62px;padding:2px 18px"><b class="f">Nada some da tela sem o dono pedir</b></div>
+<div class="n " style="left:590px;top:696px;width:174px;height:62px;padding:2px 20px"><b class="f">Publicar, mexer no banco real e apagar</b></div>
+<div class="v  vm" style="left:677px;top:679px">só com</div>
+<div class="n ab" style="left:790px;top:696px;width:302px;height:62px;padding:2px 6px"><b class="t">Ainda em aberto</b><span class="cd">uso real: em 22/11 o banco estava sem dados da família<br>2 ramos separados: 265 mudanças num, 58 no outro<br>painéis da Andreza e da Feira ainda fora do banco</span></div>
+<div class="v e vm" style="left:861px;top:680px">falta juntar os 2 ramos</div>
+<div class="sobre cz" style="left:84px;top:770px;">Como ler</div>
+<div class="leg" style="left:178px;top:769px;">quem usa</div>
+<div class="leg" style="left:259.6px;top:769px;">tela do app</div>
+<div class="leg" style="left:356.8px;top:769px;">peça do sistema</div>
+<div class="leg" style="left:474.8px;top:769px;">versão do código</div>
+<div class="leg" style="left:598px;top:769px;">trava ou regra</div>
+<div class="leg" style="left:710.8px;top:769px;">ainda em aberto</div>
+<div class="leg" style="left:828.8px;top:769px;">seta com verbo</div>
+<div class="leg" style="left:941.5999999999999px;top:769px;">vermelho: espera o dono</div>
+</section>
+<section class="mapab f1"><header class="cab"><div><h1>Quem abre o quê: <em>cada papel é 1 linha</em></h1></div>
+<p><b>13 abas, 3 papéis.</b> Leia de cima para baixo em cada coluna: quem abre a aba, o que tem nela e quem cuida dela no Escritório. Onde as linhas se encontram, mais de 1 papel abre a mesma aba.</p></header><svg class="base" width="1122" height="793" viewBox="0 0 1122 793"><rect x="672.6" y="106" width="146.7" height="494" fill="#fbf9f4" opacity=".6"/><rect x="892.6" y="106" width="220" height="494" fill="#fbf9f4" opacity=".6"/><line class="tr" x1="100" x2="1102" y1="471.4" y2="471.4" stroke="#161513" stroke-width="2"/><line class="tr" x1="100" x2="1102" y1="476.6" y2="476.6" stroke="#161513" stroke-width="2"/><line class="tr" x1="100" x2="1102" y1="196" y2="196" stroke="#161513" stroke-width="8"/><line class="tr" x1="100" x2="1102" y1="258" y2="258" stroke="#161513" stroke-width="4" stroke-dasharray="13 6"/><line class="tr" x1="100" x2="1102" y1="320" y2="320" stroke="#161513" stroke-width="5" stroke-dasharray="0.1 9" stroke-linecap="round"/><rect class="cap" x="187" y="184" width="18" height="86" rx="9" fill="#fbf9f4" stroke="#161513" stroke-width="2.2"/><circle cx="196" cy="196" r="4.6" fill="#161513" stroke="#161513" stroke-width="1.8"/><circle cx="196" cy="258" r="3.6" fill="#fbf9f4" stroke="#161513" stroke-width="1.8"/><circle cx="196" cy="474" r="9.5" fill="#161513"/><text x="196" y="478.2" text-anchor="middle" class="nst" style="fill:#fff">1</text><rect class="cap" x="260.3" y="184" width="18" height="86" rx="9" fill="#fbf9f4" stroke="#161513" stroke-width="2.2"/><circle cx="269.3" cy="196" r="4.6" fill="#161513" stroke="#161513" stroke-width="1.8"/><circle cx="269.3" cy="258" r="3.6" fill="#fbf9f4" stroke="#161513" stroke-width="1.8"/><circle cx="269.3" cy="474" r="9.5" fill="#161513"/><text x="269.3" y="478.2" text-anchor="middle" class="nst" style="fill:#fff">1</text><rect class="cap" x="333.7" y="184" width="18" height="86" rx="9" fill="#fbf9f4" stroke="#161513" stroke-width="2.2"/><circle cx="342.7" cy="196" r="4.6" fill="#161513" stroke="#161513" stroke-width="1.8"/><circle cx="342.7" cy="258" r="3.6" fill="#fbf9f4" stroke="#161513" stroke-width="1.8"/><circle cx="342.7" cy="474" r="9.5" fill="#161513"/><text x="342.7" y="478.2" text-anchor="middle" class="nst" style="fill:#fff">1</text><circle cx="416" cy="196" r="6.4" fill="#fbf9f4" stroke="#e2432a" stroke-width="3"/><circle cx="416" cy="474" r="9.5" fill="#161513"/><text x="416" y="478.2" text-anchor="middle" class="nst" style="fill:#fff">1</text><rect class="cap" x="480.3" y="184" width="18" height="148" rx="9" fill="#fbf9f4" stroke="#161513" stroke-width="2.2"/><circle cx="489.3" cy="196" r="4.6" fill="#161513" stroke="#161513" stroke-width="1.8"/><circle cx="489.3" cy="258" r="3.6" fill="#fbf9f4" stroke="#161513" stroke-width="1.8"/><circle cx="489.3" cy="320" r="3.6" fill="#fbf9f4" stroke="#161513" stroke-width="1.8"/><circle cx="489.3" cy="474" r="9.5" fill="#161513"/><text x="489.3" y="478.2" text-anchor="middle" class="nst" style="fill:#fff">5</text><rect class="cap" x="553.7" y="184" width="18" height="86" rx="9" fill="#fbf9f4" stroke="#161513" stroke-width="2.2"/><circle cx="562.7" cy="196" r="4.6" fill="#161513" stroke="#161513" stroke-width="1.8"/><circle cx="562.7" cy="258" r="3.6" fill="#fbf9f4" stroke="#161513" stroke-width="1.8"/><circle cx="562.7" cy="474" r="9.5" fill="#161513"/><text x="562.7" y="478.2" text-anchor="middle" class="nst" style="fill:#fff">1</text><circle cx="636" cy="196" r="6.4" fill="#fbf9f4" stroke="#e2432a" stroke-width="3"/><circle cx="636" cy="474" r="9.5" fill="#f1ede6" stroke="#e2432a" stroke-width="1.8" stroke-dasharray="3 2.5"/><circle cx="709.3" cy="196" r="6.4" fill="#fbf9f4" stroke="#e2432a" stroke-width="3"/><circle cx="709.3" cy="474" r="9.5" fill="#161513"/><text x="709.3" y="478.2" text-anchor="middle" class="nst" style="fill:#fff">3</text><circle cx="782.7" cy="196" r="6.4" fill="#fbf9f4" stroke="#e2432a" stroke-width="3"/><circle cx="782.7" cy="474" r="9.5" fill="#161513"/><text x="782.7" y="478.2" text-anchor="middle" class="nst" style="fill:#fff">2</text><circle cx="856" cy="196" r="6.4" fill="#fbf9f4" stroke="#e2432a" stroke-width="3"/><circle cx="856" cy="474" r="9.5" fill="#161513"/><text x="856" y="478.2" text-anchor="middle" class="nst" style="fill:#fff">1</text><rect class="cap" x="920.3" y="184" width="18" height="86" rx="9" fill="#fbf9f4" stroke="#161513" stroke-width="2.2"/><circle cx="929.3" cy="196" r="4.6" fill="#161513" stroke="#161513" stroke-width="1.8"/><circle cx="929.3" cy="258" r="3.6" fill="#fbf9f4" stroke="#161513" stroke-width="1.8"/><circle cx="929.3" cy="474" r="9.5" fill="#161513"/><text x="929.3" y="478.2" text-anchor="middle" class="nst" style="fill:#fff">1</text><rect class="cap" x="993.7" y="184" width="18" height="148" rx="9" fill="#fbf9f4" stroke="#161513" stroke-width="2.2"/><circle cx="1002.7" cy="196" r="4.6" fill="#161513" stroke="#161513" stroke-width="1.8"/><circle cx="1002.7" cy="258" r="3.6" fill="#fbf9f4" stroke="#161513" stroke-width="1.8"/><circle cx="1002.7" cy="320" r="3.6" fill="#fbf9f4" stroke="#161513" stroke-width="1.8"/><circle cx="1002.7" cy="474" r="9.5" fill="#161513"/><text x="1002.7" y="478.2" text-anchor="middle" class="nst" style="fill:#fff">1</text><circle cx="1076" cy="196" r="6.4" fill="#fbf9f4" stroke="#161513" stroke-width="2.2"/><circle cx="1076" cy="474" r="9.5" fill="#161513"/><text x="1076" y="478.2" text-anchor="middle" class="nst" style="fill:#fff">1</text></svg><div class="et" style="left:162.3px;top:84px;width:507.3px"><b>1</b><span><i>Dia a dia</i>7 abas</span></div><div class="et" style="left:675.6px;top:84px;width:140.7px"><b>2</b><span><i>Patrimônio</i>2 abas</span></div><div class="et estreita" style="left:822.3px;top:84px;width:67.3px"><b>3</b><span><i>Equipe</i>1 aba</span></div><div class="et" style="left:895.6px;top:84px;width:214px"><b>4</b><span><i>Conta</i>3 abas</span></div><div class="et lin" style="left:28px;top:84px;width:128.3px"><span><i>3 linhas</i>quem abre</span></div><div class="pes" style="left:28px;top:183px"><b>Casal</b><span>tudo da família<br>12 paradas</span></div><div class="pes" style="left:28px;top:245px"><b>Filhos</b><span>só o que é deles<br>7 paradas</span></div><div class="pes" style="left:28px;top:307px"><b>Equipe</b><span>nunca vê dinheiro<br>2 paradas</span></div><div class="lab aba" style="left:196px;top:176px;transform:translate(-50%,-100%)"><b>Início</b></div><div class="lab" style="left:196px;top:370px;transform:translate(-50%,0)">resumo de hoje<br>avisos da equipe<br>em balão de fala</div><div class="lab cuida" style="left:161.3px;top:489px;width:69.3px">Anfitrião</div><div class="lab aba" style="left:269.3px;top:176px;transform:translate(-50%,-100%)"><b>Gastos e<br>entradas</b></div><div class="lab" style="left:269.3px;top:370px;transform:translate(-50%,0)">o mês<br>anotar gasto<br>foto do cupom<br>colar extrato</div><div class="lab cuida" style="left:234.6px;top:489px;width:69.3px">Contador</div><div class="lab aba" style="left:342.7px;top:176px;transform:translate(-50%,-100%)"><b>Meu<br>orçamento</b></div><div class="lab" style="left:342.7px;top:370px;transform:translate(-50%,0)">limite e sobra<br>de cada pessoa<br>metas</div><div class="lab cuida" style="left:308px;top:489px;width:69.3px">Assistente do Orçamento</div><div class="lab aba" style="left:416px;top:176px;transform:translate(-50%,-100%)"><b>Cartões</b></div><div class="lab" style="left:416px;top:370px;transform:translate(-50%,0)">cartões<br>fatura do mês</div><div class="lab cuida" style="left:381.3px;top:489px;width:69.3px">Analista de Cartão</div><div class="lab aba" style="left:489.3px;top:176px;transform:translate(-50%,-100%)"><b>Casa</b></div><div class="lab" style="left:489.3px;top:370px;transform:translate(-50%,0)">feira e estoque<br>gás<br>prestadores<br>folha da casa</div><div class="lab cuida" style="left:454.6px;top:489px;width:69.3px">Folha da Casa<br>Comprador<br>Ajudante da Feira<br>Ajudante de Presença<br>Ajudante de Estoque</div><div class="lab aba" style="left:562.7px;top:176px;transform:translate(-50%,-100%)"><b>Desejos</b></div><div class="lab" style="left:562.7px;top:370px;transform:translate(-50%,0)">os desejos<br>o combinado<br>de cada um</div><div class="lab cuida" style="left:528px;top:489px;width:69.3px">Consultora de Desejos</div><div class="lab aba" style="left:636px;top:176px;transform:translate(-50%,-100%)"><b>Viagens</b></div><div class="lab" style="left:636px;top:370px;transform:translate(-50%,0)">próxima viagem<br>lista antes de ir<br>custo por parte</div><div class="lab verm cuida" style="left:601.3px;top:489px;width:69.3px">ninguém<br>ainda</div><div class="lab aba" style="left:709.3px;top:176px;transform:translate(-50%,-100%)"><b>Guardado</b></div><div class="lab" style="left:709.3px;top:370px;transform:translate(-50%,0)">aplicações<br>imóveis e aluguel<br>dinheiro na rua</div><div class="lab cuida" style="left:674.6px;top:489px;width:69.3px">Gestor do Guardado<br>Gerente da Usina<br>Ajudante dos Imóveis</div><div class="lab aba" style="left:782.7px;top:176px;transform:translate(-50%,-100%)"><b>Planejamento</b></div><div class="lab" style="left:782.7px;top:370px;transform:translate(-50%,0)">saldo<br>plano de 2029<br>recebimentos<br>contas do ano</div><div class="lab cuida" style="left:748px;top:489px;width:69.3px">Guardião da Reserva<br>Tesoureiro de Receitas</div><div class="lab aba" style="left:856px;top:176px;transform:translate(-50%,-100%)"><b>Escritório</b></div><div class="lab" style="left:856px;top:370px;transform:translate(-50%,0)">a sala em 3D<br>tarefas<br>lembretes<br>histórico</div><div class="lab cuida" style="left:821.3px;top:489px;width:69.3px">Secretária</div><div class="lab aba" style="left:929.3px;top:176px;transform:translate(-50%,-100%)"><b>Família<br>e ajustes</b></div><div class="lab" style="left:929.3px;top:370px;transform:translate(-50%,0)">quem está<br>na família<br>convites</div><div class="lab cuida" style="left:894.6px;top:489px;width:69.3px">Zelador dos Ajustes</div><div class="lab aba" style="left:1002.7px;top:176px;transform:translate(-50%,-100%)"><b>Privacidade</b></div><div class="lab" style="left:1002.7px;top:370px;transform:translate(-50%,0)">o termo<br>olho fechado<br>avisos no celular</div><div class="lab cuida" style="left:968px;top:489px;width:69.3px">Protetora da Privacidade</div><div class="lab aba" style="left:1076px;top:176px;transform:translate(-50%,-100%)"><b>Painel<br>do dono</b></div><div class="lab" style="left:1076px;top:209px;transform:translate(-50%,0)">só o dono<br>do produto</div><div class="lab" style="left:1076px;top:370px;transform:translate(-50%,0)">indicadores<br>de uso</div><div class="lab cuida" style="left:1041.3px;top:489px;width:69.3px">Analista do Painel</div><div class="pes" style="left:28px;top:370px"><b style="background:none;color:#161513;border:1.5px solid #161513;line-height:25px">O que tem</b></div><div class="pes" style="left:28px;top:461px"><b>Escritório</b><span>quem cuida<br>19 funcionários</span></div><div class="leg curta" style="left:28px;top:612px;width:262px"><h3>Como ler o mapa</h3><p><svg width="30" height="23" viewBox="0 0 34 26"><line x1="0" x2="34" y1="13" y2="13" stroke="#161513" stroke-width="3"/><circle cx="17" cy="13" r="5.6" fill="#fbf9f4" stroke="#161513" stroke-width="2.2"/></svg><span><b>Parada</b>a linha abre a aba; sem parada, passa direto</span></p><p><svg width="30" height="23" viewBox="0 0 34 26"><line x1="0" x2="34" y1="7" y2="7" stroke="#161513" stroke-width="2.5"/><line x1="0" x2="34" y1="19" y2="19" stroke="#161513" stroke-width="2.5"/><rect x="10" y="1" width="14" height="24" rx="7" fill="#fbf9f4" stroke="#161513" stroke-width="2"/><circle cx="17" cy="7" r="3.6" fill="#161513"/><circle cx="17" cy="19" r="3" fill="#fbf9f4" stroke="#161513" stroke-width="1.6"/></svg><span><b>Conexão</b>2 ou 3 papéis abrem a mesma aba</span></p><p><svg width="30" height="23" viewBox="0 0 34 26"><line x1="0" x2="34" y1="13" y2="13" stroke="#161513" stroke-width="3"/><circle cx="17" cy="13" r="6.4" fill="#fbf9f4" stroke="#e2432a" stroke-width="3"/></svg><span><b class="v">Vermelho</b>só o casal abre: é onde está o dinheiro</span></p><p><svg width="30" height="23" viewBox="0 0 34 26"><circle cx="17" cy="13" r="10" fill="#161513"/><text x="17" y="17.5" text-anchor="middle" style="font:700 12px Barlow Condensed,sans-serif;fill:#fff">3</text></svg><span><b>Número</b>quantos funcionários cuidam da aba</span></p></div><div class="caixa aberto" style="left:300px;top:612px;width:250px;height:156px"><h3>Ainda em aberto</h3><p>Viagens é a única aba sem funcionário</p><p>Gerente da Usina espera os dados entrarem no banco</p><p>Ajudante dos Imóveis ainda diz "ainda sem dado" na sala</p></div><div class="final" style="left:560px;top:612px;width:534px;height:156px"><h3><i>Quem decide</i>O acesso mora no banco</h3><div style="columns:2"><p><b>1</b><span>O banco decide o acesso, não a tela: negado por padrão</span></p><p><b>2</b><span>Só cria conta quem foi convidado</span></p><p><b>3</b><span>Quem convida escolhe adulto ou filho</span></p><p><b>4</b><span>Equipe da casa: o gasto volta do banco sem o valor</span></p><p><b>5</b><span>Olho fechado esconde número, nome, gráfico e mensagem pronta</span></p><p><b>6</b><span>Tela nova entra no teste de privacidade, que percorre todas</span></p></div></div><div class="rod" style="left:28px;top:777px">Folha 2 de 3 · 22 paradas, 7 estações de conexão, 19 funcionários</div></section>
+<section class="mapab f2"><svg class="base" width="1122" height="793" viewBox="0 0 1122 793"><rect x="37" y="352" width="342" height="244" rx="14" fill="#fbf9f4" stroke="#cfc8bb" stroke-width="1.2"/><rect x="385" y="352" width="190" height="244" rx="14" fill="#fbf9f4" stroke="#cfc8bb" stroke-width="1.2"/><rect x="581" y="352" width="304" height="244" rx="14" fill="#fbf9f4" stroke="#cfc8bb" stroke-width="1.2"/><rect x="891" y="352" width="150" height="244" rx="14" fill="#fbf9f4" stroke="#cfc8bb" stroke-width="1.2"/><line class="tr" x1="34" x2="548" y1="226" y2="226" stroke="#161513" stroke-width="8"/><line x1="34" x2="34" y1="217" y2="235" stroke="#161513" stroke-width="3"/><circle cx="58" cy="226" r="10" fill="#fbf9f4" stroke="#161513" stroke-width="2.4"/><text x="58" y="230.2" text-anchor="middle" class="nst">1</text><circle cx="128" cy="226" r="10" fill="#fbf9f4" stroke="#161513" stroke-width="2.4"/><text x="128" y="230.2" text-anchor="middle" class="nst">2</text><circle cx="198" cy="226" r="10" fill="#fbf9f4" stroke="#161513" stroke-width="2.4"/><text x="198" y="230.2" text-anchor="middle" class="nst">3</text><circle cx="268" cy="226" r="10" fill="#fbf9f4" stroke="#161513" stroke-width="2.4"/><text x="268" y="230.2" text-anchor="middle" class="nst">4</text><circle cx="338" cy="226" r="10" fill="#fbf9f4" stroke="#161513" stroke-width="2.4"/><text x="338" y="230.2" text-anchor="middle" class="nst">5</text><circle cx="408" cy="226" r="10" fill="#fbf9f4" stroke="#161513" stroke-width="2.4"/><text x="408" y="230.2" text-anchor="middle" class="nst">6</text><circle cx="478" cy="226" r="10" fill="#fbf9f4" stroke="#161513" stroke-width="2.4"/><text x="478" y="230.2" text-anchor="middle" class="nst">7</text><circle cx="548" cy="226" r="10" fill="#161513" stroke="#161513" stroke-width="2.4"/><text x="548" y="230.2" text-anchor="middle" class="nst" style="fill:#fff">8</text><path class="tr" d="M40 474L1058 474L1070 486L1070 674L1058 686L1050 686" fill="none" stroke="#161513" stroke-width="8" stroke-linejoin="round"/><line x1="40" x2="40" y1="465" y2="483" stroke="#161513" stroke-width="3"/><rect x="59" y="459" width="10" height="30" rx="3" fill="#e2432a" stroke="#fbf9f4" stroke-width="1.5"/><path d="M55 466h18M55 474h18M55 482h18" stroke="#e2432a" stroke-width="2.4" stroke-linecap="round"/><circle cx="102" cy="474" r="5.2" fill="#fbf9f4" stroke="#161513" stroke-width="2"/><circle cx="140" cy="474" r="5.2" fill="#fbf9f4" stroke="#161513" stroke-width="2"/><circle cx="178" cy="474" r="5.2" fill="#fbf9f4" stroke="#161513" stroke-width="2"/><circle cx="216" cy="474" r="5.2" fill="#fbf9f4" stroke="#161513" stroke-width="2"/><circle cx="254" cy="474" r="5.2" fill="#fbf9f4" stroke="#161513" stroke-width="2"/><circle cx="292" cy="474" r="5.2" fill="#fbf9f4" stroke="#161513" stroke-width="2"/><circle cx="330" cy="474" r="5.2" fill="#fbf9f4" stroke="#161513" stroke-width="2"/><circle cx="412" cy="474" r="5.2" fill="#fbf9f4" stroke="#161513" stroke-width="2"/><circle cx="450" cy="474" r="5.2" fill="#fbf9f4" stroke="#161513" stroke-width="2"/><circle cx="488" cy="474" r="5.2" fill="#fbf9f4" stroke="#161513" stroke-width="2"/><circle cx="526" cy="474" r="5.2" fill="#fbf9f4" stroke="#161513" stroke-width="2"/><circle cx="608" cy="474" r="5.2" fill="#fbf9f4" stroke="#161513" stroke-width="2"/><circle cx="646" cy="474" r="5.2" fill="#fbf9f4" stroke="#161513" stroke-width="2"/><rect x="679" y="459" width="10" height="30" rx="3" fill="#e2432a" stroke="#fbf9f4" stroke-width="1.5"/><path d="M675 466h18M675 474h18M675 482h18" stroke="#e2432a" stroke-width="2.4" stroke-linecap="round"/><rect x="717" y="459" width="10" height="30" rx="3" fill="#e2432a" stroke="#fbf9f4" stroke-width="1.5"/><path d="M713 466h18M713 474h18M713 482h18" stroke="#e2432a" stroke-width="2.4" stroke-linecap="round"/><rect x="755" y="459" width="10" height="30" rx="3" fill="#e2432a" stroke="#fbf9f4" stroke-width="1.5"/><path d="M751 466h18M751 474h18M751 482h18" stroke="#e2432a" stroke-width="2.4" stroke-linecap="round"/><rect x="793" y="459" width="10" height="30" rx="3" fill="#e2432a" stroke="#fbf9f4" stroke-width="1.5"/><path d="M789 466h18M789 474h18M789 482h18" stroke="#e2432a" stroke-width="2.4" stroke-linecap="round"/><circle cx="836" cy="474" r="5.2" fill="#fbf9f4" stroke="#161513" stroke-width="2"/><rect x="913" y="459" width="10" height="30" rx="3" fill="#e2432a" stroke="#fbf9f4" stroke-width="1.5"/><path d="M909 466h18M909 474h18M909 482h18" stroke="#e2432a" stroke-width="2.4" stroke-linecap="round"/><rect x="951" y="459" width="10" height="30" rx="3" fill="#e2432a" stroke="#fbf9f4" stroke-width="1.5"/><path d="M947 466h18M947 474h18M947 482h18" stroke="#e2432a" stroke-width="2.4" stroke-linecap="round"/><circle cx="1050" cy="686" r="11" fill="#fbf9f4" stroke="#161513" stroke-width="3"/><circle cx="1050" cy="686" r="4.5" fill="#161513"/></svg><header class="cab2"><h1>A Central no tempo: <em>do Parcelas à fila</em></h1><p>O que já foi feito, com a data de cada passo, e o que está na fila de trabalho. As datas saem do histórico do repositório; a fila, do arquivo docs/FILA.md.</p></header><div class="porq" style="left:600px;top:28px;width:494px;"><h3>Por que a Central existe</h3><p><b>1</b><span>Painéis de dinheiro da família, com os dados guardados num banco só</span></p><p><b>2</b><span>Regra de ouro: 1 lugar para cada coisa. Telas no repositório, dados no banco</span></p><p><b>3</b><span>O dono não programa: decide o produto e confere por prova</span></p></div><div class="fita" style="left:28px;top:132px;">O caminho até aqui</div><div class="est" style="left:28px;top:242px;width:112px;"><b>07/11</b>Parcelas vira oficial no banco</div><div class="est" style="left:72px;top:210px;width:112px;transform:translateY(-100%);"><b>12/11</b>App novo começa</div><div class="est" style="left:142px;top:242px;width:112px;"><b>20/11</b>Orientações para programadores, versão 2</div><div class="est" style="left:212px;top:210px;width:112px;transform:translateY(-100%);"><b>22/11</b>Fila criada e 758 testes do banco sem falha</div><div class="est" style="left:282px;top:242px;width:112px;"><b>25/11</b>Início novo: a equipe fala em balão</div><div class="est" style="left:352px;top:210px;width:112px;transform:translateY(-100%);"><b>27/11</b>Milhas ou Dinheiro no ar</div><div class="est" style="left:422px;top:242px;width:112px;"><b>29/11</b>Última mudança no ramo publicado</div><div class="est" style="left:482px;top:210px;width:112px;transform:translateY(-100%);"><b>03/12</b>Aba Viagens no ramo de trabalho</div><div class="proj" style="left:600px;top:146px;width:494px;"><h3>O tamanho hoje, contado no código</h3><div class="nums"><p><b>13</b>abas</p><p><b>19</b>funcionários</p><p><b>41</b>tabelas</p><p><b>145</b>arquivos de teste</p></div><small>Contado no ramo de trabalho em 06/12/2026. Teste é a conferência automática que roda antes de cada entrega.</small></div><div class="fita" style="left:28px;top:301px;">A fila de trabalho em 4 trechos, como estava em 22/11/2026</div><div class="ang v" style="left:73px;top:456px"><b>1</b> Repositório privado</div><div class="ang" style="left:106px;top:465px"><b>3</b> Meta com ano escolhido</div><div class="ang" style="left:144px;top:465px"><b>4</b> Colar extrato sem internet</div><div class="ang" style="left:182px;top:465px"><b>5</b> Dinheiro na rua no patrimônio</div><div class="ang" style="left:220px;top:465px"><b>6</b> Salário vira "entrou"</div><div class="ang" style="left:258px;top:465px"><b>7</b> Aluguel contado 2 vezes</div><div class="ang" style="left:296px;top:465px"><b>9</b> Simulações da vida real</div><div class="ang" style="left:334px;top:465px"><b>8</b> Ajudante dos Imóveis na sala</div><div class="fase" style="left:50px;top:514px;"><i>Trecho 1 · 8 itens</i><b>Agora</b><span>pega o primeiro livre</span></div><div class="trava" style="left:372px;top:530px;width:136px;transform:translateX(-100%);"><b>1 catraca</b>só o dono consegue fazer</div><div class="ang" style="left:416px;top:465px"><b>1</b> Empresas</div><div class="ang" style="left:454px;top:465px"><b>2</b> Investimentos além da renda fixa</div><div class="ang" style="left:492px;top:465px"><b>3</b> Etiqueta sem internet</div><div class="ang" style="left:530px;top:465px"><b>4</b> Aluguel no Escritório</div><div class="fase" style="left:398px;top:514px;"><i>Trecho 2 · 4 itens</i><b>Em seguida</b><span>depois do Agora</span></div><div class="ang" style="left:612px;top:465px"><b>1</b> Dividir o Anotar</div><div class="ang" style="left:650px;top:465px"><b>2</b> Teste instável</div><div class="ang v" style="left:693px;top:456px"><b>3</b> 3 casos do motor de 2029</div><div class="ang v" style="left:731px;top:456px"><b>4</b> Verificação verde no GitHub</div><div class="ang v" style="left:769px;top:456px"><b>5</b> Testes com banco de teste</div><div class="ang v" style="left:807px;top:456px"><b>6</b> Aviso de erro no celular</div><div class="ang" style="left:840px;top:465px"><b>7</b> Notas de versão</div><div class="fase" style="left:594px;top:514px;"><i>Trecho 3 · 7 itens</i><b>Qualidade</b><span>o código por dentro</span></div><div class="trava" style="left:878px;top:530px;width:136px;transform:translateX(-100%);"><b>4 catracas</b>esperam o "pode" do dono</div><div class="ang v" style="left:927px;top:456px"><b>1</b> Regra das parcelas em 2029</div><div class="ang v" style="left:965px;top:456px"><b>2</b> Apagar ou não um arquivo antigo</div><div class="fase" style="left:904px;top:514px;"><i>Trecho 4 · 2 itens</i><b>Do dono</b><span>não é programação</span></div><div class="caixa regua2" style="left:28px;top:604px;width:220px;height:164px;"><h3>Pronto só com prova</h3><div><span><i>verificação passou</i>com a saída colada</span><span><i>prints em 1280 e 375</i>com valores à vista e escondidos</span><span class="v"><i>inventário, teste e relatório</i>sem isso não é pronto</span></div></div><div class="caixa aberto" style="left:258px;top:604px;width:184px;height:164px;"><h3>Ainda em aberto</h3><p>fila sem atualização desde 22/11</p><p>quando Viagens chega à versão da família</p><p>rotinas do mês ainda leem o painel antigo</p></div><div class="final" style="left:452px;top:604px;width:586px;height:164px;"><h3><i>Estação final</i>O combinado: nunca sem o "pode" do dono</h3><div><p><b>1</b><span>Publicar na versão que a família usa</span></p><p><b>2</b><span>Rodar qualquer coisa no banco real</span></p><p><b>3</b><span>Remover, resumir ou esconder o que a pessoa vê hoje</span></p><p><b>4</b><span>Comando que destrói trabalho</span></p><p><b>5</b><span>Instalar biblioteca ou usar serviço pago</span></p><p><b>6</b><span>Alterar, pular ou apagar teste</span></p><p><b>7</b><span>Mexer em arquivo fora da tarefa</span></p></div></div><div class="rod" style="left:28px;top:774px">Folha 3 de 3 · 21 itens na fila · vermelho: os 7 que esperam o dono</div></section>
+<style>html,body{margin:0;background:#d9d3c7}@media print{html,body{background:#f1ede6}}section{margin:0 auto 10px}@media print{section{margin:0}}</style>
+<script>(function(){function a(){var k=Math.min(1,document.documentElement.clientWidth/1122);document.querySelectorAll("section").forEach(function(s){s.style.zoom=window.matchMedia("print").matches?1:k;});}a();window.addEventListener("resize",a);})();</script>

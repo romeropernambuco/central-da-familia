@@ -1,0 +1,727 @@
+{
+ "geradoEm": "2026-12-06",
+ "lidoDoRamo": "origin/claude/religar-escritorio",
+ "sistema": {
+  "frase": "App de dinheiro e de casa da família, que instala no iPhone pela web. A família anota, o banco guarda e 19 funcionários de desenho avisam o que precisa de atenção. São 13 abas e 3 papéis.",
+  "porque": [
+   "Painéis de dinheiro da família, com os dados guardados num banco só",
+   "Regra de ouro: 1 lugar para cada coisa. Telas no repositório, dados no banco",
+   "O dono não programa: decide o produto e confere por prova"
+  ],
+  "fontes": [
+   "README.md",
+   "CLAUDE.md",
+   "codigo/LEIA-ME.md",
+   "codigo/docs/ORIENTACOES-PARA-PROGRAMADORES.md",
+   "docs/FILA.md"
+  ]
+ },
+ "papeis": [
+  {
+   "id": "casal",
+   "nome": "Casal",
+   "resumo": "tudo da família",
+   "entra": "código de 6 números que chega por e-mail"
+  },
+  {
+   "id": "filhos",
+   "nome": "Filhos",
+   "resumo": "só o que é deles",
+   "entra": "código de 6 números que chega por e-mail"
+  },
+  {
+   "id": "equipe",
+   "nome": "Equipe da casa",
+   "resumo": "nunca vê dinheiro",
+   "entra": "link e código de 4 números que o casal gera na aba Casa"
+  }
+ ],
+ "abas": [
+  {
+   "id": "inicio",
+   "nome": "Início",
+   "grupo": "Dia a dia",
+   "abre": [
+    "casal",
+    "filhos"
+   ],
+   "soDono": false,
+   "tem": [
+    "resumo de hoje",
+    "avisos da equipe",
+    "em balão de fala"
+   ]
+  },
+  {
+   "id": "lancamentos",
+   "nome": "Gastos e entradas",
+   "grupo": "Dia a dia",
+   "abre": [
+    "casal",
+    "filhos"
+   ],
+   "soDono": false,
+   "tem": [
+    "o mês",
+    "anotar gasto",
+    "foto do cupom",
+    "colar extrato"
+   ]
+  },
+  {
+   "id": "orcamento",
+   "nome": "Meu orçamento",
+   "grupo": "Dia a dia",
+   "abre": [
+    "casal",
+    "filhos"
+   ],
+   "soDono": false,
+   "tem": [
+    "limite e sobra",
+    "de cada pessoa",
+    "metas"
+   ]
+  },
+  {
+   "id": "cartoes",
+   "nome": "Cartões",
+   "grupo": "Dia a dia",
+   "abre": [
+    "casal"
+   ],
+   "soDono": false,
+   "tem": [
+    "cartões",
+    "fatura do mês"
+   ]
+  },
+  {
+   "id": "casa",
+   "nome": "Casa",
+   "grupo": "Dia a dia",
+   "abre": [
+    "casal",
+    "filhos",
+    "equipe"
+   ],
+   "soDono": false,
+   "tem": [
+    "feira e estoque",
+    "gás",
+    "prestadores",
+    "folha da casa"
+   ]
+  },
+  {
+   "id": "desejos",
+   "nome": "Desejos",
+   "grupo": "Dia a dia",
+   "abre": [
+    "casal",
+    "filhos"
+   ],
+   "soDono": false,
+   "tem": [
+    "os desejos",
+    "o combinado",
+    "de cada um"
+   ]
+  },
+  {
+   "id": "viagens",
+   "nome": "Viagens",
+   "grupo": "Dia a dia",
+   "abre": [
+    "casal"
+   ],
+   "soDono": false,
+   "tem": [
+    "próxima viagem",
+    "lista antes de ir",
+    "custo por parte"
+   ]
+  },
+  {
+   "id": "guardado",
+   "nome": "Guardado",
+   "grupo": "Patrimônio",
+   "abre": [
+    "casal"
+   ],
+   "soDono": false,
+   "tem": [
+    "aplicações",
+    "imóveis e aluguel",
+    "dinheiro na rua"
+   ]
+  },
+  {
+   "id": "planejamento",
+   "nome": "Planejamento",
+   "grupo": "Patrimônio",
+   "abre": [
+    "casal"
+   ],
+   "soDono": false,
+   "tem": [
+    "saldo",
+    "plano de 2029",
+    "recebimentos",
+    "contas do ano"
+   ]
+  },
+  {
+   "id": "escritorio",
+   "nome": "Escritório",
+   "grupo": "Equipe",
+   "abre": [
+    "casal"
+   ],
+   "soDono": false,
+   "tem": [
+    "a sala em 3D",
+    "tarefas",
+    "lembretes",
+    "histórico"
+   ]
+  },
+  {
+   "id": "ajustes",
+   "nome": "Família e ajustes",
+   "grupo": "Conta",
+   "abre": [
+    "casal",
+    "filhos"
+   ],
+   "soDono": false,
+   "tem": [
+    "quem está",
+    "na família",
+    "convites"
+   ]
+  },
+  {
+   "id": "privacidade",
+   "nome": "Privacidade",
+   "grupo": "Conta",
+   "abre": [
+    "casal",
+    "filhos",
+    "equipe"
+   ],
+   "soDono": false,
+   "tem": [
+    "o termo",
+    "olho fechado",
+    "avisos no celular"
+   ]
+  },
+  {
+   "id": "painel",
+   "nome": "Painel do dono",
+   "grupo": "Conta",
+   "abre": [
+    "casal"
+   ],
+   "soDono": true,
+   "tem": [
+    "indicadores",
+    "de uso"
+   ]
+  }
+ ],
+ "escritorio": {
+  "total": 19,
+  "doBanco": 8,
+  "salas": [
+   {
+    "id": "caixa",
+    "nome": "Caixa",
+    "quem": [
+     "Contador",
+     "Guardião da Reserva",
+     "Tesoureiro de Receitas"
+    ]
+   },
+   {
+    "id": "casa",
+    "nome": "Casa",
+    "quem": [
+     "Folha da Casa",
+     "Comprador",
+     "Ajudante da Feira"
+    ]
+   },
+   {
+    "id": "cartoes",
+    "nome": "Cartões",
+    "quem": [
+     "Analista de Cartão",
+     "Assistente do Orçamento"
+    ]
+   },
+   {
+    "id": "patrimonio",
+    "nome": "Patrimônio",
+    "quem": [
+     "Gestor do Guardado",
+     "Gerente da Usina",
+     "Ajudante dos Imóveis"
+    ]
+   },
+   {
+    "id": "recepcao",
+    "nome": "Recepção",
+    "quem": [
+     "Secretária",
+     "Ajudante de Presença",
+     "Ajudante de Estoque"
+    ]
+   },
+   {
+    "id": "gestao",
+    "nome": "Gestão",
+    "quem": [
+     "Anfitrião",
+     "Consultora de Desejos",
+     "Analista do Painel"
+    ]
+   },
+   {
+    "id": "apoio",
+    "nome": "Apoio",
+    "quem": [
+     "Zelador dos Ajustes",
+     "Protetora da Privacidade"
+    ]
+   }
+  ],
+  "funcionarios": [
+   {
+    "id": "contador",
+    "nome": "Contador",
+    "curto": "Contador",
+    "sala": "caixa",
+    "aba": "lancamentos",
+    "doBanco": true
+   },
+   {
+    "id": "colchao",
+    "nome": "Guardião da Reserva",
+    "curto": "Reserva",
+    "sala": "caixa",
+    "aba": "planejamento",
+    "doBanco": true
+   },
+   {
+    "id": "tesoureiro",
+    "nome": "Tesoureiro de Receitas",
+    "curto": "Receitas",
+    "sala": "caixa",
+    "aba": "planejamento",
+    "doBanco": false
+   },
+   {
+    "id": "folha",
+    "nome": "Folha da Casa",
+    "curto": "Folha",
+    "sala": "casa",
+    "aba": "casa",
+    "doBanco": true
+   },
+   {
+    "id": "comprador",
+    "nome": "Comprador",
+    "curto": "Comprador",
+    "sala": "casa",
+    "aba": "casa",
+    "doBanco": true
+   },
+   {
+    "id": "fiscal",
+    "nome": "Ajudante da Feira",
+    "curto": "Ajudante",
+    "sala": "casa",
+    "aba": "casa",
+    "doBanco": true
+   },
+   {
+    "id": "cartao",
+    "nome": "Analista de Cartão",
+    "curto": "Cartão",
+    "sala": "cartoes",
+    "aba": "cartoes",
+    "doBanco": true
+   },
+   {
+    "id": "assistente",
+    "nome": "Assistente do Orçamento",
+    "curto": "Assistente",
+    "sala": "cartoes",
+    "aba": "orcamento",
+    "doBanco": false
+   },
+   {
+    "id": "guardado",
+    "nome": "Gestor do Guardado",
+    "curto": "Guardado",
+    "sala": "patrimonio",
+    "aba": "guardado",
+    "doBanco": true
+   },
+   {
+    "id": "usina",
+    "nome": "Gerente da Usina",
+    "curto": "Usina",
+    "sala": "patrimonio",
+    "aba": "guardado",
+    "doBanco": false
+   },
+   {
+    "id": "secretaria",
+    "nome": "Secretária",
+    "curto": "Secretária",
+    "sala": "recepcao",
+    "aba": "escritorio",
+    "doBanco": true
+   },
+   {
+    "id": "presenca",
+    "nome": "Ajudante de Presença",
+    "curto": "Presença",
+    "sala": "recepcao",
+    "aba": "casa",
+    "doBanco": false
+   },
+   {
+    "id": "auditor",
+    "nome": "Ajudante de Estoque",
+    "curto": "Estoque",
+    "sala": "recepcao",
+    "aba": "casa",
+    "doBanco": false
+   },
+   {
+    "id": "anfitriao",
+    "nome": "Anfitrião",
+    "curto": "Início",
+    "sala": "gestao",
+    "aba": "inicio",
+    "doBanco": false
+   },
+   {
+    "id": "sonhadora",
+    "nome": "Consultora de Desejos",
+    "curto": "Desejos",
+    "sala": "gestao",
+    "aba": "desejos",
+    "doBanco": false
+   },
+   {
+    "id": "analista",
+    "nome": "Analista do Painel",
+    "curto": "Painel",
+    "sala": "gestao",
+    "aba": "painel",
+    "doBanco": false
+   },
+   {
+    "id": "zelador",
+    "nome": "Zelador dos Ajustes",
+    "curto": "Ajustes",
+    "sala": "apoio",
+    "aba": "ajustes",
+    "doBanco": false
+   },
+   {
+    "id": "protetora",
+    "nome": "Protetora da Privacidade",
+    "curto": "Privacidade",
+    "sala": "apoio",
+    "aba": "privacidade",
+    "doBanco": false
+   },
+   {
+    "id": "imoveis",
+    "nome": "Ajudante dos Imóveis",
+    "curto": "Imóveis",
+    "sala": "patrimonio",
+    "aba": "guardado",
+    "doBanco": false
+   }
+  ]
+ },
+ "dados": {
+  "banco": "Supabase",
+  "tabelasDoApp": 41,
+  "funcoesServidor": [
+   "avisos-celular",
+   "ia-ler-cupom"
+  ],
+  "funcoesTexto": "lê a foto do cupom com IA, até 6 por minuto; avisa no celular todo dia às 19h, sem valor e sem nome",
+  "semInternet": "o que foi anotado fica guardado e é reenviado depois, sem duplicar",
+  "paineisAntigos": "Parcelas e Milhas, no ar pelo ramo main",
+  "arquivosDeTeste": 145
+ },
+ "publicar": [
+  [
+   "Ramo de trabalho",
+   "onde o time programa e salva"
+  ],
+  [
+   "Verificação",
+   "tipos, padrão, formatação e testes"
+  ],
+  [
+   "Prévia",
+   "link para olhar no celular"
+  ],
+  [
+   "O \"pode\" do dono",
+   ""
+  ],
+  [
+   "Ramo fase-final",
+   "a versão que a família usa"
+  ],
+  [
+   "No iPhone",
+   "app que instala pela web"
+  ]
+ ],
+ "regras": [
+  "Quem ajuda na casa nunca vê dinheiro",
+  "O olho fechado esconde tudo: número, nome e gráfico",
+  "Nada some da tela sem o dono pedir",
+  "Publicar, mexer no banco real e apagar"
+ ],
+ "acesso": [
+  "O banco decide o acesso, não a tela: negado por padrão",
+  "Só cria conta quem foi convidado",
+  "Quem convida escolhe adulto ou filho",
+  "Equipe da casa: o gasto volta do banco sem o valor",
+  "Olho fechado esconde número, nome, gráfico e mensagem pronta",
+  "Tela nova entra no teste de privacidade, que percorre todas"
+ ],
+ "nuncaSemPode": [
+  "Publicar na versão que a família usa",
+  "Rodar qualquer coisa no banco real",
+  "Remover, resumir ou esconder o que a pessoa vê hoje",
+  "Comando que destrói trabalho",
+  "Instalar biblioteca ou usar serviço pago",
+  "Alterar, pular ou apagar teste",
+  "Mexer em arquivo fora da tarefa"
+ ],
+ "pronto": [
+  [
+   "verificação passou",
+   "com a saída colada"
+  ],
+  [
+   "prints em 1280 e 375",
+   "com valores à vista e escondidos"
+  ],
+  [
+   "inventário, teste e relatório",
+   "sem isso não é pronto"
+  ]
+ ],
+ "ramos": {
+  "trabalho": {
+   "nome": "claude/religar-escritorio",
+   "ultima": "03/12",
+   "soNele": 265
+  },
+  "publicado": {
+   "nome": "fase-final",
+   "ultima": "29/11",
+   "soNele": 58
+  }
+ },
+ "historia": [
+  [
+   "07/11",
+   "Parcelas vira oficial no banco"
+  ],
+  [
+   "12/11",
+   "App novo começa"
+  ],
+  [
+   "20/11",
+   "Orientações para programadores, versão 2"
+  ],
+  [
+   "22/11",
+   "Fila criada e 758 testes do banco sem falha"
+  ],
+  [
+   "25/11",
+   "Início novo: a equipe fala em balão"
+  ],
+  [
+   "27/11",
+   "Milhas ou Dinheiro no ar"
+  ],
+  [
+   "29/11",
+   "Última mudança no ramo publicado"
+  ],
+  [
+   "03/12",
+   "Aba Viagens no ramo de trabalho"
+  ]
+ ],
+ "fila": {
+  "data": "22/11/2026",
+  "trechos": [
+   {
+    "nome": "Agora",
+    "sub": "pega o primeiro livre",
+    "itens": [
+     {
+      "n": 1,
+      "nome": "Repositório privado",
+      "esperaDono": true
+     },
+     {
+      "n": 3,
+      "nome": "Meta com ano escolhido",
+      "esperaDono": false
+     },
+     {
+      "n": 4,
+      "nome": "Colar extrato sem internet",
+      "esperaDono": false
+     },
+     {
+      "n": 5,
+      "nome": "Dinheiro na rua no patrimônio",
+      "esperaDono": false
+     },
+     {
+      "n": 6,
+      "nome": "Salário vira \"entrou\"",
+      "esperaDono": false
+     },
+     {
+      "n": 7,
+      "nome": "Aluguel contado 2 vezes",
+      "esperaDono": false
+     },
+     {
+      "n": 9,
+      "nome": "Simulações da vida real",
+      "esperaDono": false
+     },
+     {
+      "n": 8,
+      "nome": "Ajudante dos Imóveis na sala",
+      "esperaDono": false
+     }
+    ]
+   },
+   {
+    "nome": "Em seguida",
+    "sub": "depois do Agora",
+    "itens": [
+     {
+      "n": 1,
+      "nome": "Empresas",
+      "esperaDono": false
+     },
+     {
+      "n": 2,
+      "nome": "Investimentos além da renda fixa",
+      "esperaDono": false
+     },
+     {
+      "n": 3,
+      "nome": "Etiqueta sem internet",
+      "esperaDono": false
+     },
+     {
+      "n": 4,
+      "nome": "Aluguel no Escritório",
+      "esperaDono": false
+     }
+    ]
+   },
+   {
+    "nome": "Qualidade",
+    "sub": "o código por dentro",
+    "itens": [
+     {
+      "n": 1,
+      "nome": "Dividir o Anotar",
+      "esperaDono": false
+     },
+     {
+      "n": 2,
+      "nome": "Teste instável",
+      "esperaDono": false
+     },
+     {
+      "n": 3,
+      "nome": "3 casos do motor de 2029",
+      "esperaDono": true
+     },
+     {
+      "n": 4,
+      "nome": "Verificação verde no GitHub",
+      "esperaDono": true
+     },
+     {
+      "n": 5,
+      "nome": "Testes com banco de teste",
+      "esperaDono": true
+     },
+     {
+      "n": 6,
+      "nome": "Aviso de erro no celular",
+      "esperaDono": true
+     },
+     {
+      "n": 7,
+      "nome": "Notas de versão",
+      "esperaDono": false
+     }
+    ]
+   },
+   {
+    "nome": "Do dono",
+    "sub": "não é programação",
+    "itens": [
+     {
+      "n": 1,
+      "nome": "Regra das parcelas em 2029",
+      "esperaDono": true
+     },
+     {
+      "n": 2,
+      "nome": "Apagar ou não um arquivo antigo",
+      "esperaDono": true
+     }
+    ]
+   }
+  ]
+ },
+ "emAberto": {
+  "funciona": [
+   "uso real: em 22/11 o banco estava sem dados da família",
+   "2 ramos separados: 265 mudanças num, 58 no outro",
+   "painéis da Andreza e da Feira ainda fora do banco"
+  ],
+  "abas": [
+   "Viagens é a única aba sem funcionário",
+   "Gerente da Usina espera os dados entrarem no banco",
+   "Ajudante dos Imóveis ainda diz \"ainda sem dado\" na sala"
+  ],
+  "tempo": [
+   "fila sem atualização desde 22/11",
+   "quando Viagens chega à versão da família",
+   "rotinas do mês ainda leem o painel antigo"
+  ]
+ }
+}
