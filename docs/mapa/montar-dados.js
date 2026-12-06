@@ -187,6 +187,28 @@ const D = {
     [ramos.trabalho.ultima, 'Aba Viagens no ramo de trabalho'],
   ],
   fila: { data: dataFila, trechos },
+  // Processos, etapa por etapa. Cada passo é [texto, tipo]; tipo: '' balão, 'trava' condição, 'pode' espera o dono, 'fim' chegada.
+  // Entre 2 passos vai 1 verbo. Fontes: codigo/LEIA-ME.md, docs/FILA.md, CLAUDE.md, ORIENTACOES e o histórico de commits.
+  processos: {
+    uso: [
+      { nome: 'Entrar pela 1ª vez', passos: [['Alguém do casal convida e escolhe: adulto ou filho'], ['Código de 6 números chega no e-mail'], ['Primeiro uso: informa a renda e depois os limites'], ['Início, com o resumo de hoje', 'fim']], verbos: ['manda', 'abre o', 'leva ao'] },
+      { nome: 'Chamar quem ajuda na casa', passos: [['Casal toca em "Gerar código" na aba Casa'], ['App mostra 1 link e 1 código de 4 números'], ['WhatsApp abre com a mensagem pronta: o app nunca envia sozinho'], ['A pessoa abre o link e digita o código', 'trava'], ['Vê só a aba Casa, sem nenhum valor', 'fim']], verbos: ['gera', 'abre o', 'recebe', 'entra e'] },
+      { nome: 'Anotar um gasto', passos: [['Abre o Anotar pela tela ou pelo atalho do ícone'], ['Digita o gasto ou tira foto do cupom, que a IA lê'], ['1 toque grava 1 vez só, mesmo tocando 2 vezes', 'trava'], ['Sem internet, fica no celular e é reenviado depois'], ['Aparece em Gastos e entradas, com Desfazer', 'fim']], verbos: ['escolhe', 'salva', 'se cair', 'entra em'] },
+      { nome: 'Colar o extrato do banco', passos: [['Copia o extrato no app do banco'], ['Cola no Anotar: texto, CSV ou OFX'], ['App sugere o limite de cada gasto'], ['Gasto repetido não é salvo de novo', 'trava'], ['Mês atualizado em Gastos e entradas', 'fim']], verbos: ['cola', 'lê e', 'confere', 'fecha em'] },
+      { nome: 'O dia do Escritório', passos: [['O banco monta o dia de cada funcionário'], ['Cada um confere o dado da sua aba'], ['Avisa em balão de fala no Início, com a marca "Novo"'], ['A família responde pelo próprio balão'], ['Às 19h, aviso no celular, sem valor e sem nome', 'fim']], verbos: ['entrega', 'se achar', 'espera', 'e ainda'] },
+      { nome: 'A feira da semana', passos: [['Registra a feira feita na aba Casa'], ['Anexa a nota, ou marca "sem nota"'], ['Conta o estoque: o que acabou e o que tem pouco'], ['Ajudante da Feira confere: feita, com nota e estoque contado', 'fim']], verbos: ['pede a', 'depois', 'fecha com'] },
+      { nome: 'Aluguel que atrasa', passos: [['Imóvel alugado tem um caderno em Guardado'], ['Marca "chegou", mês a mês'], ['Passou do dia combinado: fica atrasado', 'trava'], ['"Não me pagou": providência e quem cuida'], ['Plano e Início param de contar com ele até voltar', 'fim']], verbos: ['abre e', 'se não', 'registra', 'e então'] },
+    ],
+    time: [
+      { nome: 'Pegar trabalho da fila', passos: [['Abre a fila, em docs/FILA.md'], ['Pega o primeiro item livre, de cima para baixo'], ['Item que espera o dono: pula e anota a pergunta', 'trava'], ['Termina com a verificação passando e 1 commit enviado'], ['Move o item para "Feito", com a data', 'fim']], verbos: ['escolhe', 'mas', 'faz e', 'por fim'] },
+      { nome: 'Mudança grande', passos: [['Mais de 3 arquivos, ou tela, banco, login ou privacidade', 'trava'], ['Plano de 5 linhas, com os arquivos'], ['Resposta do dono', 'pode'], ['Programa no ramo de trabalho, por trecho'], ['1 commit por etapa que passa na verificação', 'fim']], verbos: ['pede', 'espera', 'libera', 'salva em'] },
+      { nome: 'Redesenhar uma tela', passos: [['Inventário numerado de tudo o que a tela faz hoje'], ['Nova aparência, mesmas funções'], ['Conferência item a item: mantido, movido ou removido'], ['Algo precisa sair? Só com autorização do dono', 'pode'], ['Números do inventário batem', 'fim']], verbos: ['depois', 'confere', 'se faltar', 'e fecha'] },
+      { nome: 'Dizer que está pronto', passos: [['Verificação: tipos, padrão, formatação e testes'], ['Prints em 1280 e 375, com valores à vista e escondidos'], ['Revisão de quem só viu o código e o pedido'], ['Relatório de entrega, com 14 itens'], ['Prévia para o dono olhar', 'fim']], verbos: ['mais', 'mais', 'vira', 'e gera'] },
+      { nome: 'Publicar para a família', passos: [['Dono olha a prévia'], ['"Sim" vale como "pode" para aquela versão, e só ela', 'pode'], ['Vai para o ramo fase-final'], ['Site no ar atualiza'], ['Família abre o app no iPhone', 'fim']], verbos: ['aprova', 'libera', 'publica', 'chega a'] },
+      { nome: 'Mudar o banco', passos: [['Rascunho da mudança, com o desfazer junto'], ['Teste fora do banco real: pode rodar 2 vezes sem estragar'], ['"Pode" do dono', 'pode'], ['Quem aplica no banco real é o dono'], ['Cópia da mudança guardada em banco/migracoes', 'fim']], verbos: ['testa', 'espera', 'libera', 'guarda'] },
+      { nome: 'Teste que falha', passos: [['Um teste falhou na verificação'], ['Corrige o código, nunca o teste'], ['Mexer no teste? Só com o "pode" do dono', 'pode'], ['Função que o dono pediu de volta ganha um teste-trava'], ['A dívida de avisos só pode cair', 'fim']], verbos: ['manda', 'e se', 'e ainda', 'e sempre'] },
+    ],
+  },
   emAberto: {
     funciona: [
       `uso real: em ${dataFila ? dataFila.slice(0, 5) : '22/11'} o banco estava sem dados da família`,

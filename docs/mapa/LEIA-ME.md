@@ -1,6 +1,6 @@
 # Mapa da Central da Família
 
-3 folhas A4 deitadas: como funciona, quem abre cada aba e a fila de trabalho no tempo.
+5 folhas A4 deitadas: como funciona, quem abre cada aba, a fila de trabalho no tempo e 14 processos etapa por etapa (7 de quem usa, 7 do time).
 
 - `mapa-central.pdf`: para imprimir ou projetar.
 - `mapa-central.html`: a mesma coisa para abrir no navegador.

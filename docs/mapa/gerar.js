@@ -1,5 +1,6 @@
 // Gera mapa-central.html: o mapa da Central da Família em 3 folhas A4 deitadas.
 // Folha 1: como funciona (conexões). Folha 2: quem abre cada aba (metrô dos papéis). Folha 3: a Central no tempo (metrô da fila).
+// Folhas 4 e 5: os processos, etapa por etapa, em balões ligados por verbo (de quem usa e do time).
 // Os fatos vêm de dados-mapa.json (node montar-dados.js). Aqui só ficam posição, forma e o verbo de cada seta.
 // Uso: node docs/mapa/gerar.js
 const fs = require('fs');
@@ -9,7 +10,7 @@ const D = JSON.parse(fs.readFileSync(path.join(__dirname, 'dados-mapa.json'), 'u
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const r1 = n => Math.round(n * 10) / 10;
 const CINZA = '#77736b';
-const TOTAL = 3;
+const TOTAL = 5;
 
 /* ============================================================ FOLHA 1: COMO FUNCIONA */
 function folha1() {
@@ -282,10 +283,65 @@ function folha3() {
   return `<section class="mapab f2"><svg class="base" width="1122" height="793" viewBox="0 0 1122 793">${svg}</svg>${html}</section>`;
 }
 
+/* ============================================================ FOLHAS 4 E 5: OS PROCESSOS, ETAPA POR ETAPA */
+function folhaProcessos(n, titulo, lead, lista) {
+  const F = folha(n);
+  F.txt('sobre', 60, 20, `Folha ${n} de ${TOTAL}`);
+  F.txt('tit', 60, 33, titulo);
+  F.txt('lead', 560, 34, lead, 'width:532px');
+  const XA = 60, WR = 138, X0 = 222, X1 = 1092, GAP = 62, H = 66;
+  const y0 = 92, passo = (758 - y0 - H) / (lista.length - 1);
+  let nPassos = 0;
+  lista.forEach((p, i) => {
+    const y = Math.round(y0 + i * passo), cy = y + H / 2, k = p.passos.length;
+    const w = (X1 - X0 - (k - 1) * GAP) / k;
+    // o nome do processo: bloco preto numerado, de onde a linha parte
+    F.no({ x: XA, y, w: WR, h: H, fill: TINTA, cls: 'br proc', pad: '4px 8px 4px 40px', t: `<b class="t">${esc(p.nome)}</b>${k} etapas` });
+    F.html.push(`<div class="etn" style="left:${XA + 6}px;top:${y}px;width:30px;height:${H}px">${i + 1}</div>`);
+    F.seta([[XA + WR, cy], [X0, cy]], '');
+    p.passos.forEach(([txt, tipo], j) => {
+      nPassos++;
+      const x = Math.round(X0 + j * (w + GAP));
+      const t = `<span class="pt">${esc(txt)}</span>`;
+      if (tipo === 'pode') F.no({ forma: 'trava', x, y, w, h: H, fill: VERM, stroke: VERM, cls: 'br', pad: '2px 18px', t });
+      else if (tipo === 'trava') F.no({ forma: 'trava', x, y, w, h: H, sw: 2, pad: '2px 18px', t });
+      else if (tipo === 'fim') F.no({ forma: 'passo', x, y, w, h: H, sw: 2.6, pad: '3px 10px', t: `<span class="pt f">${esc(txt)}</span>` });
+      else F.no({ forma: 'passo', x, y, w, h: H, pad: '3px 10px', t });
+      F.html.push(`<div class="pn" style="left:${x + 9}px;top:${y - 7}px">${j + 1}</div>`);
+      if (j < k - 1) F.seta([[x + w, cy], [x + w + GAP, cy]], esc(p.verbos[j]), { ly: cy - 9 });
+    });
+  });
+  // como ler
+  const yl = 770;
+  F.txt('sobre cz', 60, yl, 'Como ler');
+  const lg = [
+    [`<rect x="0" y="0" width="22" height="12" rx="2" fill="${TINTA}"/>`, 'o processo'],
+    [`<rect x="0" y="0" width="22" height="12" rx="5" fill="${CARTAO}" stroke="${TINTA}" stroke-width="1.4"/>`, 'etapa'],
+    [`<path d="M5 0h12l5 6l-5 6h-12l-5 -6z" fill="${CARTAO}" stroke="${TINTA}" stroke-width="1.4"/>`, 'condição: só segue se'],
+    [`<path d="M5 0h12l5 6l-5 6h-12l-5 -6z" fill="${VERM}" stroke="${VERM}" stroke-width="1.4"/>`, 'espera o dono'],
+    [`<rect x="0" y="0" width="22" height="12" rx="5" fill="${CARTAO}" stroke="${TINTA}" stroke-width="2.6"/>`, 'onde o processo chega'],
+    [`<path d="M0 6h20" stroke="${TINTA}" stroke-width="1.4" marker-end="url(#p${n})"/>`, 'seta com verbo'],
+  ];
+  let x = 126;
+  for (const [g, t] of lg) {
+    F.svg.push(`<g transform="translate(${x} ${yl})">${g}</g>`);
+    F.txt('leg', x + 28, yl - 1, t);
+    x += 28 + t.length * 5.2 + 14;
+  }
+  F.txt('leg', 1092, yl - 1, `${lista.length} processos, ${nPassos} etapas`, 'transform:translateX(-100%);font-weight:600');
+  return F.fim();
+}
+
 /* ============================================================ SAÍDA */
 const extra = `
 .mc .n .f .nb{white-space:nowrap}
 .mc .n .cd{display:block}
+.mc .n .pt{font:500 11.5px/13px "Barlow",sans-serif;color:#161513}
+.mc .n .pt.f{font-weight:700}
+.mc .n.br .pt{color:#fff;font-weight:600}
+.mc .n.proc{align-items:flex-start;text-align:left;color:#cfc8bb}
+.mc .n.proc .t{font-size:13px;line-height:14px;margin-bottom:3px}
+.mc .pn{width:15px;height:15px;border-radius:50%;background:#161513;color:#fff;font:700 10px/15px "Barlow Condensed",sans-serif;text-align:center}
 .mc .n.ab .cd{text-align:left;color:#161513;line-height:13px}
 .mapab .lab.aba b{font:700 12.5px/13px "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase}
 .mapab .lab.cuida{white-space:normal;line-height:12px}
@@ -303,6 +359,8 @@ const out = `<title>Mapa da Central</title>
 ${folha1()}
 ${folha2()}
 ${folha3()}
+${folhaProcessos(4, 'Os processos de <em>quem usa</em>', 'O que acontece, etapa por etapa, quando a família usa a Central. Leia cada linha da esquerda para a direita: bloco preto, etapa, verbo, etapa.', D.processos.uso)}
+${folhaProcessos(5, 'Os processos <em>do time</em>', 'Como uma ideia vira mudança no app sem estragar o que já existe. Vermelho é onde o trabalho para e espera o dono.', D.processos.time)}
 <style>html,body{margin:0;background:#d9d3c7}@media print{html,body{background:#f1ede6}}section{margin:0 auto 10px}@media print{section{margin:0}}</style>
 <script>(function(){function a(){var k=Math.min(1,document.documentElement.clientWidth/1122);document.querySelectorAll("section").forEach(function(s){s.style.zoom=window.matchMedia("print").matches?1:k;});}a();window.addEventListener("resize",a);})();</script>
 `;
