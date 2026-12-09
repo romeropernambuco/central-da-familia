@@ -130,8 +130,8 @@ const D = {
   },
   papeis: [
     { id: 'casal', nome: 'Casal', resumo: 'tudo da família', entra: 'código de 6 números que chega por e-mail' },
-    { id: 'filhos', nome: 'Filhos', resumo: 'só o que é deles', entra: 'código de 6 números que chega por e-mail' },
-    { id: 'equipe', nome: 'Equipe da casa', resumo: 'nunca vê dinheiro', entra: 'link e código de 4 números que o casal gera na aba Casa' },
+    { id: 'filhos', nome: 'Filhos', resumo: 'o deles, sem valor da casa', entra: 'código de 6 números que chega por e-mail' },
+    { id: 'equipe', nome: 'Assessor da Casa', resumo: 'ajuda na casa; não vê dinheiro', entra: 'link e código de 4 números que o casal gera na aba Casa' },
   ],
   abas,
   escritorio: { total: funcionarios.length, doBanco: funcionarios.filter(f => f.doBanco).length, salas, funcionarios },
@@ -160,9 +160,9 @@ const D = {
   ],
   acesso: [
     'O banco decide o acesso, não a tela: negado por padrão',
-    'Só cria conta quem foi convidado',
+    'Quem cria a família vira casal; os outros entram por convite',
     'Quem convida escolhe adulto ou filho',
-    'Equipe da casa: o gasto volta do banco sem o valor',
+    'Assessor da Casa nem digita valor: anota o que comprou e a foto da nota',
     'Olho fechado esconde número, nome, gráfico e mensagem pronta',
     'Tela nova entra no teste de privacidade, que percorre todas',
   ],
@@ -175,7 +175,7 @@ const D = {
     'Alterar, pular ou apagar teste',
     'Mexer em arquivo fora da tarefa',
   ],
-  pronto: [['verificação passou', 'com a saída colada'], ['prints em 1280 e 375', 'com valores à vista e escondidos'], ['inventário, teste e relatório', 'sem isso não é pronto']],
+  pronto: [['verificação passou', 'com a saída colada'], ['prints em 1280 e 375', 'com valores à vista e escondidos'], ['se salva algo', 'conferido também sem internet'], ['inventário, teste e relatório', 'sem isso não é pronto']],
   ramos,
   historia: [
     ['07/11', 'Parcelas vira oficial no banco'],
@@ -191,6 +191,8 @@ const D = {
   processos: ESCRITOS.processos,
   rotinas: ESCRITOS.rotinas,
   aindaForaDoMapa: ESCRITOS.aindaForaDoMapa,
+  notasPapeis: ESCRITOS.notasPapeis,
+  programar: ESCRITOS.programar,
   emAberto: {
     funciona: [
       `uso real: em ${dataFila ? dataFila.slice(0, 5) : '22/11'} o banco estava sem dados da família`,
@@ -209,6 +211,7 @@ const D = {
     ],
   },
 };
+D.emAberto.todos = [...D.emAberto.funciona, ...D.emAberto.abas, ...D.emAberto.tempo, ...D.aindaForaDoMapa];
 if (abas.length !== 13) throw new Error('esperava 13 abas, achei ' + abas.length);
 if (funcionarios.length !== 19) throw new Error('esperava 19 funcionários, achei ' + funcionarios.length);
 fs.writeFileSync(path.join(__dirname, 'dados-mapa.json'), JSON.stringify(D, null, 1) + '\n');
