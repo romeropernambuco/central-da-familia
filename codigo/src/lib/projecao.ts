@@ -1,7 +1,7 @@
 // A Projeção do Caixa da Família: o que foi planejado para cada mês e o que de fato entrou e saiu.
 // Os números vêm prontos do Caixa (função central_projecao, só leitura). Aqui fica só a conta de comparar:
 // quanto passou ou ficou abaixo do plano, se o mês está melhor, igual ou pior, e quais meses mostrar.
-import { centavos } from './formato'
+import { centavos, FUSO } from './formato'
 
 export type Sinal = 'melhor' | 'igual' | 'pior' | 'sem-dados'
 export type TipoMovimento = 'entrada' | 'saida'
@@ -212,4 +212,20 @@ export function totaisDesdeOInicio(meses: MesProjecao[]): Totais | null {
     lancamentos: comDados.reduce((t, m) => t + m.lancamentos, 0),
   }
   return { ...numeros, desde: primeiro.rotulo, meses: comDados.length, comparacao: comparar(numeros) }
+}
+
+const DATA_HORA = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: FUSO,
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+/** "09/12/2026 às 08:00", no horário do Recife. Data que não se lê vira "data indisponível". */
+export function quandoFoi(iso: string | null): string {
+  const d = iso ? new Date(iso) : null
+  if (!d || Number.isNaN(d.getTime())) return 'data indisponível'
+  const p = Object.fromEntries(DATA_HORA.formatToParts(d).map(x => [x.type, x.value]))
+  return `${p.day}/${p.month}/${p.year} às ${p.hour}:${p.minute}`
 }

@@ -5,6 +5,7 @@ import {
   lerProjecaoCrua,
   mesDoSinal,
   mesesVisiveis,
+  quandoFoi,
   textoPercentual,
   totaisDesdeOInicio,
   variacao,
@@ -168,5 +169,16 @@ describe('projeção: total desde o primeiro mês', () => {
     })
     expect(t.comparacao).toMatchObject({ sobraPrevista: 4000, sobraRealizada: 4300.25, sinal: 'igual' })
     expect(totaisDesdeOInicio([mes(0)])).toBeNull()
+  })
+})
+
+describe('projeção: quando o Caixa gerou os números', () => {
+  it('mostra no horário do Recife, inclusive na virada do ano', () => {
+    expect(quandoFoi('2026-12-09T11:05:00Z')).toBe('09/12/2026 às 08:05')
+    expect(quandoFoi('2027-01-01T02:30:00Z')).toBe('31/12/2026 às 23:30')
+  })
+  it('sem data ou data estranha não inventa', () => {
+    expect(quandoFoi(null)).toBe('data indisponível')
+    expect(quandoFoi('ontem')).toBe('data indisponível')
   })
 })
