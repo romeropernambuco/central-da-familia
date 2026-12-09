@@ -352,7 +352,7 @@ function relogio() {
     const quebra = t.replace(/, /, ',<br>');
     lab(x + (a === 's' ? -6 : a === 'e' ? 6 : 0), cima ? y1 - 15 : y1 + 30, `<b>${esc(q)}</b><br>${quebra}`, { a: a === 'c' ? '' : a, cima, v: h === 19 });
   });
-  lab(XH(3.5), y1 + 30, 'silêncio: o aviso<br>de prazo espera');
+  lab(XH(3.5), y1 + 30, 'silêncio: só passa o<br>que vence no dia');
 
   // ---------- 2. a semana
   const y2 = 342, dias = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'], XD = i => XA + i * 104;

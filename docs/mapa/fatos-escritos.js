@@ -64,7 +64,7 @@ const rotinas = {
     [18, 'Ajudante da Feira', 'na segunda, começa a perguntar da feira'],
     [19, 'Aviso no celular', 'todo dia, sem valor e sem nome'],
     [20, 'Contador', 'sem gasto anotado no dia, ele pergunta'],
-    [22, 'Silêncio', 'até as 7h, aviso de prazo espera'],
+    [22, 'Silêncio', 'até as 7h, só passa o que vence no dia'],
   ],
   semana: {
     feira: ['Segunda, 18h · Ajudante da Feira', 'começa a perguntar: feira feita? nota guardada? estoque contado?'],

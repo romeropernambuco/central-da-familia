@@ -185,7 +185,7 @@ const D = {
     ['25/11', 'Início novo: a equipe fala em balão'],
     ['27/11', 'Milhas ou Dinheiro no ar'],
     [ramos.publicado.ultima, 'Última mudança no ramo publicado'],
-    [ramos.trabalho.ultima, 'Aba Viagens no ramo de trabalho'],
+    [git('log', '-1', '--format=%ad', '--date=format:%d/%m', '--grep=^Aba Viagens', RAMO).trim(), 'Aba Viagens no ramo de trabalho'],
   ],
   fila: { data: dataFila, trechos },
   processos: ESCRITOS.processos,
