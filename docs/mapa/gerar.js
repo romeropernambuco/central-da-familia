@@ -10,13 +10,15 @@ const D = JSON.parse(fs.readFileSync(path.join(__dirname, 'dados-mapa.json'), 'u
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const r1 = n => Math.round(n * 10) / 10;
 const CINZA = '#77736b';
-const TOTAL = 5;
+const NP = D.processos.length;
+const TOTAL = 5 + NP; // capa, como funciona, quem abre, no tempo, relógio e as folhas de processos
+const QUEM = { casal: 'Casal', familia: 'Família', equipe: 'Equipe', app: 'App', banco: 'Banco', esc: 'Escritório', time: 'Time', dono: 'Dono' };
 
 /* ============================================================ FOLHA 1: COMO FUNCIONA */
 function folha1() {
   const F = folha(1);
   const E0 = 84, E1 = 1092; // margem dos nós; à esquerda sobra o corredor do aviso (x = 68)
-  F.txt('sobre', E0, 20, `Folha 1 de ${TOTAL}`);
+  F.txt('sobre', E0, 20, `Folha 2 de ${TOTAL}`);
   F.txt('tit', E0, 33, 'Como a Central <em>funciona</em>');
   F.txt('lead', 540, 34, esc(D.sistema.frase), 'width:552px');
 
@@ -216,7 +218,7 @@ function folha2() {
 
   const cab = `<header class="cab"><div><h1>Quem abre o quê: <em>cada papel é 1 linha</em></h1></div>
 <p><b>${N} abas, ${LIN.length} papéis.</b> Leia de cima para baixo em cada coluna: quem abre a aba, o que tem nela e quem cuida dela no Escritório. Onde as linhas se encontram, mais de 1 papel abre a mesma aba.</p></header>`;
-  const rod = `<div class="rod" style="left:28px;top:777px">Folha 2 de ${TOTAL} · ${nPar} paradas, ${nCon} estações de conexão, ${D.escritorio.total} funcionários</div>`;
+  const rod = `<div class="rod" style="left:28px;top:777px">Folha 3 de ${TOTAL} · ${nPar} paradas, ${nCon} estações de conexão, ${D.escritorio.total} funcionários</div>`;
   return `<section class="mapab f1">${cab}<svg class="base" width="1122" height="793" viewBox="0 0 1122 793">${fundo}${svg}</svg>${html}${rod}</section>`;
 }
 
@@ -279,11 +281,125 @@ function folha3() {
   html += div('caixa aberto', 258, yC, 184, `<h3>Ainda em aberto</h3>${D.emAberto.tempo.map(s => `<p>${esc(s)}</p>`).join('')}`, `height:${hC}px;`);
   html += div('final', 452, yC, 586, `<h3><i>Estação final</i>O combinado: nunca sem o "pode" do dono</h3><div>${D.nuncaSemPode.map((s, i) => `<p><b>${i + 1}</b><span>${esc(s)}</span></p>`).join('')}</div>`, `height:${hC}px;`);
   svg += `<circle cx="1050" cy="${yFim}" r="11" fill="${CARTAO}" stroke="${TINTA}" stroke-width="3"/><circle cx="1050" cy="${yFim}" r="4.5" fill="${TINTA}"/>`;
-  html += `<div class="rod" style="left:28px;top:774px">Folha 3 de ${TOTAL} · ${total} itens na fila · vermelho: os ${nEspera} que esperam o dono</div>`;
+  html += `<div class="rod" style="left:28px;top:774px">Folha 4 de ${TOTAL} · ${total} itens na fila · vermelho: os ${nEspera} que esperam o dono</div>`;
   return `<section class="mapab f2"><svg class="base" width="1122" height="793" viewBox="0 0 1122 793">${svg}</svg>${html}</section>`;
 }
 
-/* ============================================================ FOLHAS 4 E 5: OS PROCESSOS, ETAPA POR ETAPA */
+/* ============================================================ FOLHA 1: A CAPA, EM MAPA MENTAL */
+function capa() {
+  const F = folha(0);
+  F.txt('sobre', 60, 20, `Folha 1 de ${TOTAL} · comece por aqui`);
+  F.txt('tit', 60, 33, 'Central da Família: <em>o mapa do mapa</em>');
+  F.txt('lead', 600, 34, 'No centro, o sistema. Em volta, as folhas deste mapa e o que cada uma responde. Siga o ramo da pergunta que você tem.', 'width:492px');
+  const cx = 561, cy = 418, r = 80;
+  const nProc = D.processos.reduce((s, p) => s + p.lista.length, 0);
+  const nEtapas = D.processos.reduce((s, p) => s + p.lista.reduce((t, q) => t + q.passos.length, 0), 0);
+  const nomes = l => l.map(q => q.nome.toLowerCase().replace(/"/g, '')).join(', ');
+  const ramos = [
+    ['Como funciona', 'explica', ['quem entra, as ' + D.abas.length + ' abas e onde o dado mora', 'o Escritório, como se publica e as regras']],
+    ['Quem abre o quê', 'separa', [D.papeis.length + ' papéis, 1 linha para cada', 'o que tem em cada aba e quem cuida dela']],
+    ['A Central no tempo', 'data', [D.historia.length + ' passos com data, até hoje', 'a fila de trabalho e o que espera o dono']],
+    ['O relógio da Central', 'marca', ['o que roda sozinho no dia, na semana e no mês', 'quem avisa antes de cada prazo']],
+    ...D.processos.map(p => ['Processos: ' + p.curto.toLowerCase(), 'conta', [p.lista.length + ' processos, etapa por etapa', nomes(p.lista.slice(0, 4)) + (p.lista.length > 4 ? ' e mais ' + (p.lista.length - 4) : '')]]),
+  ];
+  const lado = Math.ceil(ramos.length / 2), W = 300, H = 112;
+  const yTop = 92, passo = (760 - yTop - H) / (lado - 1);
+  ramos.forEach(([nome, verbo, pts], i) => {
+    const esq = i < lado, k = esq ? i : i - lado;
+    const y = Math.round(yTop + k * passo), ny = y + H / 2;
+    const x = esq ? 60 : 1062 - W;
+    const borda = esq ? x + W : x;
+    // sai do círculo num ponto próprio, dobra num corredor próprio e chega no meio do balão
+    const ang = (k - (lado - 1) / 2) * 0.42;
+    const ex = cx + (esq ? -1 : 1) * r * Math.cos(ang), ey = cy + r * Math.sin(ang);
+    const meio = Math.abs(k - (lado - 1) / 2) < 1;
+    const dob = esq ? (meio ? 398 : 432) : (meio ? 724 : 690);
+    F.seta([[ex, ey], [dob, ey], [dob, ny], [borda, ny]], verbo, { lx: (dob + borda) / 2, ly: ny });
+    F.no({ forma: 'passo', x, y, w: W, h: H, cls: 'capa', sw: 1.8, t: `<b class="t">Folha ${i + 2} · ${esc(nome)}</b><span class="cd">${pts.map(esc).join('<br>')}</span>` });
+  });
+  // o centro
+  F.svg.push(`<circle cx="${cx}" cy="${cy}" r="${r + 7}" fill="none" stroke="${TINTA}" stroke-width="1.4"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${TINTA}"/>`);
+  F.html.push(`<div class="n br centro" style="left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px"><i class="k">Central<br>da Família</i>app de dinheiro<br>e de casa</div>`);
+  // em cima: o tamanho; embaixo: o que ainda não está no mapa
+  F.seta([[cx, cy - r - 7], [cx, 250]], 'tem', { ly: (cy - r - 7 + 250) / 2 });
+  F.no({ x: cx - 100, y: 150, w: 200, h: 100, sw: 1.8, t: `<div class="nums"><p><b>${D.abas.length}</b>abas</p><p><b>${D.escritorio.total}</b>funcionários</p></div><div class="nums" style="margin-top:6px"><p><b>${nProc}</b>processos</p><p><b>${nEtapas}</b>etapas</p></div>` });
+  F.seta([[cx, cy + r + 7], [cx, 590]], 'ainda falta', { ly: (cy + r + 7 + 590) / 2, cor: VERM, cls: 'vm' });
+  F.no({ x: cx - 112, y: 590, w: 224, h: 122, fill: 'none', stroke: VERM, dash: '5 4', cls: 'ab', pad: '6px 10px', t: `<b class="t">Ainda fora do mapa</b><span class="cd" style="text-align:left">${D.aindaForaDoMapa.map(s => '· ' + esc(s)).join('<br>')}</span>` });
+  return F.fim();
+}
+
+/* ============================================================ FOLHA 5: O RELÓGIO DA CENTRAL */
+function relogio() {
+  let svg = '', html = '', fundo = '';
+  const R = D.rotinas;
+  const XA = 168, XB = 1076;
+  const lab = (x, y, t, o = {}) => { html += `<div class="lab${o.a ? ' a-' + o.a : ''}${o.v ? ' verm' : ''}" style="left:${r1(x)}px;top:${y}px;transform:translate(${o.a === 's' ? '0' : o.a === 'e' ? '-100%' : '-50%'},${o.cima ? '-100%' : '0'})">${t}</div>`; };
+  const par = (x, y, cor = TINTA) => `<circle cx="${r1(x)}" cy="${y}" r="5.8" fill="${CARTAO}" stroke="${cor}" stroke-width="2.3"/>`;
+  const nome = (y, t, sub) => { html += `<div class="pes" style="left:28px;top:${y - 13}px"><b style="width:104px">${t}</b><span style="width:110px">${sub}</span></div>`; };
+  const qt = ([q, t]) => `<b>${esc(q)}</b><br>${esc(t)}`;
+
+  // ---------- 1. o dia
+  const y1 = 196, XH = h => XA + h * (XB - XA) / 24;
+  fundo += `<rect x="${XH(0)}" y="${y1 - 13}" width="${XH(7) - XH(0)}" height="26" fill="#ddd6c9"/><rect x="${XH(22)}" y="${y1 - 13}" width="${XH(24) - XH(22)}" height="26" fill="#ddd6c9"/>`;
+  svg += `<line class="tr" x1="${XA}" x2="${XB}" y1="${y1}" y2="${y1}" stroke="${TINTA}" stroke-width="8"/>`;
+  for (let h = 0; h <= 24; h += 2) { svg += `<line x1="${r1(XH(h))}" x2="${r1(XH(h))}" y1="${y1 + 7}" y2="${y1 + 12}" stroke="${TINTA}" stroke-width="1.2"/>`; }
+  nome(y1, 'O dia', 'das 0h às 24h');
+  const pos = { 7: ['c', 1], 17: ['e', 1], 18: ['e', 0], 19: ['s', 1], 20: ['s', 0], 22: ['s', 1] };
+  R.dia.forEach(([h, q, t]) => {
+    const x = XH(h), [a, cima] = pos[h];
+    svg += par(x, y1, h === 19 ? VERM : TINTA);
+    html += `<div class="hora${h === 19 ? ' v' : ' f'}" style="left:${r1(x)}px;top:${y1 + 14}px">${h}h</div>`;
+    const quebra = t.replace(/, /, ',<br>');
+    lab(x + (a === 's' ? -6 : a === 'e' ? 6 : 0), cima ? y1 - 15 : y1 + 30, `<b>${esc(q)}</b><br>${quebra}`, { a: a === 'c' ? '' : a, cima, v: h === 19 });
+  });
+  lab(XH(3.5), y1 + 30, 'silêncio: o aviso<br>de prazo espera');
+
+  // ---------- 2. a semana
+  const y2 = 342, dias = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'], XD = i => XA + i * 104;
+  svg += `<line class="tr" x1="${XA}" x2="${XD(6)}" y1="${y2 - 2.6}" y2="${y2 - 2.6}" stroke="${TINTA}" stroke-width="2"/><line class="tr" x1="${XA}" x2="${XD(6)}" y1="${y2 + 2.6}" y2="${y2 + 2.6}" stroke="${TINTA}" stroke-width="2"/>`;
+  nome(y2, 'A semana', 'a feira da casa');
+  dias.forEach((d, i) => { svg += par(XD(i), y2); html += `<div class="hora f" style="left:${XD(i)}px;top:${y2 + 12}px">${d}</div>`; });
+  lab(XD(0) - 6, y2 - 14, `<b>${esc(R.semana.feira[0])}</b><br>${esc(R.semana.feira[1]).replace(': ', ':<br>')}`, { a: 's', cima: 1 });
+  lab(XD(3.5), y2 + 30, esc(R.semana.faixa));
+  lab(XD(6) + 6, y2 - 14, `<b>${esc(R.semana.fim[0])}</b><br>${esc(R.semana.fim[1])}`, { a: 'e', cima: 1 });
+  // o dia de cada prestador: um trecho à parte, porque o dia é o que a família cadastrou
+  const xp = [XD(6) + 122, XB - 36];
+  svg += `<line class="tr" x1="${xp[0] - 26}" x2="${XB}" y1="${y2}" y2="${y2}" stroke="${TINTA}" stroke-width="4" stroke-dasharray="12 4 2.5 4"/>`;
+  R.semana.prestador.forEach((q, i) => { svg += par(xp[i], y2); lab(xp[i] + (i ? 6 : -6), i ? y2 + 14 : y2 - 14, qt(q), { a: i ? 'e' : 's', cima: !i }); });
+
+  // ---------- 3. o mês
+  const y3 = 488, XM = d => XA + (d - 1) * (XB - XA) / 30;
+  svg += `<line class="tr" x1="${XA}" x2="${XB}" y1="${y3}" y2="${y3}" stroke="${TINTA}" stroke-width="5" stroke-dasharray="0.1 9" stroke-linecap="round"/>`;
+  nome(y3, 'O mês', 'do dia 01 ao 31');
+  svg += `<rect x="${XM(1) - 10}" y="${y3 - 10}" width="${r1(XM(7) - XM(1) + 20)}" height="20" rx="10" fill="${CARTAO}" stroke="${TINTA}" stroke-width="2.2"/><circle cx="${XM(1)}" cy="${y3}" r="5" fill="${VERM}"/><circle cx="${r1(XM(7))}" cy="${y3}" r="3.6" fill="${CARTAO}" stroke="${TINTA}" stroke-width="1.8"/>`;
+  [1, 7, 15, 31].forEach(d => { html += `<div class="hora${d === 1 ? ' v' : ' f'}" style="left:${r1(XM(d))}px;top:${y3 + 14}px">dia ${String(d).padStart(2, '0')}</div>`; });
+  lab(XM(1) - 10, y3 - 15, `<b>Dia 01, tudo junto</b><br>${R.mes.dia1.map(([q, t]) => `<b>${esc(q)}</b> ${esc(t)}`).join('<br>')}`, { a: 's', cima: 1, v: 0 });
+  lab(XM(4), y3 + 30, `<b>${esc(R.mes.faixa[0])}</b><br>${esc(R.mes.faixa[1])}`, { a: 's' });
+  [[15, 0], [24, 1]].forEach(([d, i]) => {
+    const x = XM(d);
+    svg += `<circle cx="${r1(x)}" cy="${y3}" r="9.5" fill="${PAPEL}" stroke="${TINTA}" stroke-width="1.3"/>` + par(x, y3);
+    lab(x, i ? y3 + 30 : y3 - 15, qt(R.mes.soltos[i]), { cima: !i });
+  });
+
+  // ---------- 4. antes de cada prazo
+  const y4 = 652, XP = i => XA + 44 + i * 164;
+  svg += `<line class="tr" x1="${XA}" x2="${XB}" y1="${y4}" y2="${y4}" stroke="${TINTA}" stroke-width="2.2"/><path d="M${XB - 9} ${y4 - 8}l9 8l-9 8" fill="none" stroke="${TINTA}" stroke-width="2.2"/>`;
+  nome(y4, 'O prazo', 'quem avisa antes');
+  R.prazo.forEach(([quando, itens], i) => {
+    const x = XP(i), dia = quando === 'No dia';
+    svg += dia ? `<circle cx="${x}" cy="${y4}" r="9" fill="${VERM}" stroke="${CARTAO}" stroke-width="2"/>` : par(x, y4);
+    html += `<div class="hora${dia ? ' v' : ' f'}" style="left:${x}px;top:${y4 + 14}px">${esc(quando)}</div>`;
+    html += `<div class="lab pz" style="left:${x - 76}px;top:${y4 - 15}px;width:152px;transform:translateY(-100%)">${itens.map(([q, t]) => `<span><b>${esc(q)}</b> ${esc(t)}</span>`).join('')}</div>`;
+  });
+
+  html += `<div class="final" style="left:28px;top:702px;width:1066px;height:62px;padding:8px 16px"><h3 style="font-size:19px;margin-bottom:3px"><i>Sem hora fixa</i>Roda quando acontece</h3><div>${R.semHora.map((s, i) => `<p style="border-top:0;padding:0"><b>${i + 1}</b><span>${esc(s)}</span></p>`).join('')}</div></div>`;
+  const cab = `<header class="cab"><div><h1>O relógio da Central: <em>o que roda sozinho</em></h1></div>
+<p><b>4 linhas, 4 relógios.</b> Cada parada é um aviso ou uma conta que acontece sem ninguém pedir. Em negrito, quem faz. Vermelho: o aviso das 19h, o dia 01 e o dia do prazo.</p></header>`;
+  const rod = `<div class="rod" style="left:28px;top:777px">Folha 5 de ${TOTAL} · horários lidos em codigo/src/lib/escritorio/equipe.ts e docs/FILA.md</div>`;
+  return `<section class="mapab f1">${cab}<svg class="base" width="1122" height="793" viewBox="0 0 1122 793">${fundo}${svg}</svg>${html}${rod}</section>`;
+}
+
+/* ============================================================ FOLHAS 6 EM DIANTE: OS PROCESSOS, ETAPA POR ETAPA */
 function folhaProcessos(n, titulo, lead, lista) {
   const F = folha(n);
   F.txt('sobre', 60, 20, `Folha ${n} de ${TOTAL}`);
@@ -299,7 +415,7 @@ function folhaProcessos(n, titulo, lead, lista) {
     F.no({ x: XA, y, w: WR, h: H, fill: TINTA, cls: 'br proc', pad: '4px 8px 4px 40px', t: `<b class="t">${esc(p.nome)}</b>${k} etapas` });
     F.html.push(`<div class="etn" style="left:${XA + 6}px;top:${y}px;width:30px;height:${H}px">${i + 1}</div>`);
     F.seta([[XA + WR, cy], [X0, cy]], '');
-    p.passos.forEach(([txt, tipo], j) => {
+    p.passos.forEach(([txt, tipo, quem], j) => {
       nPassos++;
       const x = Math.round(X0 + j * (w + GAP));
       const t = `<span class="pt">${esc(txt)}</span>`;
@@ -307,7 +423,10 @@ function folhaProcessos(n, titulo, lead, lista) {
       else if (tipo === 'trava') F.no({ forma: 'trava', x, y, w, h: H, sw: 2, pad: '2px 18px', t });
       else if (tipo === 'fim') F.no({ forma: 'passo', x, y, w, h: H, sw: 2.6, pad: '3px 10px', t: `<span class="pt f">${esc(txt)}</span>` });
       else F.no({ forma: 'passo', x, y, w, h: H, pad: '3px 10px', t });
-      F.html.push(`<div class="pn" style="left:${x + 9}px;top:${y - 7}px">${j + 1}</div>`);
+      const hex = tipo === 'pode' || tipo === 'trava';
+      F.html.push(`<div class="pn" style="left:${x + (hex ? 17 : 9)}px;top:${y - 8}px">${j + 1}</div>`);
+      if (!QUEM[quem]) throw new Error('etapa sem quem faz: ' + txt);
+      F.html.push(`<div class="qm${quem === 'dono' ? ' dn' : quem === 'esc' ? ' es' : ''}" style="left:${Math.round(x + w - (hex ? 17 : 9))}px;top:${y - 8}px">${QUEM[quem]}</div>`);
       if (j < k - 1) F.seta([[x + w, cy], [x + w + GAP, cy]], esc(p.verbos[j]), { ly: cy - 9 });
     });
   });
@@ -321,12 +440,13 @@ function folhaProcessos(n, titulo, lead, lista) {
     [`<path d="M5 0h12l5 6l-5 6h-12l-5 -6z" fill="${VERM}" stroke="${VERM}" stroke-width="1.4"/>`, 'espera o dono'],
     [`<rect x="0" y="0" width="22" height="12" rx="5" fill="${CARTAO}" stroke="${TINTA}" stroke-width="2.6"/>`, 'onde o processo chega'],
     [`<path d="M0 6h20" stroke="${TINTA}" stroke-width="1.4" marker-end="url(#p${n})"/>`, 'seta com verbo'],
+    [`<rect x="0" y="0" width="22" height="12" rx="6" fill="${PAPEL}" stroke="${TINTA}" stroke-width="1.2"/>`, 'etiqueta: quem faz'],
   ];
   let x = 126;
   for (const [g, t] of lg) {
     F.svg.push(`<g transform="translate(${x} ${yl})">${g}</g>`);
     F.txt('leg', x + 28, yl - 1, t);
-    x += 28 + t.length * 5.2 + 14;
+    x += 28 + t.length * 5.2 + 10;
   }
   F.txt('leg', 1092, yl - 1, `${lista.length} processos, ${nPassos} etapas`, 'transform:translateX(-100%);font-weight:600');
   return F.fim();
@@ -339,6 +459,22 @@ const extra = `
 .mc .n .pt{font:500 11.5px/13px "Barlow",sans-serif;color:#161513}
 .mc .n .pt.f{font-weight:700}
 .mc .n.br .pt{color:#fff;font-weight:600}
+.mc .qm{transform:translateX(-100%);height:15px;padding:0 6px;border-radius:8px;background:#f1ede6;border:1.2px solid #161513;font:700 10px/13px "Barlow Condensed",sans-serif;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;color:#161513}
+.mc .qm.es{background:#161513;color:#fff}
+.mc .qm.dn{border-color:#e2432a;color:#c9301a}
+.mc .n.capa{align-items:flex-start;text-align:left;padding:6px 12px}
+.mc .n.capa .t{font-size:13.5px;line-height:15px;margin-bottom:4px}
+.mc .n.capa .cd{font-size:12px;line-height:14.5px}
+.mc .n.centro .k{font-size:27px;line-height:25px}
+.mc .nums{display:flex;gap:16px;justify-content:center;white-space:nowrap}
+.mc .nums p{margin:0;font:600 11px/12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#77736b;text-align:center}
+.mc .nums b{display:block;font:400 34px/32px "Bebas Neue",sans-serif;color:#161513}
+.mapab .lab.pz{white-space:normal}
+.mapab .lab.pz span{display:block}
+.mapab .lab.pz span+span{margin-top:3px}
+.mapab .hora{font:600 11px/12px "Barlow Condensed",sans-serif;color:#77736b;transform:translateX(-50%);white-space:nowrap}
+.mapab .hora.f{color:#161513;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.mapab .hora.v{color:#c9301a;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .mc .n.proc{align-items:flex-start;text-align:left;color:#cfc8bb}
 .mc .n.proc .t{font-size:13px;line-height:14px;margin-bottom:3px}
 .mc .pn{width:15px;height:15px;border-radius:50%;background:#161513;color:#fff;font:700 10px/15px "Barlow Condensed",sans-serif;text-align:center}
@@ -356,11 +492,12 @@ const css = fs.readFileSync(path.join(__dirname, 'estilo-base.css'), 'utf8') + e
 const out = `<title>Mapa da Central</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Bebas+Neue&display=swap">
 <style>${css}</style>
+${capa()}
 ${folha1()}
 ${folha2()}
 ${folha3()}
-${folhaProcessos(4, 'Os processos de <em>quem usa</em>', 'O que acontece, etapa por etapa, quando a família usa a Central. Leia cada linha da esquerda para a direita: bloco preto, etapa, verbo, etapa.', D.processos.uso)}
-${folhaProcessos(5, 'Os processos <em>do time</em>', 'Como uma ideia vira mudança no app sem estragar o que já existe. Vermelho é onde o trabalho para e espera o dono.', D.processos.time)}
+${relogio()}
+${D.processos.map((p, k) => folhaProcessos(6 + k, p.titulo, p.lead, p.lista)).join('\n')}
 <style>html,body{margin:0;background:#d9d3c7}@media print{html,body{background:#f1ede6}}section{margin:0 auto 10px}@media print{section{margin:0}}</style>
 <script>(function(){function a(){var k=Math.min(1,document.documentElement.clientWidth/1122);document.querySelectorAll("section").forEach(function(s){s.style.zoom=window.matchMedia("print").matches?1:k;});}a();window.addEventListener("resize",a);})();</script>
 `;
