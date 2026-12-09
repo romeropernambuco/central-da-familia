@@ -369,7 +369,7 @@
   [
    "25 dias",
    "Parcelas",
-   "depois que o cartão fecha, cobra o total da fatura"
+   "é até quando cobra o total, depois que o cartão fecha"
   ],
   [
    "Cerca de 7 dias",
@@ -464,7 +464,7 @@
        "dono"
       ],
       [
-       "4 campos: valor da parcela, nº de parcelas, cartão e data",
+       "7 campos: valor, parcelas, cartão, data, de quem e mais 2",
        "",
        "dono"
       ],
@@ -659,7 +659,7 @@
        "banco"
       ],
       [
-       "Quem monta a Central lê: não refaz a conta",
+       "Rotina vai ler o resumo; hoje lê a versão arquivada",
        "fim",
        "rot"
       ]
@@ -830,9 +830,9 @@
        "dono"
       ],
       [
-       "Aplica no banco real",
+       "Dono aplica no banco real",
        "",
-       "time"
+       "dono"
       ],
       [
        "Regra de quem mexe: Andreza passa a abrir Milhas",

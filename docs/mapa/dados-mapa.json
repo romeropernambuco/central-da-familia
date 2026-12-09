@@ -2,7 +2,7 @@
  "geradoEm": "2026-12-09",
  "lidoDoRamo": "origin/claude/religar-escritorio",
  "sistema": {
-  "frase": "App de dinheiro e de casa da família, que instala no iPhone pela web. A família anota, o banco guarda e 19 funcionários de desenho avisam o que precisa de atenção. São 13 abas e 3 papéis.",
+  "frase": "App de dinheiro e de casa da família, que instala no iPhone pela web. A família anota, o banco de dados guarda e 19 funcionários de desenho avisam. Este mapa mostra a versão de trabalho: no iPhone da família ainda falta a aba Viagens.",
   "porque": [
    "Painéis de dinheiro da família, com os dados guardados num banco só",
    "Regra de ouro: 1 lugar para cada coisa. Telas no repositório, dados no banco",
@@ -466,12 +466,12 @@
  },
  "publicar": [
   [
-   "Ramo de trabalho",
+   "Versão de trabalho",
    "onde o time programa e salva"
   ],
   [
    "Verificação",
-   "tipos, padrão, formatação e testes"
+   "4 conferências automáticas"
   ],
   [
    "Prévia",
@@ -482,8 +482,8 @@
    ""
   ],
   [
-   "Ramo fase-final",
-   "a versão que a família usa"
+   "Versão da família",
+   "o ramo fase-final"
   ],
   [
    "No iPhone",
@@ -497,7 +497,7 @@
   "Publicar, mexer no banco real e apagar"
  ],
  "acesso": [
-  "O banco decide o acesso, não a tela: negado por padrão",
+  "O banco de dados libera cada aba. Sem isso, não abre",
   "Quem cria a família vira casal; os outros entram por convite",
   "Quem convida escolhe adulto ou filho",
   "Assessor da Casa nem digita valor: anota o que comprou e a foto da nota",
@@ -519,7 +519,7 @@
    "com a saída colada"
   ],
   [
-   "prints em 1280 e 375",
+   "prints de computador e de celular",
    "com valores à vista e escondidos"
   ],
   [
@@ -819,7 +819,7 @@
        "equipe"
       ],
       [
-       "Vê só a aba Casa, sem nenhum valor",
+       "Vê Casa e Privacidade, sem nenhum valor",
        "fim",
        "equipe"
       ]
@@ -859,7 +859,7 @@
        "app"
       ],
       [
-       "O olho esconde, não tranca: quem tranca é o banco",
+       "O olho só esconde. Quem bloqueia é o banco de dados",
        "fim",
        "banco"
       ]
@@ -937,7 +937,7 @@
        "familia"
       ],
       [
-       "1 toque grava 1 vez só, mesmo tocando 2 vezes",
+       "Tocou 2 vezes? Grava 1 vez só",
        "trava",
        "banco"
       ],
@@ -955,7 +955,7 @@
      "verbos": [
       "escolhe",
       "salva",
-      "se cair",
+      "sem rede",
       "entra em"
      ]
     },
@@ -967,7 +967,7 @@
      ],
      "passos": [
       [
-       "Copia o extrato no app do banco",
+       "Copia o extrato no app do seu banco",
        "",
        "casal"
       ],
@@ -1067,7 +1067,7 @@
        "esc"
       ],
       [
-       "Valor do banco não bate com a soma? Ele avisa",
+       "Fatura não bate com a soma dele? Ele avisa",
        "fim",
        "esc"
       ]
@@ -1102,7 +1102,7 @@
        "app"
       ],
       [
-       "Resposta: cabe no limite, ou cabe sem mexer na reserva",
+       "Resposta: cabe no limite, ou quanto mexe na reserva",
        "fim",
        "app"
       ]
@@ -1315,7 +1315,7 @@
      ]
     },
     {
-     "nome": "A folha de quem ajuda",
+     "nome": "A folha de pagamento",
      "passos": [
       [
        "Cadastra quem ajuda: salário, férias e 13º",
@@ -1323,7 +1323,7 @@
        "casal"
       ],
       [
-       "Do dia 01 ao 07, lembra a guia mensal do governo",
+       "Do dia 01 ao 15, lembra a guia do governo, que vence dia 07",
        "",
        "esc"
       ],
@@ -1370,7 +1370,7 @@
        "casal"
       ],
       [
-       "Informa a taxa que aparece no banco: \"100% do CDI\"",
+       "Informa a taxa da aplicação: \"100% do CDI\"",
        "",
        "casal"
       ],
@@ -1380,7 +1380,7 @@
        "esc"
       ],
       [
-       "Dia 01: pede para conferir o valor no app do banco",
+       "Dia 01: pede para conferir o valor na sua conta",
        "trava",
        "esc"
       ],
@@ -1411,7 +1411,7 @@
        "casal"
       ],
       [
-       "Fica fora do total guardado e do plano de 2029",
+       "Não conta como guardado até voltar",
        "trava",
        "app"
       ],
@@ -1436,7 +1436,7 @@
     {
      "nome": "Aluguel que atrasa",
      "erro": [
-      "O atraso ainda não avisa no Início: só em Guardado",
+      "Aviso do atraso no Início: a fila diz que falta ligar",
       "time"
      ],
      "passos": [
@@ -1565,7 +1565,7 @@
        "casal"
       ],
       [
-       "No mês previsto, o Tesoureiro pergunta se entrou; atrasou, muda o mês",
+       "Passou o mês previsto: Tesoureiro pergunta, e você reagenda",
        "",
        "esc"
       ],
@@ -1617,7 +1617,7 @@
        "time"
       ],
       [
-       "Termina com a verificação passando e 1 commit enviado",
+       "Termina com a verificação aprovada e 1 registro enviado",
        "",
        "time"
       ],
@@ -1657,12 +1657,12 @@
        "dono"
       ],
       [
-       "Programa no ramo de trabalho, por trecho",
+       "Programa na versão de trabalho, por trecho",
        "",
        "time"
       ],
       [
-       "1 commit por etapa que passa na verificação",
+       "1 registro por etapa aprovada na verificação",
        "fim",
        "time"
       ]
@@ -1722,12 +1722,12 @@
      ],
      "passos": [
       [
-       "Verificação: tipos, padrão, formatação e testes",
+       "Verificação: as 4 conferências automáticas",
        "",
        "time"
       ],
       [
-       "Prints em 1280 e 375, com valores à vista e escondidos",
+       "Prints de computador e de celular, com e sem valores",
        "",
        "time"
       ],
@@ -1763,12 +1763,12 @@
        "dono"
       ],
       [
-       "\"Sim\" vale como \"pode\" para aquela versão, e só ela",
+       "\"Sim\" libera só aquela versão",
        "pode",
        "dono"
       ],
       [
-       "Vai para o ramo fase-final",
+       "Vai para a versão da família (ramo fase-final)",
        "",
        "time"
       ],
@@ -1853,12 +1853,12 @@
        "dono"
       ],
       [
-       "Função que o dono pediu de volta ganha um teste-trava",
+       "O que o dono mandou voltar ganha teste que impede sumir",
        "",
        "time"
       ],
       [
-       "A dívida de avisos só pode cair",
+       "Os avisos pendentes só podem diminuir",
        "fim",
        "time"
       ]
@@ -1935,7 +1935,7 @@
     ],
     [
      "Gestor do Guardado",
-     "pede para conferir o valor no banco"
+     "pede para conferir o valor na sua conta"
     ],
     [
      "Cartões",
@@ -1943,8 +1943,8 @@
     ]
    ],
    "faixa": [
-    "Dia 01 a 07 · Folha da Casa",
-    "lembra a guia mensal do governo"
+    "Dia 01 a 15 · Folha da Casa",
+    "lembra a guia do governo, que vence dia 07"
    ],
    "soltos": [
     [
@@ -1952,8 +1952,8 @@
      "Folha da Casa pergunta se foi pago"
     ],
     [
-     "Mês previsto de cada recebimento",
-     "Tesoureiro pergunta se o dinheiro entrou"
+     "Passou o mês previsto de um recebimento",
+     "Tesoureiro pergunta se entrou ou se adia"
     ]
    ]
   },
@@ -2032,16 +2032,16 @@
   ]
  },
  "aindaForaDoMapa": [
-  "o que mudou depois de 22/11, quando a fila parou",
   "o que só o dono e Andreza sabem e não está escrito",
   "onde o site é publicado: 3 documentos dizem coisas diferentes",
-  "enviar ao GitHub é livre ou pede \"pode\"? 2 documentos brigam",
-  "3 processos sem \"se der errado\" escrito: folha, dinheiro na rua e publicar"
+  "enviar o código pede \"pode\"? 2 manuais se contradizem",
+  "\"E se eu comprar?\" existe no app e no Parcelas: qual vale?",
+  "3 processos sem \"se der errado\" escrito: folha de pagamento, dinheiro na rua e publicar"
  ],
  "notasPapeis": [
   "Dono do produto é uma marca no login, não um papel: só ele abre o Painel",
   "Filhos veem menos na Casa: só a lista e o gás, sem valor",
-  "8 funcionários têm rotina no banco; 11 só mostram a ficha"
+  "8 recebem o dia do banco de dados; o app calcula os outros 11"
  ],
  "programar": {
   "primeiroDia": [
@@ -2067,29 +2067,27 @@
   ],
   "abas": [
    "Viagens é a única aba sem funcionário",
-   "Gerente da Usina espera os dados entrarem no banco",
-   "Ajudante dos Imóveis ainda diz \"ainda sem dado\" na sala"
+   "Usina e Imóveis: funcionários ainda sem dado na sala"
   ],
   "tempo": [
    "fila sem atualização desde 22/11",
    "quando Viagens chega à versão da família",
-   "rotinas do mês ainda leem o painel antigo"
+   "rotinas do mês ainda leem a versão arquivada do Parcelas"
   ],
   "todos": [
    "uso real: em 22/11 o banco estava sem dados da família",
    "2 ramos separados: 266 mudanças num, 58 no outro",
    "painéis da Andreza e da Feira ainda fora do banco",
    "Viagens é a única aba sem funcionário",
-   "Gerente da Usina espera os dados entrarem no banco",
-   "Ajudante dos Imóveis ainda diz \"ainda sem dado\" na sala",
+   "Usina e Imóveis: funcionários ainda sem dado na sala",
    "fila sem atualização desde 22/11",
    "quando Viagens chega à versão da família",
-   "rotinas do mês ainda leem o painel antigo",
-   "o que mudou depois de 22/11, quando a fila parou",
+   "rotinas do mês ainda leem a versão arquivada do Parcelas",
    "o que só o dono e Andreza sabem e não está escrito",
    "onde o site é publicado: 3 documentos dizem coisas diferentes",
-   "enviar ao GitHub é livre ou pede \"pode\"? 2 documentos brigam",
-   "3 processos sem \"se der errado\" escrito: folha, dinheiro na rua e publicar"
+   "enviar o código pede \"pode\"? 2 manuais se contradizem",
+   "\"E se eu comprar?\" existe no app e no Parcelas: qual vale?",
+   "3 processos sem \"se der errado\" escrito: folha de pagamento, dinheiro na rua e publicar"
   ]
  }
 }

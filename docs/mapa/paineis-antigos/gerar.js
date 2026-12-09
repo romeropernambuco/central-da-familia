@@ -12,7 +12,7 @@ const r1 = n => Math.round(n * 10) / 10;
 const N = D.numeros;
 const NP = D.processos.length;
 const TOTAL = 4 + NP; // capa, como funcionam, quem abre, no tempo e as folhas de processos
-const QUEM = { dono: 'Dono', pessoa: 'Quem usa', painel: 'Painel', banco: 'Banco', time: 'Técnico', rot: 'Rotina' };
+const QUEM = { dono: 'Dono', pessoa: 'Quem usa', painel: 'Painel', banco: 'Banco', time: 'Time', rot: 'Rotina' };
 const ic = s => `<svg width="30" height="23" viewBox="0 0 34 26">${s}</svg>`;
 
 /* ============================================================ FOLHA 1: A CAPA, EM MAPA MENTAL */
@@ -93,8 +93,8 @@ function folhaConexoes() {
   // ---------- camada 2: as telas, 1 cápsula por painel
   const PX = E0, PW = 580, MX = 700, MW = E1 - 700, yB = 184;
   const lista = bs => bs.map(b => `<span class="nb">${esc(b.nome)}</span>`).join(' · ');
-  F.no({ forma: 'passo', x: PX, y: 200, w: PW, h: 92, pad: '4px 14px', t: `<b class="t">Parcelas da Família · ${N.blocosParcelas} blocos e ${N.janelasParcelas} janelas</b><span class="f">${lista(doP)}</span><span style="margin-top:3px">diz quanto do mês está livre e se uma compra nova cabe nos próximos 12 meses</span>` });
-  F.no({ forma: 'passo', x: MX, y: 200, w: MW, h: 92, pad: '4px 14px', t: `<b class="t">Milhas ou Dinheiro · ${N.blocosMilhas} blocos e 1 formulário de entrar</b><span class="f">${lista(doM.slice(0, 3))}</span><span style="margin-top:3px">traduz milhas em reais e diz se a passagem vale em milhas ou em dinheiro</span>` });
+  F.no({ forma: 'passo', x: PX, y: 200, w: PW, h: 92, pad: '4px 14px', t: `<b class="t">Parcelas da Família · ${N.blocosParcelas + N.janelasParcelas} blocos (${N.janelasParcelas} em janela)</b><span class="f">${lista(doP)}</span><span style="margin-top:3px">diz quanto do mês está livre e se uma compra nova cabe nos próximos 12 meses</span>` });
+  F.no({ forma: 'passo', x: MX, y: 200, w: MW, h: 92, pad: '4px 14px', t: `<b class="t">Milhas ou Dinheiro · ${N.blocosMilhas + 1} blocos (1 é o Entrar)</b><span class="f">${lista(doM.slice(0, 3))}</span><span style="margin-top:3px">traduz milhas em reais e diz se a passagem vale em milhas ou em dinheiro</span>` });
   const cP = 374, cM = 760, cS = 880;
   F.seta([[612, 156], [612, yB]], 'libera', { ly: 170, semPonta: true });
   F.svg.push(`<path d="M${cP} ${yB}H${cM}" stroke="${TINTA}" stroke-width="1.4" fill="none"/>`);
@@ -273,7 +273,7 @@ function folhaTempo() {
   // C. a fila: as pendências do manual
   const T = D.fila.itens, yL = 524, xf = i => 150 + i * 196;
   const nEsp = T.filter(t => t.espera).length;
-  html += div('fita', 28, 470, 0, `A fila: ${T.length} pendências do manual, como estava em ${D.fila.data}`);
+  html += div('fita', 28, 470, 0, `A fila: 4 pendências do manual, em ${T.length} paradas, como estava em ${D.fila.data}`);
   svg += `<line class="tr" x1="40" x2="${xf(T.length - 1) + 60}" y1="${yL}" y2="${yL}" stroke="${TINTA}" stroke-width="8"/><line x1="40" x2="40" y1="${yL - 9}" y2="${yL + 9}" stroke="${TINTA}" stroke-width="3"/>`;
   T.forEach((t, i) => {
     const x = xf(i);

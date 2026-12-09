@@ -120,7 +120,7 @@ const D = {
   geradoEm: new Date().toISOString().slice(0, 10),
   lidoDoRamo: RAMO,
   sistema: {
-    frase: 'App de dinheiro e de casa da família, que instala no iPhone pela web. A família anota, o banco guarda e 19 funcionários de desenho avisam o que precisa de atenção. São 13 abas e 3 papéis.',
+    frase: 'App de dinheiro e de casa da família, que instala no iPhone pela web. A família anota, o banco de dados guarda e 19 funcionários de desenho avisam. Este mapa mostra a versão de trabalho: no iPhone da família ainda falta a aba Viagens.',
     porque: [
       'Painéis de dinheiro da família, com os dados guardados num banco só',
       'Regra de ouro: 1 lugar para cada coisa. Telas no repositório, dados no banco',
@@ -145,11 +145,11 @@ const D = {
     arquivosDeTeste: testes,
   },
   publicar: [
-    ['Ramo de trabalho', 'onde o time programa e salva'],
-    ['Verificação', 'tipos, padrão, formatação e testes'],
+    ['Versão de trabalho', 'onde o time programa e salva'],
+    ['Verificação', '4 conferências automáticas'],
     ['Prévia', 'link para olhar no celular'],
     ['O "pode" do dono', ''],
-    ['Ramo fase-final', 'a versão que a família usa'],
+    ['Versão da família', 'o ramo fase-final'],
     ['No iPhone', 'app que instala pela web'],
   ],
   regras: [
@@ -159,7 +159,7 @@ const D = {
     'Publicar, mexer no banco real e apagar',
   ],
   acesso: [
-    'O banco decide o acesso, não a tela: negado por padrão',
+    'O banco de dados libera cada aba. Sem isso, não abre',
     'Quem cria a família vira casal; os outros entram por convite',
     'Quem convida escolhe adulto ou filho',
     'Assessor da Casa nem digita valor: anota o que comprou e a foto da nota',
@@ -175,7 +175,7 @@ const D = {
     'Alterar, pular ou apagar teste',
     'Mexer em arquivo fora da tarefa',
   ],
-  pronto: [['verificação passou', 'com a saída colada'], ['prints em 1280 e 375', 'com valores à vista e escondidos'], ['se salva algo', 'conferido também sem internet'], ['inventário, teste e relatório', 'sem isso não é pronto']],
+  pronto: [['verificação passou', 'com a saída colada'], ['prints de computador e de celular', 'com valores à vista e escondidos'], ['se salva algo', 'conferido também sem internet'], ['inventário, teste e relatório', 'sem isso não é pronto']],
   ramos,
   historia: [
     ['07/11', 'Parcelas vira oficial no banco'],
@@ -201,13 +201,12 @@ const D = {
     ],
     abas: [
       'Viagens é a única aba sem funcionário',
-      'Gerente da Usina espera os dados entrarem no banco',
-      'Ajudante dos Imóveis ainda diz "ainda sem dado" na sala',
+      'Usina e Imóveis: funcionários ainda sem dado na sala',
     ],
     tempo: [
       `fila sem atualização desde ${dataFila ? dataFila.slice(0, 5) : '22/11'}`,
       'quando Viagens chega à versão da família',
-      'rotinas do mês ainda leem o painel antigo',
+      'rotinas do mês ainda leem a versão arquivada do Parcelas',
     ],
   },
 };

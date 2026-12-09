@@ -1,6 +1,6 @@
 # Mapa da Central da Família
 
-9 folhas A4 deitadas: capa em mapa mental, como funciona, quem abre cada aba, a fila de trabalho no tempo, o relógio das rotinas e 28 processos etapa por etapa, com quem faz cada etapa.
+15 folhas A4 deitadas: capa em mapa mental, como funciona, quem abre cada aba, 4 folhas de processos de quem usa, o relógio das rotinas, a fila e o primeiro dia de quem programa, os processos do time e, em anexo, 5 folhas dos painéis antigos. São 29 processos, com quem faz cada etapa e o que acontece se der errado.
 
 - `mapa-central.pdf`: para imprimir ou projetar.
 - `mapa-central.html`: a mesma coisa para abrir no navegador.
