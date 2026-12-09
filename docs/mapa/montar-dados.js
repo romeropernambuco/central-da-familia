@@ -145,11 +145,11 @@ const D = {
     arquivosDeTeste: testes,
   },
   publicar: [
-    ['Versão de trabalho', 'onde o time programa e salva'],
+    ['Trabalho', 'versão onde o time programa e salva'],
     ['Verificação', '4 conferências automáticas'],
     ['Prévia', 'link para olhar no celular'],
     ['O "pode" do dono', ''],
-    ['Versão da família', 'o ramo fase-final'],
+    ['Família', 'versão que a família usa: o ramo fase-final'],
     ['No iPhone', 'app que instala pela web'],
   ],
   regras: [

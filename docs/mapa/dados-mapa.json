@@ -466,8 +466,8 @@
  },
  "publicar": [
   [
-   "Versão de trabalho",
-   "onde o time programa e salva"
+   "Trabalho",
+   "versão onde o time programa e salva"
   ],
   [
    "Verificação",
@@ -482,8 +482,8 @@
    ""
   ],
   [
-   "Versão da família",
-   "o ramo fase-final"
+   "Família",
+   "versão que a família usa: o ramo fase-final"
   ],
   [
    "No iPhone",
@@ -922,7 +922,7 @@
     {
      "nome": "Anotar um gasto",
      "erro": [
-      "Banco recusou o gasto: mostra o motivo e você decide",
+      "Gasto recusado pelo banco de dados: mostra o motivo",
       "app"
      ],
      "passos": [
@@ -1647,7 +1647,7 @@
        "time"
       ],
       [
-       "Plano de 5 linhas, com os arquivos",
+       "Plano de 5 linhas. Item da fila já é plano aprovado",
        "",
        "time"
       ],
@@ -1793,7 +1793,7 @@
     {
      "nome": "Mudar o banco",
      "erro": [
-      "Mudança estragou: roda o desfazer que veio junto",
+      "Estragou: roda o desfazer. Se apaga dado, cópia antes",
       "dono"
      ],
      "passos": [
@@ -2033,6 +2033,8 @@
  },
  "aindaForaDoMapa": [
   "o que só o dono e Andreza sabem e não está escrito",
+  "a ficha da Folha da Casa no app diz dia 01 a 07; o banco de dados, 01 a 15",
+  "falta o processo de saída: assessor que sai, filho que vira adulto",
   "onde o site é publicado: 3 documentos dizem coisas diferentes",
   "enviar o código pede \"pode\"? 2 manuais se contradizem",
   "\"E se eu comprar?\" existe no app e no Parcelas: qual vale?",
@@ -2049,7 +2051,7 @@
    "Ler nas orientações só a parte do assunto da tarefa",
    "Rodar com dados de exemplo, na pasta codigo: npx vite --mode exemplo",
    "Conferir tudo, na pasta codigo: npm run verificar",
-   "Trabalhar só no ramo de trabalho, nunca no fase-final",
+   "Trabalhar só no ramo de trabalho: pergunte ao dono qual é",
    "Pegar o 1º item livre da fila, em docs/FILA.md",
    "Fechar com a verificação, 1 commit e o item em \"Feito\""
   ],
@@ -2084,6 +2086,8 @@
    "quando Viagens chega à versão da família",
    "rotinas do mês ainda leem a versão arquivada do Parcelas",
    "o que só o dono e Andreza sabem e não está escrito",
+   "a ficha da Folha da Casa no app diz dia 01 a 07; o banco de dados, 01 a 15",
+   "falta o processo de saída: assessor que sai, filho que vira adulto",
    "onde o site é publicado: 3 documentos dizem coisas diferentes",
    "enviar o código pede \"pode\"? 2 manuais se contradizem",
    "\"E se eu comprar?\" existe no app e no Parcelas: qual vale?",

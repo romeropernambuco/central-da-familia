@@ -297,7 +297,7 @@ function folha3() {
   const yC = 604, hC = 164;
   html += div('caixa regua2', 28, yC, 220, `<h3>Pronto só com prova</h3><div>${D.pronto.map(([a, b], i) => `<span${i === D.pronto.length - 1 ? ' class="v"' : ''}><i>${esc(a)}</i>${esc(b)}</span>`).join('')}</div>`, `height:${hC}px;`);
   html += div('caixa repare', 258, yC, 184, `<h3>Onde o site fica</h3>${(PG.ondeFica || []).map(s => `<p>${esc(s)}</p>`).join('')}`, `height:${hC}px;`);
-  html += div('final', 452, yC, 586, `<h3><i>Estação final</i>O combinado: nunca sem o "pode" do dono</h3><div>${D.nuncaSemPode.map((s, i) => `<p><b>${i + 1}</b><span>${esc(s)}</span></p>`).join('')}</div>`, `height:${hC}px;`);
+  html += div('final', 452, yC, 586, `<h3><i>Estação final</i>Nunca sem o "pode": os 7 principais</h3><div>${D.nuncaSemPode.map((s, i) => `<p><b>${i + 1}</b><span>${esc(s)}</span></p>`).join('')}</div>`, `height:${hC}px;`);
   svg += `<circle cx="1050" cy="${yFim}" r="11" fill="${CARTAO}" stroke="${TINTA}" stroke-width="3"/><circle cx="1050" cy="${yFim}" r="4.5" fill="${TINTA}"/>`;
   html += `<div class="rod" style="left:28px;top:774px">Folha ${NUM.fila} de ${TOTAL} · ${total} itens na fila · vermelho: os ${nEspera} que esperam o dono</div>`;
   return `<section class="mapab f2"><svg class="base" width="1122" height="793" viewBox="0 0 1122 793">${svg}</svg>${html}</section>`;
@@ -392,11 +392,11 @@ function relogio() {
   const y3 = 488, XM = d => XA + (d - 1) * (XB - XA) / 30;
   svg += `<line class="tr" x1="${XA}" x2="${XB}" y1="${y3}" y2="${y3}" stroke="${TINTA}" stroke-width="5" stroke-dasharray="0.1 9" stroke-linecap="round"/>`;
   nome(y3, 'O mês', 'do dia 01 ao 31');
-  svg += `<rect x="${XM(1) - 10}" y="${y3 - 10}" width="${r1(XM(7) - XM(1) + 20)}" height="20" rx="10" fill="${CARTAO}" stroke="${TINTA}" stroke-width="2.2"/><circle cx="${XM(1)}" cy="${y3}" r="5" fill="${VERM}"/><circle cx="${r1(XM(7))}" cy="${y3}" r="3.6" fill="${CARTAO}" stroke="${TINTA}" stroke-width="1.8"/>`;
+  svg += `<rect x="${XM(1) - 10}" y="${y3 - 10}" width="${r1(XM(15) - XM(1) + 20)}" height="20" rx="10" fill="${CARTAO}" stroke="${TINTA}" stroke-width="2.2"/><circle cx="${XM(1)}" cy="${y3}" r="5" fill="${VERM}"/><circle cx="${r1(XM(7))}" cy="${y3}" r="3.6" fill="${TINTA}"/><circle cx="${r1(XM(15))}" cy="${y3}" r="3.6" fill="${CARTAO}" stroke="${TINTA}" stroke-width="1.8"/>`;
   [1, 7, 15, 31].forEach(d => { html += `<div class="hora${d === 1 ? ' v' : ' f'}" style="left:${r1(XM(d))}px;top:${y3 + 14}px">dia ${String(d).padStart(2, '0')}</div>`; });
   lab(XM(1) - 10, y3 - 15, `<b>Dia 01, tudo junto</b><br>${R.mes.dia1.map(([q, t]) => `<b>${esc(q)}</b> ${esc(t)}`).join('<br>')}`, { a: 's', cima: 1, v: 0 });
-  lab(XM(4), y3 + 30, `<b>${esc(R.mes.faixa[0])}</b><br>${esc(R.mes.faixa[1])}`, { a: 's' });
-  [[15, 0], [24, 1]].forEach(([d, i]) => {
+  lab(XM(7), y3 + 30, `<b>${esc(R.mes.faixa[0])}</b><br>${esc(R.mes.faixa[1])}`, { a: 's' });
+  [[20, 0], [27, 1]].forEach(([d, i]) => {
     const x = XM(d);
     svg += `<circle cx="${r1(x)}" cy="${y3}" r="9.5" fill="${PAPEL}" stroke="${TINTA}" stroke-width="1.3"/>` + par(x, y3);
     lab(x, i ? y3 + 30 : y3 - 15, qt(R.mes.soltos[i]), { cima: !i });

@@ -12,7 +12,7 @@ const r1 = n => Math.round(n * 10) / 10;
 const N = D.numeros;
 const NP = D.processos.length;
 const TOTAL = 4 + NP; // capa, como funcionam, quem abre, no tempo e as folhas de processos
-const QUEM = { dono: 'Dono', pessoa: 'Quem usa', painel: 'Painel', banco: 'Banco', time: 'Time', rot: 'Rotina' };
+const QUEM = { dono: 'Dono', pessoa: 'Quem usa', painel: 'Painel', banco: 'Banco de dados', time: 'Time', rot: 'Rotina' };
 const ic = s => `<svg width="30" height="23" viewBox="0 0 34 26">${s}</svg>`;
 
 /* ============================================================ FOLHA 1: A CAPA, EM MAPA MENTAL */
@@ -294,7 +294,7 @@ function folhaTempo() {
   html += `<div class="leg curta" style="left:28px;top:${yC}px;width:250px;height:${hC}px"><h3>Como ler a fila</h3>${itens.map(([i, t]) => `<p>${i}<span>${t}</span></p>`).join('')}</div>`;
   html += div('caixa aberto', 288, yC, 240, `<h3>Ainda em aberto</h3>${D.emAberto.tempo.map(s => `<p>${esc(s)}</p>`).join('')}`, `height:${hC}px;`);
   html += div('final', 538, yC, 556, `<h3><i>Estação final</i>O combinado: 1 lugar para cada coisa</h3><div>${D.combinado.map((s, i) => `<p><b>${i + 1}</b><span>${esc(s)}</span></p>`).join('')}</div>`, `height:${hC}px;`);
-  html += `<div class="rod" style="left:28px;top:774px">Folha 4 de ${TOTAL} · ${H.length} passos com data · ${R.length} prazos · ${T.length} pendências · vermelho: as ${nEsp} que esperam alguém e a 1 em dúvida</div>`;
+  html += `<div class="rod" style="left:28px;top:774px">Folha 4 de ${TOTAL} · ${H.length} passos com data · ${R.length} prazos · 4 pendências em ${T.length} paradas · vermelho: as ${nEsp} que esperam alguém e a 1 em dúvida</div>`;
   return `<section class="mapab f2"><svg class="base" width="1122" height="793" viewBox="0 0 1122 793">${svg}</svg>${html}</section>`;
 }
 
