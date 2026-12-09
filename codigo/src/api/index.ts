@@ -18,4 +18,11 @@ export async function carregarApi(): Promise<Api> {
   return real
 }
 
+/** Projeção do Caixa inventada, só nos builds de exemplo e demo (em produção o import some do pacote). */
+export async function projecaoDeExemplo(): Promise<unknown> {
+  if (import.meta.env.MODE === 'exemplo' || import.meta.env.MODE === 'demo')
+    return (await import('./exemploProjecao')).PROJECAO_EXEMPLO
+  throw new Error('A projeção de exemplo só existe no modo de exemplo.')
+}
+
 export type { Api } from './tipos'
