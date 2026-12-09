@@ -29,6 +29,7 @@ const Casa = lazy(() => import('../telas/casa/Casa').then(m => ({ default: m.Cas
 const Escritorio = lazy(() => import('../telas/escritorio/Escritorio').then(m => ({ default: m.Escritorio })))
 const Guardado = lazy(() => import('../telas/guardado/Guardado').then(m => ({ default: m.Guardado })))
 const Planejamento = lazy(() => import('../telas/planejamento/Planejamento').then(m => ({ default: m.Planejamento })))
+const Projecao = lazy(() => import('../telas/projecao/Projecao').then(m => ({ default: m.Projecao })))
 const Painel = lazy(() => import('../telas/painel/Painel').then(m => ({ default: m.Painel })))
 const Privacidade = lazy(() => import('../telas/privacidade/Privacidade').then(m => ({ default: m.Privacidade })))
 const Ajustes = lazy(() => import('../telas/ajustes/Ajustes').then(m => ({ default: m.Ajustes })))
@@ -49,6 +50,7 @@ const TITULO: Record<string, [string, string]> = {
   casa: ['feira, prestadores, gás e folha', 'Casa'],
   cartoes: ['faturas e "E se eu comprar?"', 'Cartões'],
   planejamento: ['limites, reserva, rendas e metas', 'Planejamento'],
+  projecao: ['o plano do Caixa e o que saiu dele', 'Projeção'],
   desejos: ['o que quero, quando e se cabe', 'Desejos'],
   viagens: ['a próxima, o que resolver antes e quanto custa', 'Viagens'],
   escritorio: ['quem ajuda você a acompanhar', 'Escritório'],
@@ -227,6 +229,7 @@ export function App() {
             {r === 'guardado' && <Guardado />}
             {r === 'cartoes' && <Cartoes />}
             {r === 'planejamento' && <Planejamento />}
+            {r === 'projecao' && <Projecao />}
             {r === 'desejos' && <Desejos />}
             {r === 'viagens' && <AbaViagens />}
             {r === 'escritorio' && <Escritorio />}

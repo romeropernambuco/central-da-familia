@@ -32,6 +32,7 @@ import {
   FileText,
   Coins,
   Bell,
+  TrendingUp,
 } from 'lucide-react'
 import type { LucideIcon, LucideProps } from 'lucide-react'
 import { BellRing, HeartHandshake, Sun, UserCheck, PackageSearch, UserRound, ClipboardCheck } from 'lucide-react'
@@ -47,6 +48,7 @@ const iconesDeInterface = {
   guardado: Landmark,
   cartoes: CreditCard,
   planejamento: Target,
+  projecao: TrendingUp,
   escritorio: Building2,
   ajustes: Settings2,
   privacidade: ShieldCheck,

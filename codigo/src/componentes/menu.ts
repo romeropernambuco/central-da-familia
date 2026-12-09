@@ -20,6 +20,7 @@ const abas: readonly Aba[] = [
   { r: 'viagens', nome: 'Viagens', icone: 'viagens', grupo: 'Dia a dia' },
   { r: 'guardado', nome: 'Guardado', icone: 'guardado', grupo: 'Patrimônio' },
   { r: 'planejamento', nome: 'Planejamento', icone: 'planejamento', grupo: 'Patrimônio' },
+  { r: 'projecao', nome: 'Projeção', icone: 'projecao', grupo: 'Patrimônio' },
   { r: 'escritorio', nome: 'Escritório', icone: 'escritorio', grupo: 'Equipe' },
   { r: 'ajustes', nome: 'Família e ajustes', icone: 'ajustes', grupo: 'Conta' },
   { r: 'privacidade', nome: 'Privacidade', icone: 'privacidade', grupo: 'Conta' },
