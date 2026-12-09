@@ -1,0 +1,215 @@
+// A Projeção do Caixa da Família: o que foi planejado para cada mês e o que de fato entrou e saiu.
+// Os números vêm prontos do Caixa (função central_projecao, só leitura). Aqui fica só a conta de comparar:
+// quanto passou ou ficou abaixo do plano, se o mês está melhor, igual ou pior, e quais meses mostrar.
+import { centavos } from './formato'
+
+export type Sinal = 'melhor' | 'igual' | 'pior' | 'sem-dados'
+export type TipoMovimento = 'entrada' | 'saida'
+
+export interface ItemForaDoPrevisto {
+  tipo: TipoMovimento
+  descricao: string
+  valor: number
+  data: string
+}
+export interface ItemDiferente {
+  tipo: TipoMovimento
+  descricao: string
+  previsto: number
+  realizado: number
+}
+export interface MesProjecao {
+  /** 0 = out/2026, 1 = nov/2026... */
+  ordem: number
+  rotulo: string
+  ano: number
+  mes: number
+  previstoEntra: number
+  previstoSai: number
+  realizadoEntra: number
+  realizadoSai: number
+  abertoEntra: number
+  abertoSai: number
+  linhasAbertas: number
+  lancamentos: number
+  previstoFica: number
+  foraDoPrevisto: ItemForaDoPrevisto[]
+  diferentes: ItemDiferente[]
+  fechadoEm: string | null
+}
+export interface Projecao {
+  geradoEm: string | null
+  meses: MesProjecao[]
+}
+
+/** A resposta do Caixa não tem o formato combinado (mudou do lado de lá, ou veio vazia). */
+export class ErroFormatoProjecao extends Error {
+  constructor() {
+    super('O Caixa mandou a projeção num formato que a Central não conhece.')
+    this.name = 'ErroFormatoProjecao'
+  }
+}
+
+type Cru = Record<string, unknown>
+const objeto = (v: unknown): v is Cru => !!v && typeof v === 'object' && !Array.isArray(v)
+/** O banco às vezes manda número como texto ("1234.50"). Vazio ou inválido conta como zero. */
+const numero = (v: unknown): number => {
+  const n = typeof v === 'string' ? Number(v.trim()) : typeof v === 'number' ? v : NaN
+  return Number.isFinite(n) ? centavos(n) : 0
+}
+const inteiro = (v: unknown) => Math.trunc(numero(v))
+const texto = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : String(v))
+const tipo = (v: unknown): TipoMovimento => (v === 'entrada' ? 'entrada' : 'saida')
+const listaDe = <T>(v: unknown, ler: (x: Cru) => T): T[] => (Array.isArray(v) ? v.filter(objeto).map(ler) : [])
+
+function lerMes(m: Cru): MesProjecao {
+  return {
+    ordem: inteiro(m.ordem),
+    rotulo: texto(m.rotulo),
+    ano: inteiro(m.ano),
+    mes: inteiro(m.mes),
+    previstoEntra: numero(m.previsto_entra),
+    previstoSai: numero(m.previsto_sai),
+    realizadoEntra: numero(m.realizado_entra),
+    realizadoSai: numero(m.realizado_sai),
+    abertoEntra: numero(m.aberto_entra),
+    abertoSai: numero(m.aberto_sai),
+    linhasAbertas: inteiro(m.linhas_abertas),
+    lancamentos: inteiro(m.lancamentos),
+    previstoFica: numero(m.previsto_fica),
+    foraDoPrevisto: listaDe(m.fora_do_previsto, x => ({
+      tipo: tipo(x.tipo),
+      descricao: texto(x.descricao),
+      valor: numero(x.valor),
+      data: texto(x.data),
+    })),
+    diferentes: listaDe(m.diferentes, x => ({
+      tipo: tipo(x.tipo),
+      descricao: texto(x.descricao),
+      previsto: numero(x.previsto),
+      realizado: numero(x.realizado),
+    })),
+    fechadoEm: typeof m.fechado_em === 'string' && m.fechado_em ? m.fechado_em : null,
+  }
+}
+
+/** Confere e arruma a resposta do Caixa. Aceita o objeto ou o texto JSON. Formato errado vira ErroFormatoProjecao. */
+export function lerProjecaoCrua(cru: unknown): Projecao {
+  let v = cru
+  if (typeof v === 'string') {
+    try {
+      v = JSON.parse(v)
+    } catch {
+      throw new ErroFormatoProjecao()
+    }
+  }
+  if (!objeto(v) || !Array.isArray(v.meses)) throw new ErroFormatoProjecao()
+  const meses = v.meses
+    .filter(objeto)
+    .map(lerMes)
+    .sort((a, b) => a.ordem - b.ordem)
+  return { geradoEm: typeof v.gerado_em === 'string' && v.gerado_em ? v.gerado_em : null, meses }
+}
+
+/** Quanto o realizado ficou acima (positivo) ou abaixo (negativo) do previsto. Sem previsto não há como comparar. */
+export function variacao(previsto: number, realizado: number): number | null {
+  if (!previsto) return null
+  return (realizado - previsto) / Math.abs(previsto)
+}
+
+const inteiroBr = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
+/** "8% acima", "12% abaixo", "igual ao previsto". Sem previsto: "sem previsto". */
+export function textoPercentual(p: number | null): string {
+  if (p === null) return 'sem previsto'
+  const n = Math.round(Math.abs(p) * 100)
+  if (n === 0) return 'igual ao previsto'
+  return `${inteiroBr.format(n)}% ${p > 0 ? 'acima' : 'abaixo'}`
+}
+
+/** Diferença até aqui conta como "igual": 2% da sobra planejada ou R$ 500, o que for maior. */
+export const TOLERANCIA_REAIS = 500
+export const TOLERANCIA_PERCENTUAL = 0.02
+
+export interface Comparacao {
+  sobraPrevista: number
+  sobraRealizada: number
+  /** realizado menos previsto, em reais (positivo = sobrou mais que o plano) */
+  diferencaSobra: number
+  entradas: number | null
+  saidas: number | null
+  sinal: Sinal
+}
+
+type Numeros = Pick<MesProjecao, 'previstoEntra' | 'previstoSai' | 'realizadoEntra' | 'realizadoSai' | 'lancamentos'>
+
+/** Compara o mês (ou o total) com o plano: sobra prevista × realizada, % de entradas e saídas e o sinal. */
+export function comparar(m: Numeros): Comparacao {
+  const sobraPrevista = centavos(m.previstoEntra - m.previstoSai)
+  const sobraRealizada = centavos(m.realizadoEntra - m.realizadoSai)
+  const diferencaSobra = centavos(sobraRealizada - sobraPrevista)
+  const tolerancia = Math.max(TOLERANCIA_REAIS, Math.abs(sobraPrevista) * TOLERANCIA_PERCENTUAL)
+  const sinal: Sinal =
+    m.lancamentos <= 0
+      ? 'sem-dados'
+      : Math.abs(diferencaSobra) <= tolerancia
+        ? 'igual'
+        : diferencaSobra > 0
+          ? 'melhor'
+          : 'pior'
+  return {
+    sobraPrevista,
+    sobraRealizada,
+    diferencaSobra,
+    entradas: variacao(m.previstoEntra, m.realizadoEntra),
+    saidas: variacao(m.previstoSai, m.realizadoSai),
+    sinal,
+  }
+}
+
+export const TEXTO_DO_SINAL: Record<Sinal, string> = {
+  melhor: 'Melhor que a projeção',
+  igual: 'Igual à projeção',
+  pior: 'Pior que a projeção',
+  'sem-dados': 'Ainda sem lançamentos',
+}
+
+/** O mês mais recente que já tem lançamento: é ele que dá o sinal do topo. */
+export function mesDoSinal(meses: MesProjecao[]): MesProjecao | null {
+  return meses.filter(m => m.lancamentos > 0).sort((a, b) => b.ordem - a.ordem)[0] ?? null
+}
+
+/**
+ * Meses à vista: do primeiro (ordem 0) até o último com lançamento, mais o seguinte (o mês que está correndo),
+ * do mais novo para o mais velho. O resto do plano fica em `depois`, em ordem de calendário, para o "mostrar todos".
+ */
+export function mesesVisiveis(meses: MesProjecao[]): { agora: MesProjecao[]; depois: MesProjecao[] } {
+  const ultimo = mesDoSinal(meses)
+  const limite = ultimo ? ultimo.ordem + 1 : 0
+  const emOrdem = [...meses].sort((a, b) => a.ordem - b.ordem)
+  return {
+    agora: emOrdem.filter(m => m.ordem <= limite).reverse(),
+    depois: emOrdem.filter(m => m.ordem > limite),
+  }
+}
+
+export interface Totais extends Numeros {
+  desde: string
+  meses: number
+  comparacao: Comparacao
+}
+
+/** Soma dos meses que já têm lançamento, desde o primeiro mês do plano. Sem nenhum, devolve null. */
+export function totaisDesdeOInicio(meses: MesProjecao[]): Totais | null {
+  const comDados = meses.filter(m => m.lancamentos > 0)
+  if (!comDados.length) return null
+  const primeiro = [...meses].sort((a, b) => a.ordem - b.ordem)[0]
+  const soma = (f: (m: MesProjecao) => number) => centavos(comDados.reduce((t, m) => t + f(m), 0))
+  const numeros: Numeros = {
+    previstoEntra: soma(m => m.previstoEntra),
+    previstoSai: soma(m => m.previstoSai),
+    realizadoEntra: soma(m => m.realizadoEntra),
+    realizadoSai: soma(m => m.realizadoSai),
+    lancamentos: comDados.reduce((t, m) => t + m.lancamentos, 0),
+  }
+  return { ...numeros, desde: primeiro.rotulo, meses: comDados.length, comparacao: comparar(numeros) }
+}
