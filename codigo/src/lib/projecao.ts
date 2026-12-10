@@ -37,9 +37,30 @@ export interface MesProjecao {
   diferentes: ItemDiferente[]
   fechadoEm: string | null
 }
+export interface PontoDaBase {
+  ordem: number
+  /** quanto a família teria guardado no fim deste mês, pelo plano do início */
+  fica: number
+}
+export interface Entrega {
+  ordem: number
+  valor: number
+  origem: string
+}
+export interface Justificativa {
+  texto: string
+  /** efeito em dez/2028; negativo = perda */
+  efeito: number
+  origem: string
+}
 export interface Projecao {
   geradoEm: string | null
   meses: MesProjecao[]
+  /** rendimento por mês usado pelo plano (0,01 = 1%); saldo negativo não rende */
+  taxaMes: number
+  linhaDeBase: PontoDaBase[]
+  entregas: Entrega[]
+  justificativas: Justificativa[]
 }
 
 /** A resposta do Caixa não tem o formato combinado (mudou do lado de lá, ou veio vazia). */
@@ -108,7 +129,22 @@ export function lerProjecaoCrua(cru: unknown): Projecao {
     .filter(objeto)
     .map(lerMes)
     .sort((a, b) => a.ordem - b.ordem)
-  return { geradoEm: typeof v.gerado_em === 'string' && v.gerado_em ? v.gerado_em : null, meses }
+  const taxa = typeof v.taxa_mes === 'string' ? Number(v.taxa_mes) : v.taxa_mes
+  return {
+    geradoEm: typeof v.gerado_em === 'string' && v.gerado_em ? v.gerado_em : null,
+    meses,
+    // a taxa não é dinheiro: não arredonda no centavo (0,0085 continua 0,0085)
+    taxaMes: typeof taxa === 'number' && Number.isFinite(taxa) ? taxa : 0,
+    linhaDeBase: listaDe(v.linha_de_base, x => ({ ordem: inteiro(x.ordem), fica: numero(x.fica) })).sort(
+      (a, b) => a.ordem - b.ordem,
+    ),
+    entregas: listaDe(v.entregas, x => ({ ordem: inteiro(x.ordem), valor: numero(x.valor), origem: texto(x.origem) })),
+    justificativas: listaDe(v.justificativas, x => ({
+      texto: texto(x.texto),
+      efeito: numero(x.efeito),
+      origem: texto(x.origem),
+    })),
+  }
 }
 
 /** Quanto o realizado ficou acima (positivo) ou abaixo (negativo) do previsto. Sem previsto não há como comparar. */
