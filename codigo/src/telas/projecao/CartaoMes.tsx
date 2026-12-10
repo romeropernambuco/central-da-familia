@@ -5,6 +5,7 @@ import { textoPrivado } from '../../lib/olho'
 import { dataCurta, plural } from '../../lib/formato'
 import {
   comparar,
+  type Comparacao,
   TEXTO_DO_SINAL,
   textoPercentual,
   variacao,
@@ -56,6 +57,24 @@ function Detalhe({ titulo, quantos, children }: { titulo: string; quantos: numbe
   )
 }
 
+/** Quanto saiu do plano, em palavras: "R$ X a menos que o plano". Atraso não conta, só o que fugiu do previsto. */
+export function Desvio({ c }: { c: Comparacao }) {
+  const d = c.diferencaSobra
+  return (
+    <p className="sub">
+      {c.sinal === 'igual' || d === 0 ? (
+        <>Dentro do plano: o que fugiu do previsto ficou na margem.</>
+      ) : (
+        <>
+          Saiu do plano: <Din v={Math.abs(d)} /> {d < 0 ? 'a menos' : 'a mais'} de sobra que o previsto.
+        </>
+      )}{' '}
+      Contando o que já foi lançado e o que ainda está em aberto, sobram <Din v={c.sobraEsperada} />; o plano era{' '}
+      <Din v={c.sobraPrevista} />.
+    </p>
+  )
+}
+
 /** Um mês do plano: previsto × realizado nas entradas e nas saídas, a sobra, o que está em aberto e o que mudou. */
 export function CartaoMes({ mes }: { mes: MesProjecao }) {
   const oculto = useOculto()
@@ -72,14 +91,13 @@ export function CartaoMes({ mes }: { mes: MesProjecao }) {
       </div>
       <Linha nome="Entradas" previsto={mes.previstoEntra} realizado={mes.realizadoEntra} comDados={comDados} />
       <Linha nome="Saídas" previsto={mes.previstoSai} realizado={mes.realizadoSai} comDados={comDados} />
-      <p className="sub projecao-sobra">
-        Sobra prevista <Din v={c.sobraPrevista} />
-        {comDados && (
-          <>
-            {' · '}sobrou <Din v={c.sobraRealizada} />
-          </>
-        )}
-      </p>
+      {comDados ? (
+        <Desvio c={c} />
+      ) : (
+        <p className="sub projecao-sobra">
+          Sobra prevista <Din v={c.sobraPrevista} />
+        </p>
+      )}
       <p className="sub">
         {comDados ? plural(mes.lancamentos, 'lançamento', 'lançamentos') : 'Ainda sem lançamentos neste mês.'}
         {mes.linhasAbertas > 0 && (

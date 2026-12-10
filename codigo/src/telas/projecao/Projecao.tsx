@@ -18,7 +18,7 @@ import {
   totaisDesdeOInicio,
   type Projecao as DadosProjecao,
 } from '../../lib/projecao'
-import { CartaoMes, SeloSinal } from './CartaoMes'
+import { CartaoMes, Desvio, SeloSinal } from './CartaoMes'
 import { plural } from '../../lib/formato'
 import './projecao.css'
 
@@ -102,9 +102,7 @@ export function PainelProjecao({ projecao, sair }: { projecao: DadosProjecao; sa
               <SeloSinal sinal={doUltimo.sinal} />
               <span className="sub">em {ultimo.rotulo}, o último mês com lançamentos</span>
             </p>
-            <p className="sub">
-              O plano era sobrar <Din v={doUltimo.sobraPrevista} />. Sobrou <Din v={doUltimo.sobraRealizada} />.
-            </p>
+            <Desvio c={doUltimo} />
           </>
         ) : (
           <p className="sub">O Caixa ainda não tem lançamentos. O sinal aparece quando chegar o primeiro.</p>
@@ -114,13 +112,17 @@ export function PainelProjecao({ projecao, sair }: { projecao: DadosProjecao; sa
             <h3>
               Desde {totais.desde} <SeloSinal sinal={totais.comparacao.sinal} />
             </h3>
+            <Desvio c={totais.comparacao} />
             <p className="sub">
-              Entrou <Din v={totais.realizadoEntra} />, previsto <Din v={totais.previstoEntra} /> (
-              {textoPercentual(totais.comparacao.entradas)}).
+              Entradas: previsto <Din v={totais.previstoEntra} />, com o que entrou e o que ainda vai entrar{' '}
+              <Din v={totais.comparacao.esperadoEntra} /> ({textoPercentual(totais.comparacao.entradas)}).
             </p>
             <p className="sub">
-              Saiu <Din v={totais.realizadoSai} />, previsto <Din v={totais.previstoSai} /> (
-              {textoPercentual(totais.comparacao.saidas)}).
+              Saídas: previsto <Din v={totais.previstoSai} />, com o que saiu e o que ainda vai sair{' '}
+              <Din v={totais.comparacao.esperadoSai} /> ({textoPercentual(totais.comparacao.saidas)}).
+            </p>
+            <p className="sub">
+              Ainda em aberto: entra <Din v={totais.abertoEntra} />, sai <Din v={totais.abertoSai} />.
             </p>
           </div>
         )}

@@ -124,6 +124,26 @@ describe('projeção: sinal do mês', () => {
     expect(c.saidas).toBeCloseTo(0.1)
     expect(c.sinal).toBe('pior')
   })
+  it('mês que acabou de começar: o que ainda está em aberto não conta como desvio', () => {
+    // plano 10.000 / 8.000; só 1.000 de saída lançada, todo o resto em aberto
+    const c = comparar(mes(0, { realizadoSai: 1000, abertoEntra: 10000, abertoSai: 7000, lancamentos: 1 }))
+    expect(c.sobraRealizada).toBe(-1000)
+    expect(c.sobraEsperada).toBe(2000)
+    expect(c.diferencaSobra).toBe(0)
+    expect(c.sinal).toBe('igual')
+  })
+  it('gasto fora do previsto, com o resto em aberto: pior, pelo valor do que fugiu', () => {
+    // o plano inteiro em aberto e mais 3.000 de saída que não estava no plano
+    const c = comparar(mes(0, { realizadoSai: 3000, abertoEntra: 10000, abertoSai: 8000, lancamentos: 1 }))
+    expect(c.diferencaSobra).toBe(-3000)
+    expect(c.saidas).toBeCloseTo(0.375)
+    expect(c.sinal).toBe('pior')
+  })
+  it('entrada atrasada (ainda em aberto) não deixa o mês pior', () => {
+    const c = comparar(mes(0, { realizadoEntra: 6000, abertoEntra: 4000, realizadoSai: 8000, lancamentos: 9 }))
+    expect(c.sinal).toBe('igual')
+    expect(c.entradas).toBe(0)
+  })
 })
 
 describe('projeção: quais meses aparecem', () => {

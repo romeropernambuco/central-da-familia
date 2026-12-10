@@ -132,21 +132,36 @@ export const TOLERANCIA_PERCENTUAL = 0.02
 
 export interface Comparacao {
   sobraPrevista: number
+  /** só o que já foi lançado: num mês que ainda corre, é parcial e não serve de régua */
   sobraRealizada: number
-  /** realizado menos previsto, em reais (positivo = sobrou mais que o plano) */
+  /** o que já foi lançado + o que ainda está em aberto no plano: como o mês fecha se o resto vier como previsto */
+  esperadoEntra: number
+  esperadoSai: number
+  sobraEsperada: number
+  /** esperado menos previsto, em reais (positivo = sobra mais que o plano). Atraso não conta: só o que saiu do plano. */
   diferencaSobra: number
   entradas: number | null
   saidas: number | null
   sinal: Sinal
 }
 
-type Numeros = Pick<MesProjecao, 'previstoEntra' | 'previstoSai' | 'realizadoEntra' | 'realizadoSai' | 'lancamentos'>
+type Numeros = Pick<
+  MesProjecao,
+  'previstoEntra' | 'previstoSai' | 'realizadoEntra' | 'realizadoSai' | 'abertoEntra' | 'abertoSai' | 'lancamentos'
+>
 
-/** Compara o mês (ou o total) com o plano: sobra prevista × realizada, % de entradas e saídas e o sinal. */
+/**
+ * Compara o mês (ou o total) com o plano. A régua é "lançado + em aberto" contra o previsto: o que só está
+ * atrasado (ainda em aberto) não conta como desvio; conta o que entrou ou saiu fora do previsto e a linha
+ * que fechou com valor diferente. Assim um mês que acabou de começar não aparece como "pior".
+ */
 export function comparar(m: Numeros): Comparacao {
   const sobraPrevista = centavos(m.previstoEntra - m.previstoSai)
   const sobraRealizada = centavos(m.realizadoEntra - m.realizadoSai)
-  const diferencaSobra = centavos(sobraRealizada - sobraPrevista)
+  const esperadoEntra = centavos(m.realizadoEntra + m.abertoEntra)
+  const esperadoSai = centavos(m.realizadoSai + m.abertoSai)
+  const sobraEsperada = centavos(esperadoEntra - esperadoSai)
+  const diferencaSobra = centavos(sobraEsperada - sobraPrevista)
   const tolerancia = Math.max(TOLERANCIA_REAIS, Math.abs(sobraPrevista) * TOLERANCIA_PERCENTUAL)
   const sinal: Sinal =
     m.lancamentos <= 0
@@ -159,9 +174,12 @@ export function comparar(m: Numeros): Comparacao {
   return {
     sobraPrevista,
     sobraRealizada,
+    esperadoEntra,
+    esperadoSai,
+    sobraEsperada,
     diferencaSobra,
-    entradas: variacao(m.previstoEntra, m.realizadoEntra),
-    saidas: variacao(m.previstoSai, m.realizadoSai),
+    entradas: variacao(m.previstoEntra, esperadoEntra),
+    saidas: variacao(m.previstoSai, esperadoSai),
     sinal,
   }
 }
@@ -209,6 +227,8 @@ export function totaisDesdeOInicio(meses: MesProjecao[]): Totais | null {
     previstoSai: soma(m => m.previstoSai),
     realizadoEntra: soma(m => m.realizadoEntra),
     realizadoSai: soma(m => m.realizadoSai),
+    abertoEntra: soma(m => m.abertoEntra),
+    abertoSai: soma(m => m.abertoSai),
     lancamentos: comDados.reduce((t, m) => t + m.lancamentos, 0),
   }
   return { ...numeros, desde: primeiro.rotulo, meses: comDados.length, comparacao: comparar(numeros) }
