@@ -81,6 +81,8 @@ describe('nesse ritmo: fim do plano e justificativas', () => {
     expect(textoAbaixo(f.abaixo)).toBe('19,0% abaixo')
     expect(textoAbaixo(-0.03)).toBe('3,0% acima')
     expect(textoAbaixo(null)).toBe('sem plano do início para comparar')
+    expect(textoAbaixo(0.594, ['a menos', 'a mais'])).toBe('59,4% a menos')
+    expect(textoAbaixo(0.0001)).toBe('igual')
   })
   it('sem linha de base não há fim', () => {
     expect(fimDoPlano(projecao({ linha_de_base: [] }))).toBeNull()

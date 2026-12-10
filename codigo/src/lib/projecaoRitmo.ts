@@ -77,18 +77,20 @@ export function fimDoPlano(p: Projecao, pontos = ritmo(p)): Fim | null {
 }
 
 const umaCasa = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-/** "28,5% abaixo", "3,0% acima". */
-export function textoAbaixo(abaixo: number | null): string {
+/** "28,5% abaixo", "3,0% acima" (ou outras palavras: "a menos" / "a mais"). */
+export function textoAbaixo(abaixo: number | null, palavras: [string, string] = ['abaixo', 'acima']): string {
   if (abaixo === null) return 'sem plano do início para comparar'
   const n = Math.abs(abaixo) * 100
   if (n < 0.05) return 'igual'
-  return `${umaCasa.format(n)}% ${abaixo > 0 ? 'abaixo' : 'acima'}`
+  return `${umaCasa.format(n)}% ${abaixo > 0 ? palavras[0] : palavras[1]}`
 }
 
 export interface LinhaJustificativa {
   texto: string
   efeito: number
   origem: string
+  /** texto que veio do Caixa (pode ter nome ou lugar): a tela esconde com o olho fechado */
+  privado?: boolean
   /** descrições de exemplo (o que mais saiu do plano), privadas: a tela esconde com o olho fechado */
   exemplos?: string[]
 }
@@ -102,7 +104,7 @@ export const DATA_DO_RETRATO = '07/12'
  * Ordenadas pelo tamanho do efeito.
  */
 export function justificativas(p: Projecao, fim: Fim | null): { linhas: LinhaJustificativa[]; total: number } {
-  const linhas: LinhaJustificativa[] = p.justificativas.map(j => ({ ...j }))
+  const linhas: LinhaJustificativa[] = p.justificativas.map(j => ({ ...j, privado: true }))
   if (fim) {
     linhas.push({
       texto: `Saiu do previsto depois de ${DATA_DO_RETRATO}`,

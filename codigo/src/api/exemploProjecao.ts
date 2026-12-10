@@ -1,11 +1,19 @@
 // Projeção do Caixa no modo de exemplo: números redondos inventados, no mesmo formato da função central_projecao.
 // Nada aqui é da família de verdade. Só os builds de exemplo e demo carregam este arquivo (api/index.ts).
 
-const PLANO_MENSAL = { previsto_entra: 30000, previsto_sai: 24000, previsto_fica: 6000 }
-const ROTULOS = ['out/2026', 'nov/2026', 'dez/2026', 'jan/2027', 'fev/2027', 'mar/2027', 'abr/2027', 'mai/2027']
+const PLANO_MENSAL = { previsto_entra: 30000, previsto_sai: 24000 }
+const NOMES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+/** out/2026 até dez/2028: 27 meses, como o plano do Caixa. */
+const ROTULOS = Array.from(
+  { length: 27 },
+  (_, ordem) => `${NOMES[(9 + ordem) % 12]}/${2026 + Math.floor((9 + ordem) / 12)}`,
+)
+/** Plano do início: guardar 50 mil por mês. O plano atual guarda 45 mil e começou 20 mil atrás. */
+const BASE_POR_MES = 50000
+const fica = (ordem: number) => 45000 * (ordem + 1) - 20000
 
 function mesVazio(ordem: number) {
-  const ano = ordem < 3 ? 2026 : 2027
+  const ano = 2026 + Math.floor((9 + ordem) / 12)
   const mes = ((9 + ordem) % 12) + 1
   return {
     ordem,
@@ -13,6 +21,7 @@ function mesVazio(ordem: number) {
     ano,
     mes,
     ...PLANO_MENSAL,
+    previsto_fica: fica(ordem),
     realizado_entra: 0,
     realizado_sai: 0,
     aberto_entra: PLANO_MENSAL.previsto_entra,
@@ -28,6 +37,17 @@ function mesVazio(ordem: number) {
 
 export const PROJECAO_EXEMPLO = {
   gerado_em: '2026-12-09T08:00:00-03:00',
+  taxa_mes: 0.01,
+  linha_de_base: ROTULOS.map((_, ordem) => ({ ordem, fica: BASE_POR_MES * (ordem + 1) })),
+  entregas: [
+    { ordem: 0, valor: 48000, origem: 'Caixa' },
+    { ordem: 1, valor: 42000, origem: 'Caixa' },
+  ],
+  justificativas: [
+    { texto: 'Juros das dívidas maiores que o previsto', efeito: -100000, origem: 'retrato do Caixa' },
+    { texto: 'Mercado acima do plano', efeito: -75000, origem: 'retrato do Caixa' },
+    { texto: 'Renda extra adiantada', efeito: 20000, origem: 'retrato do Caixa' },
+  ],
   meses: ROTULOS.map((_, ordem) => {
     const m = mesVazio(ordem)
     if (ordem === 0)

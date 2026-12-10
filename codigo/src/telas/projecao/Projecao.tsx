@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Botao, Din } from '../../componentes/base'
+import { Botao } from '../../componentes/base'
 import { CampoPrivado } from '../../componentes/privacidade'
 import {
   entrar,
@@ -9,16 +9,11 @@ import {
   lerProjecao,
   sair,
 } from '../../api/caixa'
-import {
-  comparar,
-  mesDoSinal,
-  mesesVisiveis,
-  quandoFoi,
-  textoPercentual,
-  totaisDesdeOInicio,
-  type Projecao as DadosProjecao,
-} from '../../lib/projecao'
-import { CartaoMes, Desvio, SeloSinal } from './CartaoMes'
+import { mesesVisiveis, quandoFoi, type Projecao as DadosProjecao } from '../../lib/projecao'
+import { ateAgora, cartoesDaFamilia, fimDoPlano, foraDoPrevisto, justificativas, ritmo } from '../../lib/projecaoRitmo'
+import { CartaoMes } from './CartaoMes'
+import { GraficoRitmo } from './GraficoRitmo'
+import { AteAgoraCard, Hero, ParaAFamilia, PorQue } from './Secoes'
 import { plural } from '../../lib/formato'
 import './projecao.css'
 
@@ -85,54 +80,47 @@ export function Projecao() {
   return <PainelProjecao projecao={estado.projecao} sair={sairDoCaixa} />
 }
 
-/** A tela com os números. Separada da leitura: dá para desenhar com qualquer projeção (teste, exemplo). */
+/**
+ * A tela com os números, de cima para baixo: quanto teremos em dez/2028 nesse ritmo, o gráfico, o que chegou para
+ * a família mês a mês, o acumulado até agora, por que está abaixo e, recolhido, o detalhe de cada mês.
+ * Separada da leitura: dá para desenhar com qualquer projeção (teste, exemplo).
+ */
 export function PainelProjecao({ projecao, sair }: { projecao: DadosProjecao; sair: () => void }) {
-  const [todos, setTodos] = useState(false)
-  const { agora, depois } = mesesVisiveis(projecao.meses)
-  const ultimo = mesDoSinal(projecao.meses)
-  const doUltimo = ultimo ? comparar(ultimo) : null
-  const totais = totaisDesdeOInicio(projecao.meses)
+  const pontos = ritmo(projecao)
+  const fim = fimDoPlano(projecao, pontos)
+  const porque = justificativas(projecao, fim)
   return (
     <div className="projecao">
-      <section className="card projecao-topo" aria-labelledby="projecaoTopo">
-        <h2 id="projecaoTopo">Estamos dentro da projeção?</h2>
-        {ultimo && doUltimo ? (
-          <>
-            <p className="projecao-sinal">
-              <SeloSinal sinal={doUltimo.sinal} />
-              <span className="sub">em {ultimo.rotulo}, o último mês com lançamentos</span>
-            </p>
-            <Desvio c={doUltimo} />
-          </>
-        ) : (
-          <p className="sub">O Caixa ainda não tem lançamentos. O sinal aparece quando chegar o primeiro.</p>
-        )}
-        {totais && (
-          <div className="projecao-total">
-            <h3>
-              Desde {totais.desde} <SeloSinal sinal={totais.comparacao.sinal} />
-            </h3>
-            <Desvio c={totais.comparacao} />
-            <p className="sub">
-              Entradas: previsto <Din v={totais.previstoEntra} />, com o que entrou e o que ainda vai entrar{' '}
-              <Din v={totais.comparacao.esperadoEntra} /> ({textoPercentual(totais.comparacao.entradas)}).
-            </p>
-            <p className="sub">
-              Saídas: previsto <Din v={totais.previstoSai} />, com o que saiu e o que ainda vai sair{' '}
-              <Din v={totais.comparacao.esperadoSai} /> ({textoPercentual(totais.comparacao.saidas)}).
-            </p>
-            <p className="sub">
-              Ainda em aberto: entra <Din v={totais.abertoEntra} />, sai <Din v={totais.abertoSai} />.
-            </p>
-          </div>
-        )}
-        <p className="projecao-fonte">
-          Atualizado em {quandoFoi(projecao.geradoEm)} · Fonte: Caixa da Família ·{' '}
-          <button type="button" className="lnk" onClick={sair}>
-            Sair do Caixa
-          </button>
-        </p>
-      </section>
+      {fim ? (
+        <Hero fim={fim} />
+      ) : (
+        <section className="card">
+          <p className="sub">O Caixa ainda não mandou o plano do início. A projeção aparece quando ele chegar.</p>
+        </section>
+      )}
+      {fim && <GraficoRitmo pontos={pontos} ate={fim.ordem} />}
+      <ParaAFamilia cartoes={cartoesDaFamilia(projecao, pontos)} />
+      <AteAgoraCard ate={ateAgora(projecao, pontos)} fora={foraDoPrevisto(projecao.meses)} />
+      {fim && <PorQue fim={fim} linhas={porque.linhas} total={porque.total} />}
+      <DetalheMesAMes meses={projecao.meses} />
+      <p className="projecao-fonte">
+        Atualizado em {quandoFoi(projecao.geradoEm)} · Fonte: Caixa da Família ·{' '}
+        <button type="button" className="lnk" onClick={sair}>
+          Sair do Caixa
+        </button>
+      </p>
+    </div>
+  )
+}
+
+/** O detalhe de cada mês (previsto × realizado), recolhido: abre quem quiser conferir. */
+function DetalheMesAMes({ meses }: { meses: DadosProjecao['meses'] }) {
+  const [todos, setTodos] = useState(false)
+  const { agora, depois } = mesesVisiveis(meses)
+  if (!agora.length) return null
+  return (
+    <details className="card projecao-detalhe-meses">
+      <summary>Detalhe mês a mês</summary>
       <ul className="projecao-meses" aria-label="Meses da projeção">
         {agora.map(m => (
           <CartaoMes key={m.ordem} mes={m} />
@@ -146,7 +134,7 @@ export function PainelProjecao({ projecao, sair }: { projecao: DadosProjecao; sa
             : `Mostrar todos (mais ${plural(depois.length, 'mês', 'meses')} do plano)`}
         </Botao>
       )}
-    </div>
+    </details>
   )
 }
 

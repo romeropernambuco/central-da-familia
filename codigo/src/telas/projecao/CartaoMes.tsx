@@ -69,8 +69,9 @@ export function Desvio({ c }: { c: Comparacao }) {
           Saiu do plano: <Din v={Math.abs(d)} /> {d < 0 ? 'a menos' : 'a mais'} de sobra que o previsto.
         </>
       )}{' '}
-      Contando o que já foi lançado e o que ainda está em aberto, sobram <Din v={c.sobraEsperada} />; o plano era{' '}
-      <Din v={c.sobraPrevista} />.
+      Contando o que já foi lançado e o que ainda está em aberto, {c.sobraEsperada < 0 ? 'falta' : 'sobra'}{' '}
+      <Din v={Math.abs(c.sobraEsperada)} />; o plano era {c.sobraPrevista < 0 ? 'faltar' : 'sobrar'}{' '}
+      <Din v={Math.abs(c.sobraPrevista)} />.
     </p>
   )
 }
@@ -95,7 +96,7 @@ export function CartaoMes({ mes }: { mes: MesProjecao }) {
         <Desvio c={c} />
       ) : (
         <p className="sub projecao-sobra">
-          Sobra prevista <Din v={c.sobraPrevista} />
+          {c.sobraPrevista < 0 ? 'Falta prevista' : 'Sobra prevista'} <Din v={Math.abs(c.sobraPrevista)} />
         </p>
       )}
       <p className="sub">
