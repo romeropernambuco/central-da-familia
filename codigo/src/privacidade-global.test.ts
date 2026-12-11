@@ -20,6 +20,9 @@ import { Provedor } from './app/contexto'
 import { Cadastro, FichaFuncionario } from './telas/escritorio/Ficha'
 import { CASOS_LIGACAO, contextoLigacao } from './lib/insights/ligacao.dom-teste'
 import { lerOrcamento } from './lib/resumo/leituras'
+import { PROJECAO_EXEMPLO } from './api/exemploProjecao'
+import { lerProjecaoCrua } from './lib/projecao'
+import { fimDoPlano, ritmo } from './lib/projecaoRitmo'
 
 it.each(CASOS_LIGACAO)(
   'insight integrado %s em %s: olho mascara trechos e mantém opções/aria legíveis',
@@ -122,9 +125,25 @@ const telas = [
   'Roteiro',
   'FolhaRoteiro',
   'FolhaMapa',
+  'PainelProjecao',
+  'Hero',
+  'GraficoRitmo',
+  'CartaoMes',
+  'DecisoesEmAberto',
 ]
 const segredo = 'NomeSentinelaPrivado'
 const dinheiro = 9876.54
+/** Projeção do Caixa semeada com valores e textos privados: o painel e cada peça dele seguem a regra do olho. */
+const projecaoPrivada = lerProjecaoCrua(semear(PROJECAO_EXEMPLO))
+const pontosPrivados = ritmo(projecaoPrivada)
+const fimPrivado = fimDoPlano(projecaoPrivada, pontosPrivados)!
+const propsProjecao: Record<string, object> = {
+  PainelProjecao: { projecao: projecaoPrivada, sair() {} },
+  Hero: { fim: { ...fimPrivado, projetado: dinheiro } },
+  GraficoRitmo: { pontos: pontosPrivados.map(p => ({ ...p, projetado: dinheiro })), ate: fimPrivado.ordem },
+  CartaoMes: { mes: projecaoPrivada.meses[0] },
+  DecisoesEmAberto: { projecao: projecaoPrivada, pontos: pontosPrivados },
+}
 /** Etiqueta de viagem com nome privado: a viagem aberta, a folha de mudar e a linha do Anotar passam pela mesma regra do olho. */
 const etiquetaPrivada = {
   id: 'etq-europa',
@@ -575,7 +594,7 @@ describe('regra do olho em cada tela real', () => {
                                             }
                                           : nome === 'ColarExtrato'
                                             ? { fechar() {} }
-                                            : (propsViagens[nome] ?? { aplicado: dinheiro })
+                                            : (propsViagens[nome] ?? propsProjecao[nome] ?? { aplicado: dinheiro })
       let alternar: () => void = () => {}
       function App() {
         const [oculto, setOculto] = useState(true)
@@ -698,11 +717,16 @@ describe('regra do olho em cada tela real', () => {
             'TextosDeConfianca',
             'Cena3D',
             'ColarExtrato',
+            // o gráfico não escreve número: o desenho da linha é o dado, conferido logo abaixo
+            'GraficoRitmo',
           ].includes(nome)
         )
           expect(aberto, nome + ' deve exercitar dados privados').toMatch(padrao)
+        const linhas = () => container.buscar(n => n.tagName === 'path' || n.tagName === 'PATH').length
+        if (nome === 'GraficoRitmo') expect(linhas(), 'gráfico aberto desenha as linhas').toBeGreaterThan(0)
         await act(async () => alternar())
         expect(html(container).match(padrao), nome).toBeNull()
+        if (nome === 'GraficoRitmo') expect(linhas(), 'gráfico fechado não desenha nada').toBe(0)
       } finally {
         await act(async () => root.unmount())
         esconderValores(false)
