@@ -115,8 +115,8 @@ function LinhaReserva({ c, fim, hoje }: { c: CenarioReserva; fim: string; hoje: 
       <Din v={c.valor} />
       {c.fura ? (
         <span className="projecao-neg">
-          {c.fura.rotulo === hoje ? 'já está abaixo hoje' : `fura em ${c.fura.rotulo}`} (faltam{' '}
-          <Din v={c.fura.falta} />){c.cobreDesde ? `; coberta a partir de ${c.cobreDesde}` : `; não cobre até ${fim}`}
+          {c.fura.rotulo === hoje ? 'já está abaixo hoje' : `fura em ${c.fura.rotulo}`} (faltam <Din v={c.fura.falta} />
+          ){c.cobreDesde ? `; coberta a partir de ${c.cobreDesde}` : `; não cobre até ${fim}`}
         </span>
       ) : (
         <span className="projecao-pos">coberta, não fura até {fim}</span>

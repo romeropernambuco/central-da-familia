@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { cenariosByd, cenariosReserva, cobreDesde, lerDecisoesCruas, primeiroFuro, type DadosByd } from './projecaoDecisoes'
+import {
+  cenariosByd,
+  cenariosReserva,
+  cobreDesde,
+  lerDecisoesCruas,
+  primeiroFuro,
+  type DadosByd,
+} from './projecaoDecisoes'
 import type { PontoRitmo } from './projecaoRitmo'
 
 // Números inventados, redondos: nada da família de verdade.
