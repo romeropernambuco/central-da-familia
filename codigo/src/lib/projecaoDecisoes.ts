@@ -110,6 +110,16 @@ export interface CenarioReserva {
   recomendado: boolean
   /** primeiro mês (de `desde` até o fim) em que o guardado fica abaixo da reserva; null = não fura */
   fura: Fura | null
+  /** a partir de que mês o guardado fica acima da reserva até o fim; null = não fica coberta até o fim */
+  cobreDesde: string | null
+}
+
+/** Primeiro mês a partir do qual o guardado fica acima de `valor` em todos os meses até `ate`. */
+export function cobreDesde(pontos: PontoRitmo[], valor: number, desde: number, ate: number): string | null {
+  const janela = pontos.filter(x => x.ordem >= desde && x.ordem <= ate)
+  let i = janela.length
+  while (i > 0 && janela[i - 1].projetado >= valor) i--
+  return i < janela.length ? janela[i].rotulo : null
 }
 
 /** Primeiro mês em que o guardado, nesse ritmo, fica abaixo de `valor`. */
@@ -130,6 +140,7 @@ export function cenariosReserva(d: DadosReserva, pontos: PontoRitmo[], desde: nu
         valor,
         recomendado: !!d.recomendacao && d.recomendacao.meses === meses && d.recomendacao.base === b,
         fura: primeiroFuro(pontos, valor, desde, ate),
+        cobreDesde: cobreDesde(pontos, valor, desde, ate),
       }
     }),
   )

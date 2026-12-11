@@ -83,7 +83,7 @@ function Reserva({ d, pontos, desde, ate }: { d: DadosReserva; pontos: PontoRitm
               {cenarios
                 .filter(c => c.meses === meses)
                 .map(c => (
-                  <LinhaReserva key={c.base} c={c} fim={fim?.rotulo || ''} />
+                  <LinhaReserva key={c.base} c={c} fim={fim?.rotulo || ''} hoje={hoje?.rotulo || ''} />
                 ))}
             </ul>
           </li>
@@ -105,7 +105,7 @@ function Reserva({ d, pontos, desde, ate }: { d: DadosReserva; pontos: PontoRitm
   )
 }
 
-function LinhaReserva({ c, fim }: { c: CenarioReserva; fim: string }) {
+function LinhaReserva({ c, fim, hoje }: { c: CenarioReserva; fim: string; hoje: string }) {
   return (
     <li className={c.recomendado ? 'recomendado' : ''}>
       <span>
@@ -115,10 +115,11 @@ function LinhaReserva({ c, fim }: { c: CenarioReserva; fim: string }) {
       <Din v={c.valor} />
       {c.fura ? (
         <span className="projecao-neg">
-          fura em {c.fura.rotulo} (faltam <Din v={c.fura.falta} />)
+          {c.fura.rotulo === hoje ? 'já está abaixo hoje' : `fura em ${c.fura.rotulo}`} (faltam{' '}
+          <Din v={c.fura.falta} />){c.cobreDesde ? `; coberta a partir de ${c.cobreDesde}` : `; não cobre até ${fim}`}
         </span>
       ) : (
-        <span className="projecao-pos">não fura até {fim}</span>
+        <span className="projecao-pos">coberta, não fura até {fim}</span>
       )}
     </li>
   )

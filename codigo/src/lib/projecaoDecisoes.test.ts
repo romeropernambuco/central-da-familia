@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cenariosByd, cenariosReserva, lerDecisoesCruas, primeiroFuro, type DadosByd } from './projecaoDecisoes'
+import { cenariosByd, cenariosReserva, cobreDesde, lerDecisoesCruas, primeiroFuro, type DadosByd } from './projecaoDecisoes'
 import type { PontoRitmo } from './projecaoRitmo'
 
 // Números inventados, redondos: nada da família de verdade.
@@ -53,6 +53,12 @@ describe('reserva', () => {
     expect(primeiroFuro(pontos, 1000, 0, 3)).toEqual({ rotulo: 'm0', falta: 500 })
     expect(primeiroFuro(pontos, 1000, 2, 3)).toBeNull()
     expect(primeiroFuro(pontos, 2000, 2, 3)).toEqual({ rotulo: 'm2', falta: 500 })
+  })
+
+  it('a partir de quando a reserva fica coberta até o fim', () => {
+    expect(cobreDesde(pontos, 1000, 0, 3)).toBe('m2')
+    expect(cobreDesde(pontos, 100, 0, 3)).toBe('m0')
+    expect(cobreDesde(pontos, 9000, 0, 3)).toBeNull()
   })
 
   it('3 e 12 meses saem proporcionais aos 6; marca o recomendado', () => {
