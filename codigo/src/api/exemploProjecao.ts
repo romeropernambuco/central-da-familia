@@ -48,6 +48,40 @@ export const PROJECAO_EXEMPLO = {
     { texto: 'Mercado acima do plano', efeito: -75000, origem: 'retrato do Caixa' },
     { texto: 'Renda extra adiantada', efeito: 20000, origem: 'retrato do Caixa' },
   ],
+  decisoes: [
+    {
+      id: 'reserva',
+      titulo: 'Reserva de emergência',
+      pergunta: 'Trocar a reserva fixa por uma reserva de N meses das contas fixas? Quantos meses, e contando o quê?',
+      quem_decide: 'Dono',
+      estado: 'aberta',
+      origem: 'exemplo',
+      dados: {
+        tipo: 'reserva',
+        colchao_atual: 60000,
+        seis_meses: { patrimonio: 120000, todas: 240000 },
+        opcoes_meses: [3, 6, 12],
+        recomendacao: { meses: 6, base: 'patrimonio' },
+        motivo: 'A reserva cobre o que, se atrasar, faz perder um bem. O resto dá para cortar numa emergência.',
+      },
+    },
+    {
+      id: 'byd',
+      titulo: 'Carro financiado e o financiamento suspenso',
+      pergunta: 'Quitar o carro em jun/27 ou seguir pagando as parcelas? E o financiamento suspenso?',
+      quem_decide: 'Dono',
+      estado: 'aberta',
+      origem: 'exemplo',
+      dados: {
+        tipo: 'byd',
+        quitacao: { ordem: 8, valor: 90000 },
+        parcela: 3000,
+        juro_mes: 0.015,
+        ultima_parcela: 'dez/2030',
+        suspenso: { texto: 'Fora do plano. A ideia é quitar em janeiro com dinheiro extra, sem certeza.', valor: null },
+      },
+    },
+  ],
   meses: ROTULOS.map((_, ordem) => {
     const m = mesVazio(ordem)
     if (ordem === 0)

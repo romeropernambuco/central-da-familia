@@ -14,6 +14,7 @@ import { ateAgora, cartoesDaFamilia, fimDoPlano, foraDoPrevisto, justificativas,
 import { CartaoMes } from './CartaoMes'
 import { GraficoRitmo } from './GraficoRitmo'
 import { AteAgoraCard, Hero, ParaAFamilia, PorQue } from './Secoes'
+import { DecisoesEmAberto } from './Decisoes'
 import { plural } from '../../lib/formato'
 import './projecao.css'
 
@@ -102,6 +103,7 @@ export function PainelProjecao({ projecao, sair }: { projecao: DadosProjecao; sa
       <ParaAFamilia cartoes={cartoesDaFamilia(projecao, pontos)} />
       <AteAgoraCard ate={ateAgora(projecao, pontos)} fora={foraDoPrevisto(projecao.meses)} />
       {fim && <PorQue fim={fim} linhas={porque.linhas} total={porque.total} />}
+      <DecisoesEmAberto projecao={projecao} pontos={pontos} />
       <DetalheMesAMes meses={projecao.meses} />
       <p className="projecao-fonte">
         Atualizado em {quandoFoi(projecao.geradoEm)} · Fonte: Caixa da Família ·{' '}

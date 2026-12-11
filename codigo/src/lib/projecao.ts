@@ -2,6 +2,7 @@
 // Os números vêm prontos do Caixa (função central_projecao, só leitura). Aqui fica só a conta de comparar:
 // quanto passou ou ficou abaixo do plano, se o mês está melhor, igual ou pior, e quais meses mostrar.
 import { centavos, FUSO } from './formato'
+import { lerDecisoesCruas, type Decisao } from './projecaoDecisoes'
 
 export type Sinal = 'melhor' | 'igual' | 'pior' | 'sem-dados'
 export type TipoMovimento = 'entrada' | 'saida'
@@ -61,6 +62,8 @@ export interface Projecao {
   linhaDeBase: PontoDaBase[]
   entregas: Entrega[]
   justificativas: Justificativa[]
+  /** decisões em aberto, com os dados dos cenários (função central_decisoes do Caixa) */
+  decisoes: Decisao[]
 }
 
 /** A resposta do Caixa não tem o formato combinado (mudou do lado de lá, ou veio vazia). */
@@ -144,6 +147,7 @@ export function lerProjecaoCrua(cru: unknown): Projecao {
       efeito: numero(x.efeito),
       origem: texto(x.origem),
     })),
+    decisoes: lerDecisoesCruas(v.decisoes),
   }
 }
 

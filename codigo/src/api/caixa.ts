@@ -116,5 +116,22 @@ export async function lerProjecao(sinal?: AbortSignal): Promise<Projecao> {
     throw erroDoCaixa(x as Error)
   }
   if (resposta.error) throw erroDoCaixa(resposta.error)
-  return lerProjecaoCrua(resposta.data)
+  const decisoes = await lerDecisoes(sinal)
+  return lerProjecaoCrua(objeto(resposta.data) ? { ...resposta.data, decisoes } : resposta.data)
+}
+
+const objeto = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+
+/**
+ * As decisões em aberto (função central_decisoes). Se o Caixa ainda não tem a função, ou ela falhar, a projeção
+ * aparece do mesmo jeito, só sem as decisões.
+ */
+async function lerDecisoes(sinal?: AbortSignal): Promise<unknown> {
+  try {
+    const pedido = caixa().rpc('central_decisoes')
+    const { data, error } = await (sinal ? pedido.abortSignal(sinal) : pedido)
+    return error ? [] : data
+  } catch {
+    return []
+  }
 }
