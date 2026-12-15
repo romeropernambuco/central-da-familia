@@ -479,6 +479,7 @@ function partesDaLinha(
         <Icone desenho={CreditCard} style={{ verticalAlign: '-2px' }} aria-hidden="true" /> {textoPrivado(cartao)}
       </>,
     )
+  else if (l.forma) partes.push(l.forma === 'pix' ? 'Pix' : 'Espécie')
   if (l.parcela) partes.push(`parcela ${l.parcela.n} de ${l.parcela.de} (compra de ${dataCurta(l.parcela.compra)})`)
   else if ((l.parcelas || 1) > 1) partes.push(`${l.parcelas}x de ${reais(centavos(l.valor / l.parcelas!))}`)
   return partes

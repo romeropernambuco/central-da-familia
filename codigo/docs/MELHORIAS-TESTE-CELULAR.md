@@ -1,0 +1,21 @@
+# Melhorias do teste no celular (dez/2026)
+
+Testes feitos no celular pela Camila Fernanda (pessoa da família). O app é usado 100% no celular: tudo é pensado para a tela pequena primeiro.
+Autorização: Romero, repassada pelo Galdino em 15/12/2026.
+
+## 15/12/2026
+
+Feito:
+1. Login voltava sempre para "Entrar": a busca da família ficou ambígua no banco (tabela reajuste_votos). Corrigido (commit 47ac77d).
+2. O link do e-mail caía nas Parcelas: agora volta para /app/ (commit d310fa5).
+3. Corrigir lançamento: a versão publicada não ligava o lápis à função do banco (corrigir_lancamento). Ligado. Dentro do Corrigir fica o "Apagar este lançamento".
+4. "Quem pagou" já vem com quem está logado (dá para trocar).
+5. "Pagou" fica à vista para todos: Pix, Espécie e os cartões. Antes era "Pix ou dinheiro" e só aparecia para quem tinha cartão.
+   No cartão: "Em quantas vezes" de 1 a 12, com o vencimento do cadastro do cartão.
+   Banco: coluna nova lancamentos.forma (pix | especie), migração 20261215160000.
+6. Na lista de gastos aparece "Pix" ou "Espécie" ao lado do lançamento.
+7. Botão "Desejo" no Anotar: leva para o "Quero…" da aba Desejos, já com o cursor no nome.
+
+Ainda falta:
+- Pessoa da família cadastrar o próprio cartão (com o dia que fecha e o que vence). Hoje a tela Cartões é só do casal.
+- Pessoa da família anotar "Entrou dinheiro" (hoje só o casal).

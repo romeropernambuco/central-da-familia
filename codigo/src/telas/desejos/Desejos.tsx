@@ -240,6 +240,15 @@ export function Desejos() {
   const adultos = useAdultos()
   const [n, setN] = useState(0)
   const [f, setF] = useState(VAZIO)
+  // veio do botão "Desejo" do Anotar (#/desejos?novo): leva direto para o "Quero…" e põe o cursor no nome
+  useEffect(() => {
+    if (!/[?&]novo\b/.test(location.hash)) return
+    const t = setTimeout(() => {
+      document.getElementById('dCalc')?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+      document.querySelector<HTMLInputElement>('.desejo-form input')?.focus()
+    }, 50)
+    return () => clearTimeout(t)
+  }, [])
   const [gravando, setGravando] = useState(false)
   const meses = useMemo(() => mesesDaqui(), [])
   const {

@@ -149,7 +149,8 @@ it('preserva o pagador diferente de quem anotou, e não inventa pagador ausente'
   })
   expect(normalizaLancamento({ id: 'l', autor: 'auth-ana' }).pago_por).toBeNull()
 })
-it('Quem pagou começa vazio e envia só a escolha explícita', async () => {
+// 15/12 (teste no celular, autorizado pelo dono): quem pagou começa com quem está logado; trocar continua valendo
+it('Quem pagou começa com quem está logado e envia a troca explícita', async () => {
   const resumo: any = {
     envelopes: [{ id: 'e', nome: 'Pessoal', escreve: true, regra: 'mensal', limite_mes: 1000, livre: 1000 }],
     dias_restantes: 15,
@@ -173,10 +174,32 @@ it('Quem pagou começa vazio e envia só a escolha explícita', async () => {
   )
   const select = a.box.buscar(n => n.tagName === 'SELECT')[0]
   expect(select).toBeDefined()
-  expect(props(select).value).toBe('')
+  expect(props(select).value).toBe('a')
   await act(async () => props(select).onChange({ target: { value: 'b' } }))
   await a.click('Salvar em Pessoal')
   expect(lancar).toHaveBeenCalledWith(expect.objectContaining({ pago_por: 'b' }))
+})
+// 15/12 (teste no celular): sem cartão, quem anota diz se foi Pix ou espécie; a pessoa da família também vê o botão Desejo
+it('Pagou: Pix e Espécie à vista, mesmo sem cartão; a escolha vai no gasto', async () => {
+  const resumo: any = {
+    envelopes: [{ id: 'e', nome: 'Pessoal', escreve: true, regra: 'mensal', limite_mes: 1000, livre: 1000 }],
+    dias_restantes: 15,
+  }
+  const lancar = vi.fn(async () => ({ lancamento: normalizaLancamento({ id: 'l' }), resumo }))
+  const a = await montar(
+    createElement(Lancar),
+    { lancar, cartoes: async () => [] },
+    {
+      familia: { id: 'f', papel: 'pessoa', nome: 'Família', membroId: 'c', membroNome: 'Camila', envelopeId: 'e' },
+      resumo,
+      lancarAberto: { valor: 10 },
+      fecharLancar() {},
+    },
+  )
+  expect(a.box.buscar(n => n.tagName === 'BUTTON' && n.textContent === 'Desejo').length).toBe(1)
+  await a.click('Espécie')
+  await a.click('Salvar em Pessoal')
+  expect(lancar).toHaveBeenCalledWith(expect.objectContaining({ forma: 'especie', cartao: null }))
 })
 it('Assessor recebe resumo versionado sem baixar, apagar nem consultar finanças', async () => {
   const baixar = vi.fn(),

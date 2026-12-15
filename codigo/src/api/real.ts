@@ -290,6 +290,16 @@ export const apiReal: Api = {
     if (r.error) erro(r.error)
     // Coluna e permissão já previstas na f_04. A chave preserva a compra ao repetir.
     let avisoPagador: string | undefined, repetirPagador: (() => Promise<void>) | undefined
+    // forma (Pix/espécie, 15/12): vai junto com o pagador; sem cartão só. Se a coluna ainda não existir, o gasto fica salvo.
+    const forma = !n.cartao && n.forma ? n.forma : null
+    if (forma) {
+      const { error } = await sb()
+        .from('lancamentos')
+        .update({ forma })
+        .eq('id', cru(cru(r.data).lancamento).id)
+        .eq('familia_id', n.familia)
+      if (!error) cru(cru(r.data).lancamento).forma = forma
+    }
     if (n.pago_por) {
       const informar = async () => {
         const { error } = await sb()
@@ -366,6 +376,19 @@ export const apiReal: Api = {
   },
   async restaurarLancamento(id) {
     await rpc('restaurar_lancamento', { id })
+  },
+  // corrige valor, descrição, dia, limite, cartão ou parcelas (banco: produto.corrigir_lancamento, só quem lançou)
+  async corrigirLancamento(id, campos) {
+    // a função do banco não conhece "forma": ela vai à parte, com a mesma tranca (só quem lançou)
+    const { forma, ...resto } = campos
+    if (Object.keys(resto).length) await rpc('corrigir_lancamento', { id, campos: resto })
+    if (forma !== undefined) {
+      const { error } = await sb()
+        .from('lancamentos')
+        .update({ forma: resto.cartao ? null : forma })
+        .eq('id', id)
+      if (error) erro(error)
+    }
   },
 
   async cartoes(familia) {

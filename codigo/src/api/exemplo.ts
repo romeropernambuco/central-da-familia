@@ -1388,6 +1388,7 @@ export const apiExemplo: Api = {
       ...(nv.cartao && (nv.parcelas || 1) > 1 ? { parcelas: Math.min(12, Math.floor(nv.parcelas!)) } : {}),
       autor: logado === 'carla' ? 'carla' : membroLogado().id,
       pago_por: nv.pago_por || null,
+      ...(!nv.cartao && nv.forma ? { forma: nv.forma } : {}),
     }
     db.lanc.push(l)
     porChave.set(nv.chave, l)
@@ -1446,6 +1447,7 @@ export const apiExemplo: Api = {
     if (campos.data) l.data = campos.data
     if (campos.envelope) l.envelope_id = campos.envelope
     if (campos.cartao !== undefined) l.cartao_id = campos.cartao
+    if (campos.forma !== undefined) l.forma = l.cartao_id ? null : campos.forma
     if (campos.parcelas != null)
       l.parcelas = l.cartao_id && campos.parcelas > 1 ? Math.min(12, campos.parcelas) : undefined
   },

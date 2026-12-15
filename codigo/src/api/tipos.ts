@@ -111,6 +111,8 @@ export interface Lancamento {
   autor?: string
   /** Membro que pagou, somente quando informado. */
   pago_por?: string | null
+  /** Sem cartão: Pix ou dinheiro em espécie (15/12). Vazio: não informado. */
+  forma?: 'pix' | 'especie' | null
   /** Tipo escolhido por quem anotou (24/11: "Mercado", "Saúde"...). Sem ele, o app adivinha pelo nome. */
   tipo?: string | null
   /** E2: quem olha pode corrigir e apagar (lançou e o limite é dele ou da Casa). Sem o campo: a tela decide pelo limite. */
@@ -251,6 +253,8 @@ export interface Numero {
 
 export interface NovoLancamento {
   pago_por?: string | null
+  /** Sem cartão: Pix ou dinheiro em espécie (15/12). */
+  forma?: 'pix' | 'especie' | null
   familia: string
   envelope: string
   valor: number
@@ -688,6 +692,7 @@ export interface Api {
       envelope?: string
       cartao?: string | null
       parcelas?: number
+      forma?: 'pix' | 'especie' | null
     },
   ): Promise<void>
   /** Passou do combinado: cobre com a sobra da Casa neste mês (SÓ NO EXEMPLO: no banco precisa de função nova). Devolve como desfazer. */

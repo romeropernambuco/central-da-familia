@@ -144,6 +144,7 @@ export function normalizaLancamento(bruto: unknown): Lancamento {
       criado_em: String(l.criado_em || ''),
       ...(Number(l.parcelas) > 1 ? { parcelas: Number(l.parcelas) } : {}),
       ...(l.tipo ? { tipo: String(l.tipo) } : {}),
+      ...(l.forma === 'pix' || l.forma === 'especie' ? { forma: l.forma as 'pix' | 'especie' } : {}),
       ...(l.moeda_original
         ? { moeda_original: String(l.moeda_original), valor_original: num(l.valor_original), cambio: num(l.cambio) }
         : {}),

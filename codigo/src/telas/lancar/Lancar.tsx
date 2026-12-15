@@ -14,7 +14,8 @@ import { CampoPrivado } from '../../componentes/privacidade'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { criarChaveToque, umaPorVez } from '../../lib/seguro'
 import { ErroSessao } from '../../api/erros'
-import { Delete, Camera, ArrowDownToLine, Trash2, Check, ClipboardPaste } from 'lucide-react'
+import { Delete, Camera, ArrowDownToLine, Trash2, Check, ClipboardPaste, Sparkles } from 'lucide-react'
+import { ir } from '../../lib/rotas'
 import { OlhoDaAba, SeloDaAba } from '../../componentes/ControlesDaAba'
 import { useAcoes, useDadosDoDia, useFolhaLancar, useOlhoApp, useSessaoAtual } from '../../app/contexto'
 import { useGuardado } from '../../app/useDados2'
@@ -153,8 +154,13 @@ export function Lancar() {
   )
   const [cartao, setCartao] = useState<string | null>(corr ? corr.cartao_id : rascunho?.cartao || null)
   const membrosPagamento = useMembros()
-  const [pagoPor, setPagoPor] = useState(rascunho?.pago_por || '')
+  // teste no celular (15/12): quem pagou já vem com quem está logado (dá pra trocar); a equipe não escolhe
+  const [pagoPor, setPagoPor] = useState(
+    rascunho?.pago_por || (corr || familia?.papel === 'equipe' ? '' : familia?.membroId || ''),
+  )
   const [parcelas, setParcelas] = useState(corr?.parcelas || rascunho?.parcelas || 1)
+  // teste no celular (15/12): sem cartão, diz se foi Pix ou dinheiro em espécie
+  const [forma, setForma] = useState<'pix' | 'especie' | ''>(corr?.forma || '')
   const [cartoes, setCartoes] = useState<Cartao[]>([])
   const [desc, setDesc] = useState(corr ? corr.descricao || '' : lancarAberto?.descricao || rascunho?.desc || '')
   // 24/11: tipo escolhido (vazio = o app adivinha pelo nome)
@@ -335,6 +341,7 @@ export function Lancar() {
         segundos: s,
         chave,
         pago_por: pagoPor || null,
+        ...(!cartao && forma ? { forma } : {}),
       }
       const envio = api.lancar(gasto)
       const primeiro = await enviarSemPrenderATela(envio, chave)
@@ -421,6 +428,7 @@ export function Lancar() {
         envelope,
         cartao,
         parcelas: cartao ? parcelas : 1,
+        ...(!cartao && forma && forma !== (corr.forma || '') ? { forma } : {}),
       })
       const faltou = await etq.aplicar(corr.id)
       const tipoAntes = corr.tipo || ''
@@ -578,15 +586,29 @@ export function Lancar() {
           </button>
         </p>
       )}
-      {casal && !corr && (
+      {!equipe && !corr && (
         <div className="seg compacta lancar-modo" role="group" aria-label="O que aconteceu">
           <button type="button" aria-pressed={modo === 'gasto'} onClick={() => setModo('gasto')}>
             <Icone nome="gasto" />
             Gastei
           </button>
-          <button type="button" aria-pressed={modo === 'entrou'} onClick={() => setModo('entrou')}>
-            <Icone nome="entrada" />
-            Entrou dinheiro
+          {casal && (
+            <button type="button" aria-pressed={modo === 'entrou'} onClick={() => setModo('entrou')}>
+              <Icone nome="entrada" />
+              Entrou dinheiro
+            </button>
+          )}
+          {/* teste no celular (15/12): o desejo também nasce do Anotar; leva para o "Quero…" da aba Desejos */}
+          <button
+            type="button"
+            aria-pressed={false}
+            onClick={() => {
+              fecharLancar()
+              ir('desejos', 'novo')
+            }}
+          >
+            <Icone desenho={Sparkles} />
+            Desejo
           </button>
         </div>
       )}
@@ -631,7 +653,13 @@ export function Lancar() {
             <button type="button" className="lanc-detalhes" onClick={() => setVerDetalhes(true)}>
               <span>
                 {quando === hoje ? 'Hoje' : quando === somaDias(hoje, -1) ? 'Ontem' : dataCurta(quando)}
-                {c ? ` · ${textoPrivado(c.nome)}` : cartoes.length ? ' · Pix ou dinheiro' : ''}
+                {c
+                  ? ` · ${textoPrivado(c.nome)}`
+                  : forma === 'pix'
+                    ? ' · Pix'
+                    : forma === 'especie'
+                      ? ' · Espécie'
+                      : ''}
               </span>
               <span className="lnk">Mudar data, cartão ou quem pagou</span>
             </button>
@@ -673,28 +701,35 @@ export function Lancar() {
                 ))}
               </div>
             }
-            {!equipe && cartoes.length > 0 && (
+            {!equipe && modo === 'gasto' && (
               <div className="atrow">
                 <span className="atl">Pagou</span>
-                <button
-                  type="button"
-                  className="pill"
-                  aria-pressed={cartao === null}
-                  onClick={() => {
-                    setCartao(null)
-                    setParcelas(1)
-                  }}
-                >
-                  <Icone nome="orcamento" />
-                  Pix ou dinheiro
-                </button>
+                {(['pix', 'especie'] as const).map(fm => (
+                  <button
+                    key={fm}
+                    type="button"
+                    className="pill"
+                    aria-pressed={cartao === null && forma === fm}
+                    onClick={() => {
+                      setCartao(null)
+                      setParcelas(1)
+                      setForma(fm)
+                    }}
+                  >
+                    <Icone nome="orcamento" />
+                    {fm === 'pix' ? 'Pix' : 'Espécie'}
+                  </button>
+                ))}
                 {cartoes.map(x => (
                   <button
                     key={x.id}
                     type="button"
                     className="pill"
                     aria-pressed={cartao === x.id}
-                    onClick={() => setCartao(x.id)}
+                    onClick={() => {
+                      setCartao(x.id)
+                      setForma('')
+                    }}
                   >
                     <Icone nome="cartao" />
                     {textoPrivado(x.nome)}
