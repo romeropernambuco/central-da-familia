@@ -31,3 +31,7 @@ Ainda falta:
 
 Revisão geral no ar (15/12, conta do Galdino): Início, Gastos e entradas, Meu orçamento, Carteira (Cartões e Investimentos), Casa, Desejos, Planejamento, Projeção, Escritório, Família e ajustes e Privacidade abrem sem erro.
 - A conferir: no Início, "Pode gastar hoje" e "Plano 2029" mostram "Não foi possível conferir" na família nova (sem limites e sem plano cadastrados). Provável falta de cadastro, não falha; melhorar o texto para "Ainda não combinado".
+
+## Período de teste
+- De 15/12/2026 (~17h) a 17/12/2026 (~17h): 48 horas, com Camila, Andreza e Felipe.
+- No fim: juntar as observações, corrigir o que faltar, voltar a Camila para "pessoa" e apagar os lançamentos "TESTE".
