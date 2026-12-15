@@ -27,3 +27,7 @@ Ainda falta:
 
 ## 15/12/2026 (noite)
 8. Aba nova **Carteira** (no lugar de Cartões na barra do celular): duas partes, **Cartões** (com "Novo cartão": banco, titular, dia que fecha e dia que vence) e **Investimentos** (o Guardado, com "Nova aplicação" por banco). No menu do computador, Cartões e Guardado viraram a Carteira. Os endereços antigos (#/cartoes e #/guardado) continuam abrindo.
+9. Depois de publicar, o app recarrega sozinho 1 vez quando falta um pedaço da versão velha (antes mostrava "Não foi possível abrir a Central agora").
+
+Revisão geral no ar (15/12, conta do Galdino): Início, Gastos e entradas, Meu orçamento, Carteira (Cartões e Investimentos), Casa, Desejos, Planejamento, Projeção, Escritório, Família e ajustes e Privacidade abrem sem erro.
+- A conferir: no Início, "Pode gastar hoje" e "Plano 2029" mostram "Não foi possível conferir" na família nova (sem limites e sem plano cadastrados). Provável falta de cadastro, não falha; melhorar o texto para "Ainda não combinado".
