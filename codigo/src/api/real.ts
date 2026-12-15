@@ -131,7 +131,7 @@ export const apiReal: Api = {
     const buscar = async (): Promise<FamiliaMinha[]> => {
       const { data: membros, error } = await sb()
         .from('membros')
-        .select('id, familia_id, papel, nome, envelope_id, familias(nome)')
+        .select('id, familia_id, papel, nome, envelope_id, familias!membros_familia_id_fkey(nome)')
         .eq('user_id', u.id)
         .eq('ativo', true)
         .order('criado_em')
