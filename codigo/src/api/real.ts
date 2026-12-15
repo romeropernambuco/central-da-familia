@@ -186,7 +186,10 @@ export const apiReal: Api = {
     return { userId: u.id, email: u.email || null, familias, dono }
   },
   async enviarCodigo(email) {
-    const { error } = await sb().auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } })
+    const { error } = await sb().auth.signInWithOtp({
+      email: email.trim(),
+      options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname },
+    })
     if (error) erro(error)
   },
   async confirmarCodigo(email, codigo) {
