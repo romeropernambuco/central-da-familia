@@ -34,4 +34,5 @@ Revisão geral no ar (15/12, conta do Galdino): Início, Gastos e entradas, Meu 
 
 ## Período de teste
 - De 15/12/2026 (~17h) a 17/12/2026 (~17h): 48 horas, com Camila, Andreza e Felipe.
-- No fim: juntar as observações, corrigir o que faltar, voltar a Camila para "pessoa" e apagar os lançamentos "TESTE".
+- No fim (17/12, decidido pelo Galdino): apagar tudo o que foi lançado como teste: lançamentos, cartões, aplicações (investimentos) e desejos com "TESTE".
+  Antes de apagar: mostrar a lista ao Galdino e confirmar. Também: voltar a Camila para "pessoa" e decidir se Andreza e Felipe continuam na família.
