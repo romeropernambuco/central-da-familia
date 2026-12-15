@@ -19,3 +19,4 @@ Feito:
 Ainda falta:
 - Pessoa da família cadastrar o próprio cartão (com o dia que fecha e o que vence). Hoje a tela Cartões é só do casal.
 - Pessoa da família anotar "Entrou dinheiro" (hoje só o casal).
+- Depois de cada publicação, quem estava com o app aberto vê "Não foi possível abrir a Central agora" ao abrir uma tela nova (a peça antiga do app sumiu). "Tentar de novo" resolve. Melhorar: manter as peças da versão anterior por alguns dias ao publicar.
