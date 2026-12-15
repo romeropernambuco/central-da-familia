@@ -90,6 +90,7 @@ const telas = [
   'Entrar',
   'PrimeiroUso',
   'Cartoes',
+  'Carteira',
   'Casa',
   'Desejos',
   'Guardado',
@@ -941,9 +942,9 @@ import { Cartoes } from './telas/cartoes/Cartoes'
 const abasDoCasal = [
   'lancamentos',
   'orcamento',
-  'cartoes',
+  // 15/12 (autorizado pelo dono): Cartões e Guardado ficam juntos na Carteira
+  'carteira',
   'casa',
-  'guardado',
   'planejamento',
   'desejos',
   'escritorio',

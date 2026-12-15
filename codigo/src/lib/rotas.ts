@@ -6,6 +6,7 @@ export type Rota =
   | 'casa'
   | 'guardado'
   | 'cartoes'
+  | 'carteira'
   | 'planejamento'
   | 'projecao'
   | 'desejos'
@@ -18,7 +19,7 @@ export type Rota =
   | 'entrar'
 
 /** Telas que mostram dinheiro do casal: a pessoa da família (filha) não abre nem pelo endereço. */
-export const SO_CASAL: Rota[] = ['guardado', 'cartoes', 'planejamento', 'projecao', 'escritorio', 'viagens']
+export const SO_CASAL: Rota[] = ['guardado', 'cartoes', 'carteira', 'planejamento', 'projecao', 'escritorio', 'viagens']
 /** O menu de cada papel. */
 export const podeVerNoMenu = (r: Rota, papel: 'casal' | 'pessoa' | 'equipe' | null) =>
   papel === 'equipe' ? r === 'casa' : papel === 'casal' || !SO_CASAL.includes(r)
@@ -30,6 +31,7 @@ const ROTAS: Rota[] = [
   'casa',
   'guardado',
   'cartoes',
+  'carteira',
   'planejamento',
   'projecao',
   'desejos',
@@ -53,7 +55,7 @@ export function rotaPermitida(rota: Rota, papel: 'casal' | 'pessoa' | 'equipe' |
   if (rota === 'primeiro-uso' && papel !== 'casal') return 'inicio'
   if (rota === 'painel' && !dono) return 'inicio'
   // o dinheiro guardado é só do casal
-  if (rota === 'guardado' && papel !== 'casal') return 'inicio'
+  if ((rota === 'guardado' || rota === 'carteira') && papel !== 'casal') return 'inicio'
   // pessoa da família (ex.: a filha) vê só o dela: cartões, planejamento e escritório são do casal (rodada 2)
   if (papel === 'pessoa' && SO_CASAL.includes(rota)) return 'inicio'
   return rota

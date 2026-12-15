@@ -27,6 +27,7 @@ const MeuOrcamento = lazy(() => import('../telas/meu-orcamento/MeuOrcamento').th
 const Cartoes = lazy(() => import('../telas/cartoes/Cartoes').then(m => ({ default: m.Cartoes })))
 const Casa = lazy(() => import('../telas/casa/Casa').then(m => ({ default: m.Casa })))
 const Escritorio = lazy(() => import('../telas/escritorio/Escritorio').then(m => ({ default: m.Escritorio })))
+const Carteira = lazy(() => import('../telas/carteira/Carteira').then(m => ({ default: m.Carteira })))
 const Guardado = lazy(() => import('../telas/guardado/Guardado').then(m => ({ default: m.Guardado })))
 const Planejamento = lazy(() => import('../telas/planejamento/Planejamento').then(m => ({ default: m.Planejamento })))
 const Projecao = lazy(() => import('../telas/projecao/Projecao').then(m => ({ default: m.Projecao })))
@@ -49,6 +50,7 @@ const TITULO: Record<string, [string, string]> = {
   guardado: ['quanto rendeu hoje', 'Guardado'],
   casa: ['feira, prestadores, gás e folha', 'Casa'],
   cartoes: ['faturas e "E se eu comprar?"', 'Cartões'],
+  carteira: ['cartões e investimentos', 'Carteira'],
   planejamento: ['limites, reserva, rendas e metas', 'Planejamento'],
   projecao: ['o plano do Caixa e o que saiu dele', 'Projeção'],
   desejos: ['o que quero, quando e se cabe', 'Desejos'],
@@ -228,6 +230,7 @@ export function App() {
             {r === 'casa' && <Casa />}
             {r === 'guardado' && <Guardado />}
             {r === 'cartoes' && <Cartoes />}
+            {r === 'carteira' && <Carteira />}
             {r === 'planejamento' && <Planejamento />}
             {r === 'projecao' && <Projecao />}
             {r === 'desejos' && <Desejos />}
@@ -252,7 +255,7 @@ export function App() {
           </button>
         ) : (
           <>
-            {inferior.filter(m => m.r !== 'cartoes').map(m => link(m, m.r === 'orcamento' ? 'Orçamento' : m.nome))}
+            {inferior.filter(m => m.r !== 'carteira').map(m => link(m, m.r === 'orcamento' ? 'Orçamento' : m.nome))}
             <button
               className="plus tabbar-lancar"
               type="button"
@@ -262,7 +265,7 @@ export function App() {
               <Icone nome="lancar" aria-hidden="true" />
               <span>Anotar</span>
             </button>
-            {inferior.filter(m => m.r === 'cartoes').map(m => link(m))}
+            {inferior.filter(m => m.r === 'carteira').map(m => link(m))}
             <button
               className="central-mais"
               type="button"

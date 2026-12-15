@@ -24,3 +24,6 @@ Ainda falta:
 ## Acesso da Camila nos testes
 - 15/12/2026: Camila Fernanda passou de "pessoa" para "casal" (rodado pelo Galdino no SQL Editor), para testar Cartões, Guardado e "Entrou dinheiro".
 - Ao fim dos testes, voltar: update produto.membros set papel = 'pessoa' where id = '5849fc09-73f2-46eb-b8a1-e72c3b456c46' and papel = 'casal';
+
+## 15/12/2026 (noite)
+8. Aba nova **Carteira** (no lugar de Cartões na barra do celular): duas partes, **Cartões** (com "Novo cartão": banco, titular, dia que fecha e dia que vence) e **Investimentos** (o Guardado, com "Nova aplicação" por banco). No menu do computador, Cartões e Guardado viraram a Carteira. Os endereços antigos (#/cartoes e #/guardado) continuam abrindo.
