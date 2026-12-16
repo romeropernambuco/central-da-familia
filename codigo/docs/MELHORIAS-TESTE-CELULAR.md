@@ -36,3 +36,8 @@ Revisão geral no ar (15/12, conta do Galdino): Início, Gastos e entradas, Meu 
 - De 15/12/2026 (~17h) a 17/12/2026 (~17h): 48 horas, com Camila, Andreza e Felipe.
 - No fim (17/12, decidido pelo Galdino): apagar tudo o que foi lançado como teste: lançamentos, cartões, aplicações (investimentos) e desejos com "TESTE".
   Antes de apagar: mostrar a lista ao Galdino e confirmar. Também: voltar a Camila para "pessoa" e decidir se Andreza e Felipe continuam na família.
+
+## 16/12 — reclamações dos testadores
+10. Saía sozinho do app: o acesso vence em 1 hora e, com o celular parado, a primeira leitura ao voltar ia com o acesso velho. O app desconectava a pessoa. Agora renova o acesso e repete a leitura; só desconecta se a renovação falhar.
+11. Login com e-mail e senha (pedido do Galdino): o link por e-mail fica só para o primeiro acesso e para "esqueci a senha". Depois do link, a pessoa cria a senha (8+ caracteres, letras e números). "Trocar a senha" em Família e ajustes. Só e-mails liberados criam conta (trava do banco continua).
+12. Celular: margens menores (mais espaço para o nome do gasto), título da aba encolhe para caber, botões do Anotar numa linha só ("Entrou dinheiro", "Ler cupom com foto"), valor em dinheiro nunca se parte, campos em 16px (o iPhone parava de dar zoom sozinho). Nada foi escondido nem cortado.

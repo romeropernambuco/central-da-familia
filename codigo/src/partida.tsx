@@ -2,6 +2,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './estilo.css'
+import './celular.css'
 import { carregarApi, modoExemplo } from './api'
 import { Provedor } from './app/contexto'
 import { App } from './app/App'

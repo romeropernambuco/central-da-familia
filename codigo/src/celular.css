@@ -1,0 +1,73 @@
+/*
+ * Celular (teste de 15 e 16/12): a família usa 100% no celular.
+ * Mais largura para o texto (nome do gasto quebrava com espaço sobrando), títulos e botões numa linha só,
+ * Anotar compacto e campos em 16px (abaixo disso o iPhone dá zoom sozinho ao tocar).
+ * Nada some nem é cortado: só margens, tamanhos e quebras.
+ */
+@media (max-width: 480px) {
+  :root {
+    --gutter: 12px;
+    --pad: 14px;
+  }
+  .central-app :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
+    font-size: 16px;
+  }
+  /* título da aba numa linha quando cabe; se não couber, quebra equilibrado */
+  .central-app .top h1 {
+    font-size: clamp(22px, 6.6vw, 28px);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .central-app :is(h2, h3) {
+    text-wrap: balance;
+  }
+  /* listas: mais espaço para o nome, que quebra bonito em vez de picotar */
+  .central-app .li {
+    gap: 10px;
+  }
+  .central-app .li .tile {
+    width: 36px;
+    height: 36px;
+  }
+  .central-app .li .m b {
+    text-wrap: pretty;
+  }
+  /* valor nunca se parte no meio, nem o rótulo de botão curto */
+  .central-app :is(.v, .din, output, .j-moeda) {
+    white-space: nowrap;
+  }
+  .central-app :is(.aba-conteudo, .sheet-body, .agente-aba) .seg > button {
+    font-size: 14px;
+    padding-inline: 8px;
+    line-height: 1.15;
+  }
+  .central-app .sheet-body .lancar-modo.seg > button {
+    flex: 1 1 auto;
+    font-size: 14px;
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+  /* Anotar: cupom e extrato lado a lado; valor e rodapé mais baixos, para o "O que foi?" ficar à vista */
+  .central-app .lancar-atalhos {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .central-app .sheet-body .lancar-atalhos > .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 10px;
+    gap: 6px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .central-app .sheet-body .amount {
+    padding: 0;
+  }
+  .central-app .lancar-salvar-fixo {
+    padding-top: 6px;
+  }
+  .central-app .lancar-salvar-fixo .envbtn {
+    min-height: 54px;
+    padding-block: 8px;
+  }
+}

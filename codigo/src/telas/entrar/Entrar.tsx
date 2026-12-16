@@ -122,7 +122,6 @@ export function Entrar() {
               setPasso('link')
             }}
           >
-            <Icone desenho={Mail} />
             Primeiro acesso ou esqueci a senha
           </Botao>
           <Botao
