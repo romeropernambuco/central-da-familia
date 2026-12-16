@@ -15,9 +15,9 @@ import { codigo4Valido, codigo6Valido, emailValido } from '../../lib/formato'
 import { conviteDoHash, ehLinkEquipe } from '../../lib/rotas'
 import { CONVITE_EXEMPLO } from '../../api/conviteExemplo'
 
-type Passo = 'email' | 'codigo' | 'equipe'
+type Passo = 'email' | 'link' | 'codigo' | 'equipe'
 
-/** Entrar: e-mail com código de 6 números; a equipe da casa abre o link do convite e digita o código de 4 números. */
+/** Entrar: e-mail e senha; primeiro acesso e esqueci a senha pelo link do e-mail; a equipe da casa abre o link do convite e digita o código de 4 números. */
 export function Entrar() {
   const { api } = useSessaoAtual()
   const { trocarSessao, toast } = useAcoes()
@@ -39,6 +39,7 @@ export function Entrar() {
   }, [])
   const [email, setEmail] = useState('')
   const [codigo, setCodigo] = useState('')
+  const [senha, setSenha] = useState('')
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const ex = api.modo === 'exemplo'
@@ -77,8 +78,9 @@ export function Entrar() {
             e.preventDefault()
             faz(async () => {
               if (!emailValido(email)) throw new Error('Informe um e-mail válido.')
-              await api.enviarCodigo(email)
-              setPasso('codigo')
+              if (!senha) throw new Error('Digite a sua senha.')
+              await api.entrarComSenha(email, senha)
+              await trocarSessao()
             })
           }}
         >
@@ -89,17 +91,39 @@ export function Entrar() {
               className="inp"
               type="email"
               inputMode="email"
-              autoComplete="email"
+              autoComplete="username"
               placeholder="voce@email.com"
               value={email}
               onChange={e => setEmail(e.target.value)}
             />
-            <small>Você receberá um código de 6 números neste e-mail. Não é preciso criar uma senha.</small>
+          </label>
+          <label className="campo">
+            <span>Sua senha</span>
+            <CampoPrivado
+              className="inp"
+              type="password"
+              autoComplete="current-password"
+              value={senha}
+              onChange={e => setSenha(e.target.value)}
+            />
+            {ex && <small>No exemplo, a senha é exemplo123.</small>}
           </label>
           {erro && <AvisoConvite mensagem={erro} />}
           <Botao variante="primario" className="full" disabled={ocupado} type="submit" carregando={ocupado}>
+            <Icone nome="abrir" />
+            Entrar
+          </Botao>
+          <Botao
+            variante="secundario"
+            className="full"
+            type="button"
+            onClick={() => {
+              setErro('')
+              setPasso('link')
+            }}
+          >
             <Icone desenho={Mail} />
-            Receber o código
+            Primeiro acesso ou esqueci a senha
           </Botao>
           <Botao
             variante="secundario"
@@ -120,6 +144,47 @@ export function Entrar() {
         </form>
       )}
 
+      {passo === 'link' && (
+        <form
+          className="card"
+          style={{ display: 'grid', gap: 16 }}
+          onSubmit={e => {
+            e.preventDefault()
+            faz(async () => {
+              if (!emailValido(email)) throw new Error('Informe um e-mail válido.')
+              await api.enviarCodigo(email)
+              setPasso('codigo')
+            })
+          }}
+        >
+          <button type="button" className="lnk" style={{ justifySelf: 'start' }} onClick={() => setPasso('email')}>
+            <Icone desenho={ArrowLeft} />
+            Voltar
+          </button>
+          <h2>Primeiro acesso ou esqueci a senha</h2>
+          <p className="sub">
+            Mandamos um link para o seu e-mail. Ao abrir, você cria a sua senha. Só entra quem a família liberou.
+          </p>
+          <label className="campo">
+            <span>Seu e-mail</span>
+            <CampoPrivado
+              className="inp"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder="voce@email.com"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+            />
+          </label>
+          {erro && <AvisoConvite mensagem={erro} />}
+          <Botao variante="primario" className="full" disabled={ocupado} type="submit" carregando={ocupado}>
+            <Icone desenho={Mail} />
+            Receber o link
+          </Botao>
+        </form>
+      )}
+
       {passo === 'codigo' && (
         <form
           className="card"
@@ -134,14 +199,16 @@ export function Entrar() {
             })
           }}
         >
-          <button type="button" className="lnk" style={{ justifySelf: 'start' }} onClick={() => setPasso('email')}>
+          <button type="button" className="lnk" style={{ justifySelf: 'start' }} onClick={() => setPasso('link')}>
             <Icone desenho={ArrowLeft} />
             Trocar e-mail
           </button>
-          <h2>Digite o código</h2>
+          <h2>Abra o seu e-mail</h2>
           <p className="sub">
-            Mandamos 6 números para <b>{textoPrivado(email)}</b>. Pode levar 1 minuto. Olhe também a caixa de spam.
+            Mandamos um link para <b>{textoPrivado(email)}</b>. Abra o e-mail <b>"Your sign-in link"</b> neste celular e
+            toque em <b>Sign in</b>: você entra e cria a sua senha. Pode levar 1 minuto. Olhe também a caixa de spam.
           </p>
+          <p className="sub">Se o e-mail trouxer um código de 6 números, digite aqui:</p>
           <CampoPrivado
             className="inp cod"
             inputMode="numeric"

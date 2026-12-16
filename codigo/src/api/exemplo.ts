@@ -1278,6 +1278,18 @@ export const apiExemplo: Api = {
     if (familiaTeste() === 'lima') entrarNaFamiliaNova(email)
     logado = logadoInicial() === 'carla' ? 'ana' : logadoInicial()
   },
+  async entrarComSenha(email, senha) {
+    await espera()
+    if (!email.includes('@')) throw new Error('Informe um e-mail válido.')
+    if (senha !== 'exemplo123')
+      throw new Error('E-mail ou senha não conferem. No primeiro acesso, use o link por e-mail.')
+    if (familiaTeste() === 'lima') entrarNaFamiliaNova(email)
+    logado = logadoInicial() === 'carla' ? 'ana' : logadoInicial()
+  },
+  async criarSenha(senha) {
+    await espera()
+    if (senha.length < 8) throw new Error('Senha fraca. Use pelo menos 8 letras e números.')
+  },
   async entrarEquipe(convite, codigo) {
     await espera()
     if (!convitesAssessores.has(convite))

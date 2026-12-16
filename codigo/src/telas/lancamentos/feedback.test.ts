@@ -524,6 +524,8 @@ it.each([
     throw Error(mensagem)
   })
   const a = await montar(createElement(Entrar), { enviarCodigo: enviar })
+  // login por senha (16/12): o link por e-mail fica em "Primeiro acesso ou esqueci a senha"
+  await a.click('Primeiro acesso ou esqueci a senha')
   await a.change('Seu e-mail', 'teste@example.invalid')
   await a.submit()
   expect(a.box.textContent).toContain(esperado)

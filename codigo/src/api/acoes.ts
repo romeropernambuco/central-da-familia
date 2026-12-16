@@ -122,6 +122,10 @@ export const ACOES_QUE_PASSAM_DIRETO = [
   'aoSairSessao',
   'enviarCodigo',
   'confirmarCodigo',
+  // login por senha (16/12): só a conta da pessoa, nenhum dado da família muda
+  'entrarComSenha',
+  'criarSenha',
+  'renovarSessao',
   'entrarEquipe',
   'lerCupom',
   'notaSubir',

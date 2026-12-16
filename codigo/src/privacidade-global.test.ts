@@ -88,6 +88,7 @@ const telas = [
   'SobreHoje',
   'EscritorioInicio',
   'Entrar',
+  'CriarSenha',
   'PrimeiroUso',
   'Cartoes',
   'Carteira',
@@ -711,6 +712,7 @@ describe('regra do olho em cada tela real', () => {
           ![
             'CadastroAssessor',
             'Entrar',
+            'CriarSenha',
             'PrimeiroUso',
             'Privacidade',
             'Parametros',

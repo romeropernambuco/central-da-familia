@@ -15,6 +15,8 @@ import { Sheet } from '../componentes/base'
 import { OlhoDaAba, SeloDaAba } from '../componentes/ControlesDaAba'
 import { Marca } from '../componentes/Marca'
 import { Entrar } from '../telas/entrar/Entrar'
+import { CriarSenha } from '../telas/entrar/CriarSenha'
+import type { Sessao } from '../api/tipos'
 const PrimeiroUso = lazy(() => import('../telas/primeiro-uso/PrimeiroUso').then(m => ({ default: m.PrimeiroUso })))
 const Inicio = lazy(() => import('../telas/inicio/Inicio').then(m => ({ default: m.Inicio })))
 const InicioClassico =
@@ -122,15 +124,8 @@ export function App() {
     if (sessao) setCarregou(true)
   }, [sessao])
 
-  if (!sessao) {
-    if (!carregou) return <Carregando />
-    return (
-      <Suspense fallback={<Carregando />}>
-        <Entrar />
-        <AjudaDaAba rota="entrar" />
-      </Suspense>
-    )
-  }
+  const portaria = telaDeEntrada(sessao, familia?.papel, carregou)
+  if (portaria || !sessao) return portaria
   const equipe = familia?.papel === 'equipe'
   // a equipe nunca vê o primeiro uso (tela de criar família e limites em R$), nem digitando o endereço
   // só o casal cria família: a equipe e a pessoa da família (filha) nunca veem o primeiro uso
@@ -318,4 +313,19 @@ export function App() {
 
 function cap(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+/** Antes do app: carregando, tela de entrar, ou criar a senha (entrou pelo link do e-mail e ainda não tem senha). */
+function telaDeEntrada(sessao: Sessao | null, papel: string | undefined, carregou: boolean) {
+  if (!sessao) {
+    if (!carregou) return <Carregando />
+    return (
+      <Suspense fallback={<Carregando />}>
+        <Entrar />
+        <AjudaDaAba rota="entrar" />
+      </Suspense>
+    )
+  }
+  if (sessao.precisaSenha && papel !== 'equipe') return <CriarSenha />
+  return null
 }

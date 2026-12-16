@@ -7,6 +7,7 @@ import { useAdultos, useMembros } from '../../app/useMembros'
 import { ControleFuncionarios } from '../escritorio/AgenteDaAba'
 import { CampoPrivado } from '../../componentes/privacidade'
 import { useState } from 'react'
+import { TrocarSenha } from '../entrar/CriarSenha'
 import type { ConviteFamilia } from '../../api/tipos'
 import {
   MessageCircle,
@@ -184,6 +185,7 @@ export function Ajustes() {
               </li>
             )}
           </ul>
+          <TrocarSenha />
           <button
             className="btn line"
             type="button"

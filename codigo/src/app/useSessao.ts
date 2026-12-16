@@ -93,6 +93,14 @@ export function useSessao(api: Api, { setToast, pedido, aoEncerrar }: Ligacoes) 
     async (avisar: boolean) => {
       if (saindo.current) return
       saindo.current = true
+      // caiu sozinho (não foi a pessoa que pediu): renova o acesso antes; só desconecta se não der
+      if (avisar && api.renovarSessao) {
+        const renovou = await api.renovarSessao().catch(() => false)
+        if (renovou) {
+          saindo.current = false
+          return
+        }
+      }
       encerrarSessao(avisar)
       try {
         await api.sair()

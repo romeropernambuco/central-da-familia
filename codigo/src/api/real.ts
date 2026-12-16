@@ -59,12 +59,18 @@ type RespostaCrua = Awaited<ReturnType<RpcCru>>
 import { cru, lista, type Cru } from './cru'
 import { etiquetasDoBanco } from './etiquetasBanco'
 import { registrarContrato } from '../lib/resumo/contrato'
+import { buscarComRenovacao, renovacaoUnica } from './renovar'
 
+// acesso vencido (celular parado) renova e tenta de novo antes de desconectar a pessoa
+const renovarAcesso = renovacaoUnica(async () => {
+  const { data, error } = await sb().auth.refreshSession()
+  return error ? null : (data.session?.access_token ?? null)
+})
 const criarCliente = (url: string, chave: string) =>
   createClient(url, chave, {
     db: { schema: 'produto' },
     auth: { persistSession: true, autoRefreshToken: true },
-    global: { fetch: buscarComPrazo() },
+    global: { fetch: buscarComRenovacao(buscarComPrazo(), renovarAcesso) },
   })
 type Cliente = ReturnType<typeof criarCliente>
 let cli: Cliente | null = null
@@ -183,7 +189,34 @@ export const apiReal: Api = {
       dono = false
     }
     lembra(familias)
-    return { userId: u.id, email: u.email || null, familias, dono }
+    // login por senha (16/12): quem entrou pelo link do e-mail e ainda não criou a senha cria agora
+    const precisaSenha = !u.is_anonymous && !!u.email && u.user_metadata?.tem_senha !== true
+    return { userId: u.id, email: u.email || null, familias, dono, ...(precisaSenha ? { precisaSenha } : {}) }
+  },
+  async entrarComSenha(email, senha) {
+    const { error } = await sb().auth.signInWithPassword({ email: email.trim().toLowerCase(), password: senha })
+    if (error) {
+      if (/invalid login credentials|invalid.*(email|password)/i.test(error.message || ''))
+        throw new Error('E-mail ou senha não conferem. No primeiro acesso, use o link por e-mail.')
+      erro(error)
+    }
+  },
+  async criarSenha(senha) {
+    const { error } = await sb().auth.updateUser({ password: senha, data: { tem_senha: true } })
+    if (error) {
+      if (/should be different|same.*password/i.test(error.message || '')) {
+        // senha igual à de antes: já vale, só marca que existe
+        const r = await sb().auth.updateUser({ data: { tem_senha: true } })
+        if (r.error) erro(r.error)
+        return
+      }
+      if (/weak|at least|characters/i.test(error.message || ''))
+        throw new Error('Senha fraca. Use pelo menos 8 letras e números.')
+      erro(error)
+    }
+  },
+  async renovarSessao() {
+    return !!(await renovarAcesso())
   },
   async enviarCodigo(email) {
     const { error } = await sb().auth.signInWithOtp({

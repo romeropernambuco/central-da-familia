@@ -17,6 +17,8 @@ export interface Sessao {
   email: string | null
   familias: FamiliaMinha[]
   dono: boolean
+  /** Entrou pelo link do e-mail e ainda não criou a senha. */
+  precisaSenha?: boolean
 }
 
 export interface LinhaExplicacao {
@@ -661,6 +663,12 @@ export interface Api {
   /** Equipe: convite (id que veio no link) + código de 4 números. */
   entrarEquipe(convite: string, codigo: string): Promise<void>
   sair(): Promise<void>
+  /** Login do dia a dia (16/12): e-mail e senha. O link por e-mail fica para o primeiro acesso e para esqueci a senha. */
+  entrarComSenha(email: string, senha: string): Promise<void>
+  /** Cria ou troca a senha de quem já está dentro. */
+  criarSenha(senha: string): Promise<void>
+  /** Acesso vencido: tenta renovar antes de desconectar. Devolve true se renovou. */
+  renovarSessao?(): Promise<boolean>
   /** Avisa quando o login cai sozinho (token vencido ou revogado em outro aparelho). Devolve como parar de ouvir. */
   aoSairSessao?(avisar: () => void): () => void
 
