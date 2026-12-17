@@ -3,6 +3,7 @@
 // O login do Caixa é outro: fica guardado neste aparelho com chave própria e não mexe na sessão da Central.
 import { createClient } from '@supabase/supabase-js'
 import { buscarComPrazo } from './prazo'
+import { buscarComRenovacao, renovacaoUnica } from './renovar'
 import { ErroRede, ErroSessao, traduzErro } from './erros'
 import { modoExemplo, projecaoDeExemplo } from './index'
 import { lerProjecaoCrua, type Projecao } from '../lib/projecao'
@@ -35,11 +36,16 @@ export class ErroCaixaSemPermissao extends Error {
 /** O apelido vira o e-mail interno do Caixa: "Ana " → "ana@caixa.local". */
 export const emailDoApelido = (apelido: string) => `${apelido.trim().toLowerCase()}@caixa.local`
 
+// igual à Central (16/12): entrada do Caixa vencida com o celular parado renova sozinha antes de pedir a senha de novo
+const renovarCaixa = renovacaoUnica(async () => {
+  const { data, error } = await caixa().auth.refreshSession()
+  return error ? null : (data.session?.access_token ?? null)
+})
 const criarCliente = (url: string, chave: string) =>
   createClient(url, chave, {
     db: { schema: 'public' },
     auth: { persistSession: true, autoRefreshToken: true, storageKey: CHAVE_SESSAO_CAIXA },
-    global: { fetch: buscarComPrazo() },
+    global: { fetch: buscarComRenovacao(buscarComPrazo(), renovarCaixa) },
   })
 let cliente: ReturnType<typeof criarCliente> | null = null
 function caixa() {

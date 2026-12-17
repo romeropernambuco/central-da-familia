@@ -39,5 +39,6 @@ Revisão geral no ar (15/12, conta do Galdino): Início, Gastos e entradas, Meu 
 
 ## 16/12 — reclamações dos testadores
 10. Saía sozinho do app: o acesso vence em 1 hora e, com o celular parado, a primeira leitura ao voltar ia com o acesso velho. O app desconectava a pessoa. Agora renova o acesso e repete a leitura; só desconecta se a renovação falhar.
+10b. A aba Projeção (que lê o Caixa da Família) também renova a entrada do Caixa sozinha: não pede apelido e senha de novo à toa.
 11. Login com e-mail e senha (pedido do Galdino): o link por e-mail fica só para o primeiro acesso e para "esqueci a senha". Depois do link, a pessoa cria a senha (8+ caracteres, letras e números). "Trocar a senha" em Família e ajustes. Só e-mails liberados criam conta (trava do banco continua).
 12. Celular: margens menores (mais espaço para o nome do gasto), título da aba encolhe para caber, botões do Anotar numa linha só ("Entrou dinheiro", "Ler cupom com foto"), valor em dinheiro nunca se parte, campos em 16px (o iPhone parava de dar zoom sozinho). Nada foi escondido nem cortado.
