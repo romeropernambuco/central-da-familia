@@ -42,3 +42,8 @@ Revisão geral no ar (15/12, conta do Galdino): Início, Gastos e entradas, Meu 
 10b. A aba Projeção (que lê o Caixa da Família) também renova a entrada do Caixa sozinha: não pede apelido e senha de novo à toa.
 11. Login com e-mail e senha (pedido do Galdino): o link por e-mail fica só para o primeiro acesso e para "esqueci a senha". Depois do link, a pessoa cria a senha (8+ caracteres, letras e números). "Trocar a senha" em Família e ajustes. Só e-mails liberados criam conta (trava do banco continua).
 12. Celular: margens menores (mais espaço para o nome do gasto), título da aba encolhe para caber, botões do Anotar numa linha só ("Entrou dinheiro", "Ler cupom com foto"), valor em dinheiro nunca se parte, campos em 16px (o iPhone parava de dar zoom sozinho). Nada foi escondido nem cortado.
+
+## Depois do teste (decidido pelo Galdino em 17/12)
+- Ligar o Caixa da Família aos gastos do dia a dia da Central (totais por mês, por forma e cartão, sem descrição).
+- Só depois que o teste acabar e os lançamentos TESTE forem apagados: o Caixa já é alimentado de verdade e não pode ler dado de teste.
+- Antes de começar: mostrar o plano, decidir o mês de início e o que fazer quando o gasto passar do previsto.
