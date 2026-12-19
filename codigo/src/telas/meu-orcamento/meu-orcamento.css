@@ -38,12 +38,21 @@
 .orcamento-f29 .pills .pill { display: inline-flex; align-items: center; gap: 8px; padding-inline-start: 6px; }
 
 /* Acabamento de 24/11 (tarde) — mesma estrutura, mais clara a hierarquia */
-/* 1. De quem é o orçamento: 3 botões iguais, lado a lado, sem quebrar no celular; "só ver" embaixo do nome */
-.orcamento-f29 > .pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; max-inline-size: 560px; }
-.orcamento-f29 > .pills .pill { min-inline-size: 0; min-block-size: 52px; padding: 6px 12px 6px 8px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); white-space: normal; text-align: start; }
+/* 1. De quem é o orçamento (19/12): cada botão do tamanho do nome. O nome fica inteiro; se o botão não cabe
+   na linha, desce para a de baixo. Antes era uma grade de colunas iguais e o nome quebrava no meio da palavra. */
+.orcamento-f29 > .pills { display: flex; flex-wrap: wrap; gap: 10px; max-inline-size: none; }
+.orcamento-f29 > .pills .pill { flex: 0 1 auto; min-inline-size: 0; max-inline-size: 100%; min-block-size: 56px; padding: 6px 18px 6px 6px; gap: 10px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border), 0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent); white-space: normal; text-align: start; transition: box-shadow .15s ease, background-color .15s ease, transform .15s ease; }
+.orcamento-f29 > .pills .pill:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, var(--border)), 0 2px 6px color-mix(in srgb, var(--ink) 10%, transparent); }
+.orcamento-f29 > .pills .pill:active { transform: scale(.98); }
 .orcamento-f29 > .pills .pill[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 0 0 2px var(--accent); }
-.orcamento-f29 .pill-nome { display: grid; min-inline-size: 0; line-height: 1.15; overflow-wrap: anywhere; }
-.orcamento-f29 .pill-nome .pill-dono { margin: 2px 0 0; font-size: 12px; font-weight: 500; opacity: 1; color: var(--muted); }
+.orcamento-f29 .pill-nome { display: grid; gap: 2px; justify-items: start; min-inline-size: 0; line-height: 1.2; text-align: start; overflow-wrap: normal; }
+.orcamento-f29 .orc-quem-nome { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.orcamento-f29 .pill-nome .pill-dono { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-size: 14px; font-weight: 500; opacity: 1; color: var(--muted); white-space: nowrap; }
+.orcamento-f29 .pill-nome .pill-dono svg { flex: none; }
+.orcamento-f29 > .pills .pill[aria-pressed="true"] .pill-dono { color: color-mix(in srgb, var(--accent-ink) 78%, transparent); }
+/* sinal de "aberto" no fim do botão de quem está na tela */
+.orcamento-f29 .orc-quem-ok { flex: none; display: grid; place-items: center; inline-size: 20px; block-size: 20px; margin-inline: 2px -6px; border-radius: 50%; background: var(--accent); color: var(--surface); }
+@media (prefers-reduced-motion: reduce) { .orcamento-f29 > .pills .pill { transition: none; } .orcamento-f29 > .pills .pill:active { transform: none; } }
 
 /* 2. Atalhos (Hoje, Sobra, Compras): viram abas discretas, para não parecerem os botões das pessoas */
 .orcamento-f29 .segbar .seg.compacta { gap: 4px; border-block-end: 1px solid var(--border); border-radius: 0; background: transparent; padding: 0; box-shadow: none; }

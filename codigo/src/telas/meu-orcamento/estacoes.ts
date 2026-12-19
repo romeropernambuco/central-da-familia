@@ -1,7 +1,8 @@
 import { plural, reais } from '../../lib/formato'
 import type { Estacao } from '../../componentes/EquipeDoOrcamento'
 
-const IMG = (nome: string) => `/orcamento-3d/agente-${nome}.webp`
+// 19/12: a partir da pasta do app (no ar ela é /app/); com "/" na frente a figura quebrava quando a sala 3D não abre
+const IMG = (nome: string) => `${import.meta.env.BASE_URL}orcamento-3d/agente-${nome}.webp`
 
 /**
  * O que cada agente do palco fala agora (3ª versão do Meu orçamento, 24/11/2026). Regra do painel: número + 1 frase.

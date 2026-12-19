@@ -13,10 +13,23 @@ import { useLeituraRemota } from '../../app/useLeituraRemota'
 import { Conferencia } from '../../componentes/Conferencia'
 import { NomeDaPessoa } from '../../componentes/NomeDaPessoa'
 import type { DesejoTela } from '../../api/tipos'
+import { motivoRitmoVazio } from './ritmo'
 import { valorDigitadoValido } from '../../lib/formato'
 import { CampoPrivado } from '../../componentes/privacidade'
 import { useMemo, useState } from 'react'
-import { CalendarCheck, CalendarRange, PiggyBank, Plus, ShoppingBag, CircleCheck, Target, Wallet } from 'lucide-react'
+import {
+  BookOpen,
+  CalendarCheck,
+  CalendarRange,
+  Check,
+  PenLine,
+  PiggyBank,
+  Plus,
+  ShoppingBag,
+  CircleCheck,
+  Target,
+  Wallet,
+} from 'lucide-react'
 import { useAcoes, useDadosDoDia, useOlhoApp, useSessaoAtual } from '../../app/contexto'
 import { CampoValor, Din, Sheet } from '../../componentes/base'
 import { Qm } from '../../componentes/Qm'
@@ -82,6 +95,7 @@ export function MeuOrcamento() {
   const [metaAberta, setMetaAberta] = useState(false)
 
   const hoje = hojeRecife()
+  const ritmoVazio = env ? motivoRitmoVazio(env, hoje) : null
   const mes = hoje.slice(0, 7)
   const dados = useMemo(() => {
     const meus = lanc.filter(
@@ -175,21 +189,44 @@ export function MeuOrcamento() {
     <div className="view orcamento-f29 orc-v3" data-secao="orcamento">
       {pessoais.length > 1 && (
         <div className="pills" role="group" aria-label="De quem é o orçamento">
-          {pessoais.map((e, i) => (
-            <button
-              key={e.id}
-              type="button"
-              className="pill"
-              aria-pressed={e.id === env.id}
-              onClick={() => setEnvId(e.id)}
-            >
-              <Rosto envelope={e.id} nome={e.nome} tam={30} inicial={iniciais[i]} />
-              <span className="pill-nome">
-                {textoPrivado(e.nome)}
-                {escreveNo(e, familia) ? '' : <small className="pill-dono">só ver</small>}
-              </span>
-            </button>
-          ))}
+          {/* 19/12: o nome fica inteiro numa linha; se não couber, o botão desce de linha (nada é cortado).
+              Ícones: livro em "só ver", lápis em "pode anotar" e o sinal de aberto no fim do botão.
+              Leitor de tela: o nome do botão segue o de antes ("Ana", "Bruno só ver"); "pode anotar" vira a descrição. */}
+          {pessoais.map((e, i) => {
+            const aberto = e.id === env.id
+            const anota = escreveNo(e, familia)
+            return (
+              <button
+                key={e.id}
+                type="button"
+                className="pill"
+                aria-pressed={aberto}
+                aria-describedby={anota ? `orc-pode-${e.id}` : undefined}
+                onClick={() => setEnvId(e.id)}
+              >
+                <Rosto envelope={e.id} nome={e.nome} tam={32} inicial={iniciais[i]} />
+                <span className="pill-nome">
+                  <span className="orc-quem-nome">{textoPrivado(e.nome)}</span>
+                  {anota ? (
+                    <small className="pill-dono orc-quem-pode" id={`orc-pode-${e.id}`} aria-hidden="true">
+                      <PenLine size={14} aria-hidden="true" />
+                      pode anotar
+                    </small>
+                  ) : (
+                    <small className="pill-dono">
+                      <BookOpen size={14} aria-hidden="true" />
+                      só ver
+                    </small>
+                  )}
+                </span>
+                {aberto && (
+                  <span className="orc-quem-ok" aria-hidden="true">
+                    <Check size={13} strokeWidth={3} />
+                  </span>
+                )}
+              </button>
+            )
+          })}
         </div>
       )}
       <nav className="segbar" aria-label="Ir para">
@@ -326,7 +363,20 @@ export function MeuOrcamento() {
                   Semana e mês
                 </h2>
               </div>
-              <RitmoMes e={env} quem={meu ? undefined : dono} porDia={porDiaDe(lanc, env.id, hoje)} />
+              {/* 19/12: sem semana nem mês para mostrar, o cartão ficava só com o título: agora diz o porquê */}
+              {ritmoVazio === null ? (
+                <RitmoMes e={env} quem={meu ? undefined : dono} porDia={porDiaDe(lanc, env.id, hoje)} />
+              ) : (
+                <p className="sub orc-ritmo-vazio">
+                  {ritmoVazio === 'dia_1'
+                    ? 'O mês aparece a partir de amanhã, dia 2.'
+                    : 'Para mostrar o mês, este orçamento precisa de um limite do mês. Confira em Planejamento.'}
+                </p>
+              )}
+              {/* a semana (ate_domingo) só o exemplo calcula: dito às claras, para o vazio não parecer conta feita */}
+              {env.ate_domingo == null && (
+                <p className="sub orc-ritmo-semana">A conta da semana está indisponível por enquanto.</p>
+              )}
             </section>
           )}
 
@@ -350,7 +400,14 @@ export function MeuOrcamento() {
                 ]}
                 nota="O que sobra do valor diário de referência entra na sobra anotada e volta dividido pelos dias que faltam. Gastar acima do valor reduz essa sobra. Dia sem anotação não conta. Hoje só entra amanhã. Isso não significa que você guardou dinheiro."
               />
-              <img className="orc-pote3d" src="/orcamento-3d/pote.webp" alt="" width={260} height={254} />
+              {/* 19/12: caminho a partir da pasta do app (no ar ela é /app/); com "/" na frente a imagem quebrava */}
+              <img
+                className="orc-pote3d"
+                src={`${import.meta.env.BASE_URL}orcamento-3d/pote.webp`}
+                alt=""
+                width={260}
+                height={254}
+              />
             </div>
             <p className="sub">
               {textoPrivado(
