@@ -86,7 +86,8 @@ export function RitmoMes({
   const semana = e.gasto_semana_dia != null ? Math.max(0, e.gasto_semana_dia - ps) : null
   const totalSemana = semana != null && e.ate_domingo != null ? centavos(semana + e.ate_domingo) : null
   const marcaSem = marcaDaSemana(hoje)
-  const quemFecha = quem ? `${quem} fecha` : 'Fecha'
+  // 19/12: com o olho fechado o nome também some ("••• fecha"); antes saía "Bruno fecha" com o resto escondido
+  const quemFecha = quem ? `${textoPrivado(quem)} fecha` : 'Fecha'
   const fecha = dia >= 3 ? p.fecha : e.gasto_mes
   const exibirFecha = (dia >= 3 ? valoresJaVisiveis?.fecha : valoresJaVisiveis?.gasto) !== fecha
   const exibirLimite = valoresJaVisiveis?.limite !== lim
