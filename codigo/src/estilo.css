@@ -416,6 +416,12 @@ svg{flex-shrink:0}
 .barras30 i{display:block;background:var(--ink-2);border-radius:2px 2px 0 0;min-height:2px}
 .barras30 i.hoje{background:var(--accent)}
 .barras30 i.folga{height:2px;background:var(--control);border-radius:1px}
+/* 19/12: "Ver os 30 dias em lista" no Rendeu por dia: data e valor de cada barra, para teclado e leitor de tela */
+.rendeu-lista{margin-top:12px}
+.rendeu-lista summary{min-block-size:44px;display:flex;align-items:center}
+.rendeu-lista summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.rendeu-lista ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 16px}
+.rendeu-lista li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
 .barras30-pe{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
 .leg .q{width:10px;height:10px;border-radius:2px;background:var(--ink-2);display:inline-block}
 .leg .q.hoje{background:var(--accent)}

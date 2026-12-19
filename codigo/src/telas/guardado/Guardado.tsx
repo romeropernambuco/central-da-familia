@@ -1,4 +1,4 @@
-import { textoPrivado, PONTOS } from '../../lib/olho'
+import { textoPrivado, PONTOS, valoresOcultos } from '../../lib/olho'
 import { aoLimparLeituras } from '../../lib/invalidacao'
 import { totaisGuardado } from '../../lib/resumo/guardado'
 import './guardado.css'
@@ -339,16 +339,6 @@ export function Guardado() {
                     ))}
                   </div>
                 )}
-                <ul
-                  style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' }}
-                  aria-label="Rendimento por dia"
-                >
-                  {g.por_dia_30.map(d => (
-                    <li key={d.data}>
-                      {dataCurta(d.data)}: {oculto ? PONTOS : reais(d.liquido)}
-                    </li>
-                  ))}
-                </ul>
                 <div className="barras30-pe">
                   <span>{dataCurta(g.por_dia_30[0]?.data || hojeRecife())}</span>
                   <span>hoje</span>
@@ -369,6 +359,20 @@ export function Guardado() {
                     </span>
                   )}
                 </div>
+                {/* 19/12: a data e o valor de cada barra só apareciam passando o ponteiro (title) e numa lista escondida
+                    só para leitor de tela. Agora a mesma lista abre para todos, pelo toque ou pelo teclado (Tab e Enter),
+                    com os mesmos dados do gráfico; com o olho fechado, cada valor vira pontinhos. */}
+                <details className="salario-porque rendeu-lista">
+                  <summary>Ver os 30 dias em lista</summary>
+                  <ul aria-label="Rendimento por dia">
+                    {barras.map(b => (
+                      <li key={b.data}>
+                        <span>{dataCurta(b.data)}</span>
+                        <span>{oculto || valoresOcultos() ? PONTOS : b.util ? reais(b.liquido) : 'não rende'}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               </>
             )}
           </section>
