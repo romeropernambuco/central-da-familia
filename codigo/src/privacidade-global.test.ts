@@ -114,6 +114,7 @@ const telas = [
   'FichaFuncionario',
   'CartaoGuardado',
   'PrecisaDeVoce',
+  'ProximosDias',
   'Cena3D',
   'Viagens',
   'Viagem',

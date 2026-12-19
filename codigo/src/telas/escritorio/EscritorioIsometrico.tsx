@@ -19,6 +19,7 @@ import { dadosIsometricos, type DadosIsometricos } from './dadosIsometricos'
 import { SALAS_NOME } from '../../lib/escritorio/cenaBase'
 import { SALAS_ISOMETRICAS } from '../../lib/escritorio/plantaIsometrica'
 import { useEquipeCompleta } from '../../app/useEquipe'
+import { ProximosDias } from './ProximosDias'
 import './escritorioIsometrico.css'
 
 const FichaFuncionario = lazy(() => import('./Ficha').then(m => ({ default: m.FichaFuncionario })))
@@ -216,6 +217,8 @@ function PainelIsometrico({
                   : 'Ainda sem dado.'}
             </p>
           )}
+          {/* 19/12: o que vem nos próximos 7 dias (faturas, serviços, lembretes, gás), só no Escritório → Hoje e só o casal */}
+          {original && <ProximosDias />}
         </aside>
       </div>
       {listar && <EquipeIsometrica dados={dados} selecionar={selecionar} />}
