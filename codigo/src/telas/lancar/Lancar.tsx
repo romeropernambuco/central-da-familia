@@ -10,9 +10,9 @@ import { Icone } from '../../componentes/Icone'
 import { useMembros } from '../../app/useMembros'
 import { valorForaPadrao } from '../../app/valorForaPadrao'
 import { rascunhos } from '../../app/rascunhos'
-import { CampoPrivado } from '../../componentes/privacidade'
+import { CampoDecimal, CampoPrivado } from '../../componentes/privacidade'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { criarChaveToque, umaPorVez } from '../../lib/seguro'
+import { criarChaveToque, novoUuid, umaPorVez } from '../../lib/seguro'
 import { ErroSessao } from '../../api/erros'
 import { Delete, Camera, ArrowDownToLine, Trash2, Check, ClipboardPaste, Sparkles } from 'lucide-react'
 import { ir } from '../../lib/rotas'
@@ -21,7 +21,8 @@ import { useAcoes, useDadosDoDia, useFolhaLancar, useOlhoApp, useSessaoAtual } f
 import { useGuardado } from '../../app/useDados2'
 import { useConfig } from '../../app/useConfig'
 import { Sheet } from '../../componentes/base'
-import type { Cartao, ResumoHoje } from '../../api/tipos'
+import type { Cartao, CompraDaEquipe, ResumoHoje } from '../../api/tipos'
+import { lerValor } from '../../lib/atalho'
 import {
   centavos,
   dataCurta,
@@ -1009,8 +1010,9 @@ function EntrouDinheiro({ valor, visor, confirmar }: { valor: number; visor: Rea
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
 /**
- * A1 (rodada 2): a folha "Anotar compra" da equipe da casa. Nenhum R$, nenhum teclado de valor, nenhum aria-label com dinheiro.
- * Ela diz o que comprou, se foi a feira da semana ou coisa da casa, e tira a foto da nota. O casal confere o valor pela foto.
+ * A folha "Anotar compra" da equipe da casa. Pedido do dono (20/12): ela DEVE pôr o valor, anexa a foto da nota
+ * (câmera ou galeria) e corrige a própria compra em "Suas compras" até 7 dias. O casal vê o histórico.
+ * Ela nunca vê total, limite, saldo nem compra de outra pessoa: só o valor que ela mesma digitou.
  */
 function AnotarCompra() {
   const { api, familia, sessao } = useSessaoAtual()
@@ -1045,12 +1047,16 @@ function AnotarCompra() {
     }
   }, [chave, nome])
   const [tipo, setTipo] = useState<'feira' | 'casa'>('feira')
+  const [valorTxt, setValorTxt] = useState('')
+  // a mesma compra mandada 2 vezes (internet caiu) não grava 2 gastos
+  const [chaveCompra] = useState(() => novoUuid())
   const [foto, setFoto] = useState<string | null>(null)
   const [erro, setErro] = useState('')
   const [gravando, setGravando] = useState(false)
   const [preparandoFoto, setPreparandoFoto] = useState(false)
   const fotoTrava = useRef(false)
   const camera = useRef<HTMLInputElement>(null)
+  const galeria = useRef<HTMLInputElement>(null)
   const trava = useMemo(() => umaPorVez((f: () => Promise<void>) => f()), [])
   const anotar = () =>
     trava(async () => {
@@ -1058,6 +1064,11 @@ function AnotarCompra() {
       if (!familia) return
       if (!nome.trim()) {
         setErro('Escreva o que você comprou. Ex.: feira do mercadinho, detergente.')
+        return
+      }
+      const valor = lerValor(valorTxt)
+      if (!valor || valor <= 0) {
+        setErro('Escreva quanto custou. Ex.: 45,90.')
         return
       }
       if (!api.anotarCompraEquipe) {
@@ -1068,7 +1079,9 @@ function AnotarCompra() {
       setErro('')
       let aviso = ''
       const ok = await tentar(async () => {
-        aviso = (await api.anotarCompraEquipe!(familia.id, { tipo, nome: nome.trim(), foto })).aviso
+        aviso = (
+          await api.anotarCompraEquipe!(familia.id, { tipo, nome: nome.trim(), valor, foto, chave: chaveCompra })
+        ).aviso
       })
       setGravando(false)
       if (!ok) {
@@ -1129,6 +1142,20 @@ function AnotarCompra() {
           onChange={e => setNome(e.target.value)}
         />
       </label>
+      <label className="campo">
+        <span>Quanto custou?</span>
+        <span className="anotar-valor">
+          {!oculto && <span aria-hidden="true">R$</span>}
+          <CampoDecimal
+            className="inp"
+            aria-label="Quanto custou?"
+            autoComplete="off"
+            placeholder="Ex.: 45,90"
+            value={valorTxt}
+            onChange={e => setValorTxt(e.target.value.replace(/[^\d.,]/g, '').slice(0, 12))}
+          />
+        </span>
+      </label>
       <div className="campo">
         <span id="aqTipo">É da feira ou da casa?</span>
         <div className="anotar-tipo" role="group" aria-labelledby="aqTipo">
@@ -1155,6 +1182,18 @@ function AnotarCompra() {
             pegarFoto(f)
           }}
         />
+        <input
+          ref={galeria}
+          type="file"
+          accept="image/*"
+          aria-label="Escolher a foto da nota na galeria"
+          disabled={gravando || preparandoFoto}
+          onChange={ev => {
+            const f = ev.target.files?.[0] || null
+            ev.target.value = ''
+            pegarFoto(f)
+          }}
+        />
         <button
           type="button"
           className="btn full line"
@@ -1172,6 +1211,14 @@ function AnotarCompra() {
               Tirar foto da nota
             </>
           )}
+        </button>
+        <button
+          type="button"
+          className="btn full ghost"
+          disabled={gravando || preparandoFoto}
+          onClick={() => galeria.current?.click()}
+        >
+          Escolher da galeria
         </button>
         {preparandoFoto && <p role="status">Preparando foto…</p>}
         {foto && (
@@ -1204,7 +1251,7 @@ function AnotarCompra() {
           </button>
         )}
       </div>
-      <p className="sub">O casal confere o valor pela foto. Você não precisa digitar nenhum valor.</p>
+      <p className="sub">O casal vê o valor e a foto. Errou? Corrija em “Suas compras”, até 7 dias.</p>
       {erro && (
         <p className="erro" role="alert">
           {textoPrivado(erro)}
@@ -1214,6 +1261,122 @@ function AnotarCompra() {
         <Icone desenho={Check} />
         {gravando ? 'Enviando a compra…' : 'Anotar a compra'}
       </button>
+      <MinhasCompras />
     </Sheet>
+  )
+}
+
+/** "Suas compras": só as compras que ELA anotou, com o valor que ela digitou, e o "Corrigir" (até 7 dias). */
+function MinhasCompras() {
+  const { api, familia } = useSessaoAtual()
+  const { toast, recarregar, tentar } = useAcoes()
+  const { oculto } = useOlhoApp()
+  const [lista, setLista] = useState<CompraDaEquipe[] | null>(null)
+  const [editando, setEditando] = useState<string | null>(null)
+  const [txt, setTxt] = useState('')
+  const [erro, setErro] = useState('')
+  const [gravando, setGravando] = useState(false)
+  const [n, setN] = useState(0)
+  const fid = familia?.id
+  useEffect(() => {
+    if (!fid || !api.minhasComprasEquipe) return
+    let vivo = true
+    api
+      .minhasComprasEquipe(fid)
+      .then(l => {
+        if (vivo) setLista(l)
+      })
+      .catch(() => {
+        if (vivo) setLista([])
+      })
+    return () => {
+      vivo = false
+    }
+  }, [api, fid, n])
+  if (!familia || !api.minhasComprasEquipe || !lista?.length) return null
+  const salvar = async (c: CompraDaEquipe) => {
+    const valor = lerValor(txt)
+    if (!valor || valor <= 0) {
+      setErro('Escreva quanto custou. Ex.: 45,90.')
+      return
+    }
+    if (!api.corrigirCompraEquipe || gravando) return
+    setGravando(true)
+    setErro('')
+    const ok = await tentar(() => api.corrigirCompraEquipe!(familia.id, c.id, { valor }))
+    setGravando(false)
+    if (!ok) {
+      setErro('Não consegui corrigir. Tente de novo.')
+      return
+    }
+    setEditando(null)
+    setN(x => x + 1)
+    await recarregar()
+    toast(`Corrigido: ${c.nome}. O casal vê o que mudou.`)
+  }
+  return (
+    <section className="minhas-compras" aria-labelledby="mcTitulo">
+      <h3 id="mcTitulo">Suas compras</h3>
+      <ul className="list">
+        {lista.slice(0, 10).map(c => (
+          <li key={c.id} className="li minha-compra">
+            <span className="m">
+              <b>{textoPrivado(c.nome)}</b>
+              <small>
+                {dataCurta(c.data)}
+                {c.tem_nota ? ' · com foto' : ''}
+                {c.corrigido ? ' · corrigida' : ''}
+              </small>
+            </span>
+            <span className="v">{reais(c.valor)}</span>
+            {c.pode_corrigir && api.corrigirCompraEquipe && editando !== c.id && (
+              <button
+                type="button"
+                className="btn line"
+                aria-label={`Corrigir ${textoPrivado(c.nome)}`}
+                onClick={() => {
+                  setEditando(c.id)
+                  setTxt(valorComCentavos(c.valor))
+                  setErro('')
+                }}
+              >
+                Corrigir
+              </button>
+            )}
+            {editando === c.id && (
+              <div className="corrigir-compra">
+                <label className="campo">
+                  <span>Valor certo</span>
+                  <span className="anotar-valor">
+                    {!oculto && <span aria-hidden="true">R$</span>}
+                    <CampoDecimal
+                      className="inp"
+                      aria-label="Valor certo"
+                      autoComplete="off"
+                      value={txt}
+                      onChange={e => setTxt(e.target.value.replace(/[^\d.,]/g, '').slice(0, 12))}
+                    />
+                  </span>
+                </label>
+                {erro && (
+                  <p className="erro" role="alert">
+                    {erro}
+                  </p>
+                )}
+                <div className="corrigir-acoes">
+                  <button type="button" className="btn primary" disabled={gravando} onClick={() => salvar(c)}>
+                    {gravando ? 'Salvando…' : 'Salvar correção'}
+                  </button>
+                  <button type="button" className="btn ghost" disabled={gravando} onClick={() => setEditando(null)}>
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="sub">Você corrige até 7 dias depois de anotar. O casal vê o valor de antes e o novo.</p>
+    </section>
   )
 }

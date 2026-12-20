@@ -123,6 +123,29 @@ export interface Lancamento {
   moeda_original?: string | null
   valor_original?: number | null
   cambio?: number | null
+  /** Alguém mudou o valor, o nome ou a data depois de anotar: o casal vê o selo "corrigido" e o histórico. */
+  corrigido?: boolean
+}
+
+/** Uma compra que a equipe anotou, do jeito que ELA vê: só a dela, com o valor que ela digitou. */
+export interface CompraDaEquipe {
+  id: string
+  data: string
+  nome: string
+  valor: number
+  tem_nota: boolean
+  corrigido: boolean
+  /** Até 7 dias depois de anotar. Depois disso só o casal corrige. */
+  pode_corrigir: boolean
+}
+
+/** Uma linha do histórico de um gasto (o casal lê). */
+export interface MudancaDoGasto {
+  acao: 'criou' | 'mudou' | 'apagou' | 'voltou'
+  quando: string
+  quem: string
+  antes: { valor: number; descricao: string | null } | null
+  depois: { valor: number; descricao: string | null } | null
 }
 
 /** Etiqueta de viagem, evento ou projeto: diz POR QUE foi o gasto (o envelope diz O QUE foi). */
@@ -710,11 +733,20 @@ export interface Api {
   reenviarConvite?(familia: string, id: string): Promise<void>
   cancelarConvite?(familia: string, id: string): Promise<void>
 
-  /** Equipe: anota a compra SEM valor (o que comprou, feira ou coisa da casa, foto da nota). O casal confere pela foto. */
+  /**
+   * Equipe: anota a compra COM o valor (pedido do dono, 20/12), o que comprou, feira ou coisa da casa, e a foto da nota.
+   * No banco real depende do rascunho C (banco/rascunhos-para-revisao/C_compra_da_equipe.sql).
+   */
   anotarCompraEquipe?(
     familia: string,
-    c: { tipo: 'feira' | 'casa'; nome: string; foto?: string | null },
+    c: { tipo: 'feira' | 'casa'; nome: string; valor?: number; foto?: string | null; chave?: string },
   ): Promise<{ aviso: string }>
+  /** Equipe: as compras que ELA anotou nos últimos 30 dias, com o valor que ela digitou. Nunca totais nem compras de outra pessoa. */
+  minhasComprasEquipe?(familia: string): Promise<CompraDaEquipe[]>
+  /** Equipe: corrige o valor ou o nome de uma compra DELA, até 7 dias. Fica no histórico que o casal vê. */
+  corrigirCompraEquipe?(familia: string, id: string, c: { valor: number; nome?: string }): Promise<void>
+  /** Casal: quem criou, mudou ou apagou o gasto, quando, e o antes e depois. */
+  historicoGasto?(familia: string, lancamento: string): Promise<MudancaDoGasto[]>
   /** Regra do salário: o que entrou a mais neste mês pra quem olha e quanto disso foi pra reserva. */
   entrouAMais?(
     familia: string,

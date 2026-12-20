@@ -795,11 +795,14 @@ it('UX: compra da equipe recupera só texto e limpa após salvar', async () => {
   try {
     expect(b.container.textContent).toContain('Rascunho recuperado')
     expect(b.container.textContent).not.toContain('Foto da nota pronta')
+    await b.preencher('Quanto custou?', '12,50')
     await b.clicar('Anotar a compra')
     expect(api.anotarCompraEquipe).toHaveBeenCalledWith(familia.id, {
       tipo: 'feira',
       nome: 'Compra de teste',
+      valor: 12.5,
       foto: null,
+      chave: expect.any(String),
     })
     expect(storage.has(chave)).toBe(false)
   } finally {

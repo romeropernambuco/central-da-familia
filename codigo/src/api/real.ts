@@ -402,6 +402,23 @@ export const apiReal: Api = {
       )
       if ((data || []).length < 1000) break
     }
+    // rascunho C: selo "corrigido" (o casal lê o histórico). Antes do C a tabela não existe: segue sem o selo
+    try {
+      const ids = out.map(l => l.id)
+      for (let i = 0; i < ids.length; i += 200) {
+        const h = await sb()
+          .from('lanc_historico')
+          .select('lancamento_id')
+          .eq('familia_id', familia)
+          .eq('acao', 'mudou')
+          .in('lancamento_id', ids.slice(i, i + 200))
+        if (h.error) break
+        const mudou = new Set(lista(h.data).map(x => x.lancamento_id as string))
+        for (const l of out) if (mudou.has(l.id)) l.corrigido = true
+      }
+    } catch {
+      /* sem histórico: a lista continua igual */
+    }
     return out
   },
   async apagarLancamento(id) {
@@ -504,6 +521,61 @@ export const apiReal: Api = {
 
   async casaDaEquipe(familia) {
     return normalizaCasa(await rpc('casa_da_equipe', { familia }))
+  },
+  // rascunho C (banco/rascunhos-para-revisao/C_compra_da_equipe.sql): a compra da assessora com valor e foto
+  async anotarCompraEquipe(familia, c) {
+    const chave = c.chave || crypto.randomUUID()
+    const nota = c.foto ? await this.notaSubir(familia, `compra-${chave}`, c.foto) : null
+    await rpc('compra_da_equipe_anotar', {
+      familia,
+      valor: c.valor ?? null,
+      descricao: c.nome,
+      tipo: c.tipo,
+      nota,
+      chave,
+    })
+    const nome = c.nome.trim()
+    return {
+      aviso: `Anotado: ${nome}${c.tipo === 'feira' ? ' (feira da semana)' : ''}. O casal confere o valor${c.foto ? ' pela foto' : ''}.`,
+    }
+  },
+  async minhasComprasEquipe(familia) {
+    return lista(await rpc('minhas_compras_equipe', { familia })).map(x => ({
+      id: String(x.id),
+      data: String(x.data),
+      nome: String(x.nome || 'Compra'),
+      valor: Number(x.valor) || 0,
+      tem_nota: !!x.tem_nota,
+      corrigido: !!x.corrigido,
+      pode_corrigir: !!x.pode_corrigir,
+    }))
+  },
+  async corrigirCompraEquipe(_familia, id, c) {
+    await rpc('compra_da_equipe_corrigir', { lancamento: id, valor: c.valor, descricao: c.nome ?? null })
+  },
+  async historicoGasto(familia, lancamento) {
+    const [h, mb] = await Promise.all([
+      sb()
+        .from('lanc_historico')
+        .select('acao, quem, antes, depois, quando')
+        .eq('familia_id', familia)
+        .eq('lancamento_id', lancamento)
+        .order('quando'),
+      sb().from('membros').select('user_id, nome').eq('familia_id', familia),
+    ])
+    if (h.error) erro(h.error)
+    const nomes = new Map(lista(mb.data).map(m => [m.user_id, m.nome as string]))
+    const foto = (j: unknown) => {
+      const o = j as { valor?: unknown; descricao?: unknown } | null
+      return o ? { valor: Number(o.valor) || 0, descricao: o.descricao == null ? null : String(o.descricao) } : null
+    }
+    return lista(h.data).map(x => ({
+      acao: x.acao as 'criou' | 'mudou' | 'apagou' | 'voltou',
+      quando: String(x.quando),
+      quem: nomes.get(x.quem) || 'Alguém da família',
+      antes: foto(x.antes),
+      depois: foto(x.depois),
+    }))
   },
   async casaMarcar(familia, tipo, dados) {
     return normalizaCasa(await rpc('casa_marcar', { familia, tipo, dados: dados || {} }))

@@ -22,7 +22,7 @@ import { useAcoes, useDadosDoDia, useSessaoAtual } from '../../app/contexto'
 import { useMembros } from '../../app/useMembros'
 import { cartaoMeu, donoDo, mexeNoLancamento, rotuloDono } from '../../lib/dono'
 import { Din } from '../../componentes/base'
-import type { Cartao, Envelope, FamiliaMinha, Fatura, Lancamento } from '../../api/tipos'
+import type { Cartao, Envelope, FamiliaMinha, Fatura, Lancamento, MudancaDoGasto } from '../../api/tipos'
 import { centavos, dataCurta, diaSemana, hojeRecife, mesAnterior, mesLongo, reais, somaDias } from '../../lib/formato'
 
 /** Lançamentos do mês com lixeira: apagar não some de vez, dá pra trazer de volta. */
@@ -237,6 +237,7 @@ function LancamentosFamilia() {
                               ))}
                             </small>
                           )}
+                          {casal && l.corrigido && api.historicoGasto && <SeloCorrigido l={l} />}
                         </span>
                         <span className="v" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                           <Din v={l.valor} />
@@ -448,6 +449,79 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
  * A linha pequena de cada gasto, uma informação por pedaço: de quem é o limite (some quando é o da própria pessoa),
  * "anotado por" só quando quem anotou não é o dono, quem pagou, o cartão e a parcela.
  */
+const quandoFoi = (iso: string) =>
+  new Date(iso).toLocaleString('pt-BR', {
+    timeZone: 'America/Recife',
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
+/** Frase de 1 linha do histórico: quem fez o quê, quando, e o valor de antes e o novo. */
+export function fraseDaMudanca(h: MudancaDoGasto): string {
+  const quem = textoPrivado(h.quem)
+  const nome = (d: string | null | undefined) => textoPrivado(d || 'sem nome')
+  const valor = (v?: number) => (v == null ? '' : reais(v))
+  if (h.acao === 'criou') return `${quem} anotou ${valor(h.depois?.valor)}`.trim()
+  if (h.acao === 'apagou') return `${quem} apagou`
+  if (h.acao === 'voltou') return `${quem} trouxe de volta`
+  const partes: string[] = []
+  if (h.antes?.valor !== h.depois?.valor) partes.push(`de ${valor(h.antes?.valor)} para ${valor(h.depois?.valor)}`)
+  if ((h.antes?.descricao || '') !== (h.depois?.descricao || ''))
+    partes.push(`nome de “${nome(h.antes?.descricao)}” para “${nome(h.depois?.descricao)}”`)
+  return `${quem} corrigiu${partes.length ? ' ' + partes.join(' e ') : ''}`
+}
+
+/** Selo "corrigido" no gasto: um toque abre o histórico (quem, quando, antes e depois). Só o casal vê. */
+function SeloCorrigido({ l }: { l: Lancamento }) {
+  const { api, familia } = useSessaoAtual()
+  const [aberto, setAberto] = useState(false)
+  const [itens, setItens] = useState<MudancaDoGasto[] | null>(null)
+  const [falhou, setFalhou] = useState(false)
+  const fid = familia?.id
+  useEffect(() => {
+    if (!aberto || itens || !fid || !api.historicoGasto) return
+    let vivo = true
+    api
+      .historicoGasto(fid, l.id)
+      .then(h => {
+        if (vivo) setItens(h)
+      })
+      .catch(() => {
+        if (vivo) setFalhou(true)
+      })
+    return () => {
+      vivo = false
+    }
+  }, [aberto, itens, api, fid, l.id])
+  return (
+    <>
+      <button
+        type="button"
+        className="selo-corrigido"
+        aria-expanded={aberto}
+        aria-label={`Corrigido. ${aberto ? 'Fechar' : 'Ver'} o histórico de ${textoPrivado(l.descricao || 'gasto')}`}
+        onClick={() => setAberto(a => !a)}
+      >
+        <Icone desenho={History} aria-hidden="true" />
+        corrigido
+      </button>
+      {aberto && (
+        <span className="historico-gasto" role="list" aria-label="Histórico do gasto">
+          {falhou && <span role="listitem">Não consegui abrir o histórico. Tente de novo.</span>}
+          {!falhou && !itens && <span role="listitem">Abrindo o histórico…</span>}
+          {itens?.map((h, i) => (
+            <span role="listitem" key={i}>
+              {quandoFoi(h.quando)} · {fraseDaMudanca(h)}
+            </span>
+          ))}
+        </span>
+      )}
+    </>
+  )
+}
+
 function partesDaLinha(
   l: Lancamento,
   dono: string | null | undefined,

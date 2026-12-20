@@ -461,13 +461,20 @@ it.each([false, true])('foto recebida continua ate resposta do envio; falha=%s',
     { familia: { id: 'a', papel: 'equipe' } as any, fecharLancar: fechar },
   )
   await a.change('O que você comprou?', 'Feira')
+  await a.change('Quanto custou?', '30')
   await escolherFoto(a)
   expect(a.box.textContent).toContain('Foto recebida')
   expect(
     a.box.buscar(n => n.tagName === 'IMG' && n.getAttribute('src') === 'data:image/jpeg;base64,Zm90bw=='),
   ).toHaveLength(1)
   await a.click('Anotar a compra')
-  expect(anotar).toHaveBeenCalledWith('a', { tipo: 'feira', nome: 'Feira', foto: 'Zm90bw==' })
+  expect(anotar).toHaveBeenCalledWith('a', {
+    tipo: 'feira',
+    nome: 'Feira',
+    valor: 30,
+    foto: 'Zm90bw==',
+    chave: expect.any(String),
+  })
   expect(a.box.textContent).toContain('Foto recebida')
   expect(a.box.textContent).toContain('Aguarde a confirmação')
   expect(fechar).not.toHaveBeenCalled()

@@ -586,6 +586,19 @@ svg{flex-shrink:0}
 .anotar-tipo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .anotar-tipo .pill{justify-content:center;white-space:normal;text-align:center;line-height:1.15}
 .foto-nota input{display:none}
+.foto-nota{display:grid;gap:8px}
+/* compra da assessora (20/12): o valor que ela digita, e "Suas compras" com Corrigir */
+.anotar-valor{display:flex;align-items:center;gap:8px}
+.anotar-valor>span{font-weight:700;color:var(--ink-2)}
+.anotar-valor .inp{flex:1;min-width:0;font-size:20px;font-variant-numeric:tabular-nums}
+.minhas-compras{margin-top:18px;border-top:1px solid var(--rule);padding-top:12px}
+.minhas-compras h3{margin:0 0 6px;font-size:16px}
+.minha-compra{flex-wrap:wrap}
+.minha-compra .v{font-variant-numeric:tabular-nums;font-weight:700}
+.corrigir-compra{flex-basis:100%;display:grid;gap:8px;margin-top:8px}
+.corrigir-acoes{display:flex;flex-wrap:wrap;gap:8px}
+.selo-corrigido{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:var(--r-pill);padding:1px 8px;background:var(--warn-soft);color:var(--warn-ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.historico-gasto{flex-basis:100%;margin:6px 0 0;padding:8px 10px;border-radius:var(--r-md);background:var(--raised);font-size:14px;list-style:none;display:grid;gap:4px}
 .mudou{background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;text-align:left}
 .meta-cofre{display:grid;gap:8px;margin-top:10px}
 .ritmo-l>b{white-space:nowrap}

@@ -202,7 +202,12 @@ describe('E3 (conserto 9): equipe', () => {
   it('a foto de hoje não apaga o pedido da nota da feira de segunda', async () => {
     em('2026-11-18', 10)
     exemploComo('equipe')
-    const r = await apiExemplo.anotarCompraEquipe!(F, { tipo: 'feira', nome: 'Hortifruti', foto: 'exemplo' })
+    const r = await apiExemplo.anotarCompraEquipe!(F, {
+      tipo: 'feira',
+      nome: 'Hortifruti',
+      valor: 32.4,
+      foto: 'exemplo',
+    })
     expect(r.aviso).toMatch(/nota da feira de 16\/11 ainda falta/)
     expect(r.aviso).not.toMatch(/R\$/)
     const f = (await apiExemplo.feiras(F)).find(x => x.semana === '2026-11-16')!

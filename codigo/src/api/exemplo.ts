@@ -18,6 +18,7 @@ import type {
   Envelope,
   Fatura,
   Lancamento,
+  MudancaDoGasto,
   NovoLancamento,
   ResumoHoje,
   Sessao,
@@ -394,7 +395,7 @@ function criarDados() {
             enviado_em: somaDias(hoje, -2),
           },
         ]
-  // compras anotadas pela equipe sem valor (o casal confere pela foto) e coberturas de imprevisto (só no exemplo)
+  // compras anotadas pela equipe (com valor desde 20/12: viram gasto da Casa) e coberturas de imprevisto (só no exemplo)
   const comprasEquipe: {
     id: string
     data: string
@@ -402,7 +403,11 @@ function criarDados() {
     tipo: 'feira' | 'casa'
     nota: boolean
     por: string
+    /** o gasto que a compra virou (igual ao banco: compra_da_equipe_anotar) */
+    lanc?: string
   }[] = []
+  // igual ao produto.lanc_historico do rascunho C: quem criou ou mudou cada gasto, quando, antes e depois
+  const historico: Record<string, MudancaDoGasto[]> = {}
   const imprevistos: { id: string; mes: string; envelope: string; valor: number }[] = []
   // E5: recebimentos com data (exemplo, número inventado). O contrato da Ana era pra outubro e não chegou: vira pergunta pra ela
   const m0 = hoje.slice(0, 7),
@@ -585,6 +590,7 @@ function criarDados() {
     ajustes,
     convites,
     comprasEquipe,
+    historico,
     imprevistos,
     recebimentos,
     objetivo,
@@ -768,6 +774,16 @@ const avisos: { tipo: AvisoCasa; data: string; nome: string }[] = []
 function vivos() {
   return db.lanc.filter(l => !l.apagado_em)
 }
+
+// histórico de cada gasto (igual ao produto.lanc_historico do rascunho C): quem, quando, antes e depois
+const fotoDoGasto = (l: Lancamento) => ({ valor: l.valor, descricao: l.descricao })
+function anotarHistorico(l: Lancamento, acao: MudancaDoGasto['acao'], antes: MudancaDoGasto['antes']) {
+  const quem = logado === 'carla' ? assessorNome : membroLogado().nome
+  ;(db.historico[l.id] ||= []).push({ acao, quando: new Date().toISOString(), quem, antes, depois: fotoDoGasto(l) })
+}
+const foiCorrigido = (id: string) => (db.historico[id] || []).some(h => h.acao === 'mudou')
+const SETE_DIAS = 7 * 864e5
+const euNoGasto = () => (logado === 'carla' ? 'carla' : membroLogado().id)
 
 /** Envelopes que quem está logado enxerga. E2 (regra nova, 13/11): o casal LÊ todos (com o nome do dono); a pessoa, só o dela. */
 function visiveis(): EnvBase[] {
@@ -1055,6 +1071,7 @@ function casaSemDinheiro(): CasaDaEquipe {
   const hoje = hojeRecife()
   const cfg = db.config as ConfigEx
   const casaIds = new Set(db.envs.filter(e => e.casa).map(e => e.id))
+  const daCompra = new Set(db.comprasEquipe.map(c => c.lanc).filter(Boolean))
   const dow = new Date(hoje + 'T12:00:00').getDay()
   const g = previsaoGas(cfg.casa_gas?.trocas || [])
   const eu = logado === 'carla' ? assessorNome : membroLogado().nome
@@ -1068,7 +1085,15 @@ function casaSemDinheiro(): CasaDaEquipe {
         .filter(c => c.data <= hoje && c.data > somaDias(hoje, -DIAS_SEM))
         .map(c => ({ data: c.data, nome: c.nome, k: c.data + 'T99' + c.id })),
       ...vivos()
-        .filter(l => casaIds.has(l.envelope_id) && l.data <= hoje && l.data > somaDias(hoje, -DIAS_SEM))
+        .filter(
+          l =>
+            casaIds.has(l.envelope_id) &&
+            !daCompra.has(l.id) &&
+            // rascunho C: a assessora não vê o nome das compras do casal
+            (logado !== 'carla' || l.autor === 'carla') &&
+            l.data <= hoje &&
+            l.data > somaDias(hoje, -DIAS_SEM),
+        )
         .map(l => ({
           data: l.data,
           nome:
@@ -1404,6 +1429,7 @@ export const apiExemplo: Api = {
     }
     db.lanc.push(l)
     porChave.set(nv.chave, l)
+    anotarHistorico(l, 'criou', null)
     aoLancarEx(l)
     if (nv.segundos != null) tempos.push(nv.segundos)
     return { lancamento: semValorPraEquipe(l), resumo: resumoDeQuemEsta() }
@@ -1417,6 +1443,7 @@ export const apiExemplo: Api = {
         semValorPraEquipe({
           ...l,
           ...(logado === 'carla' ? {} : moedaDoGastoEx(l.id)),
+          ...(logado !== 'carla' && foiCorrigido(l.id) ? { corrigido: true } : {}),
           meu: logado !== 'carla' && lancMeu(l),
         }),
       )
@@ -1454,6 +1481,8 @@ export const apiExemplo: Api = {
       )
     if (campos.valor != null && !(campos.valor > 0)) throw new Error('O valor tem que ser maior que zero.')
     if (campos.envelope && !podeEscrever(campos.envelope)) throw new Error('Esse limite não é seu.')
+    const antes = fotoDoGasto(l),
+      dataAntes = l.data
     if (campos.valor != null) l.valor = centavos(campos.valor)
     if (campos.descricao != null) l.descricao = campos.descricao
     if (campos.data) l.data = campos.data
@@ -1462,6 +1491,8 @@ export const apiExemplo: Api = {
     if (campos.forma !== undefined) l.forma = l.cartao_id ? null : campos.forma
     if (campos.parcelas != null)
       l.parcelas = l.cartao_id && campos.parcelas > 1 ? Math.min(12, campos.parcelas) : undefined
+    if (l.valor !== antes.valor || l.descricao !== antes.descricao || l.data !== dataAntes)
+      anotarHistorico(l, 'mudou', antes)
   },
   async lancamentoTipo(id, tipo) {
     await espera(40)
@@ -1516,12 +1547,18 @@ export const apiExemplo: Api = {
   async apagarLancamento(id) {
     const l = db.lanc.find(x => x.id === id)
     if (l && !lancMeu(l)) throw new Error('Só quem lançou apaga esse gasto.')
-    if (l) l.apagado_em = new Date().toISOString()
+    if (l && !l.apagado_em) {
+      l.apagado_em = new Date().toISOString()
+      anotarHistorico(l, 'apagou', fotoDoGasto(l))
+    }
   },
   async restaurarLancamento(id) {
     const l = db.lanc.find(x => x.id === id)
     if (l && !lancMeu(l)) throw new Error('Só quem lançou traz esse gasto de volta.')
-    if (l) l.apagado_em = null
+    if (l && l.apagado_em) {
+      l.apagado_em = null
+      anotarHistorico(l, 'voltou', fotoDoGasto(l))
+    }
   },
 
   // E2 (regra nova, 13/11): o casal vê todos os cartões, com o nome do dono; a pessoa da família e a equipe, nenhum
@@ -1605,7 +1642,30 @@ export const apiExemplo: Api = {
     const hoje = hojeRecife(),
       nome = c.nome.trim()
     if (!nome) throw new Error('Escreva o que você comprou. Ex.: feira do mercadinho, detergente.')
+    // pedido do dono (20/12): a assessora DEVE pôr o valor. Igual a compra_da_equipe_anotar do rascunho C
+    const valor = centavos(c.valor ?? 0)
+    if (!(valor > 0)) throw new Error('Escreva quanto custou. Ex.: 45,90.')
+    if (valor > 1000000) throw new Error('Esse valor parece errado. Confira os números.')
+    const env =
+      (c.tipo === 'feira'
+        ? [...db.envs.filter(e => e.regra === 'semanal')].sort((a, b) => +b.casa - +a.casa)[0]
+        : null) || db.envs.find(e => e.casa)
+    if (!env) throw new Error('A família ainda não tem o limite da Casa. Peça ao casal para criar.')
     const quem = logado === 'carla' ? assessorNome : membroLogado().nome
+    const l: Lancamento = {
+      id: 'l' + novoUuid(),
+      envelope_id: env.id,
+      cartao_id: null,
+      valor,
+      data: hoje,
+      descricao: nome.slice(0, 60),
+      apagado_em: null,
+      criado_em: new Date().toISOString(),
+      autor: euNoGasto(),
+      pago_por: null,
+    }
+    db.lanc.push(l)
+    anotarHistorico(l, 'criou', null)
     db.comprasEquipe.push({
       id: 'ce' + Date.now(),
       data: hoje,
@@ -1613,6 +1673,7 @@ export const apiExemplo: Api = {
       tipo: c.tipo,
       nota: !!c.foto,
       por: quem,
+      lanc: l.id,
     })
     let falta = ''
     if (c.tipo === 'feira') {
@@ -1632,6 +1693,46 @@ export const apiExemplo: Api = {
     return {
       aviso: `Anotado: ${nome}${c.tipo === 'feira' ? ' (feira da semana)' : ''}. O casal confere o valor${c.foto ? ' pela foto' : ''}${falta ? '; ' + falta.trim().replace(/\.$/, '') : ''}.`,
     }
+  },
+  async minhasComprasEquipe() {
+    await espera(30)
+    if (papelLogado() === 'pessoa') throw new Error('Só o Assessor da Casa e o casal veem essa lista.')
+    const eu = euNoGasto(),
+      desde = somaDias(hojeRecife(), -30)
+    return db.comprasEquipe
+      .map(c => ({ c, l: db.lanc.find(x => x.id === c.lanc) }))
+      .filter(({ l }) => l && !l.apagado_em && l.autor === eu && l.data > desde)
+      .sort((a, b) => b.l!.criado_em.localeCompare(a.l!.criado_em))
+      .map(({ c, l }) => ({
+        id: l!.id,
+        data: l!.data,
+        nome: l!.descricao || c.nome,
+        valor: l!.valor,
+        tem_nota: c.nota,
+        corrigido: foiCorrigido(l!.id),
+        pode_corrigir: Date.now() - Date.parse(l!.criado_em) <= SETE_DIAS,
+      }))
+  },
+  async corrigirCompraEquipe(_f, id, c) {
+    await espera(60)
+    const l = db.lanc.find(x => x.id === id),
+      compra = db.comprasEquipe.find(x => x.lanc === id)
+    if (!l || !compra || l.apagado_em) throw new Error('Essa compra não existe mais. Feche e abra de novo.')
+    if (l.autor !== euNoGasto()) throw new Error('Só quem anotou corrige essa compra.')
+    if (Date.now() - Date.parse(l.criado_em) > SETE_DIAS)
+      throw new Error('Passou de 7 dias. Peça ao casal para corrigir.')
+    const valor = centavos(c.valor)
+    if (!(valor > 0)) throw new Error('Escreva quanto custou. Ex.: 45,90.')
+    if (valor > 1000000) throw new Error('Esse valor parece errado. Confira os números.')
+    const antes = fotoDoGasto(l)
+    l.valor = valor
+    if (c.nome?.trim()) l.descricao = compra.nome = c.nome.trim().slice(0, 60)
+    if (l.valor !== antes.valor || l.descricao !== antes.descricao) anotarHistorico(l, 'mudou', antes)
+  },
+  async historicoGasto(_f, id) {
+    await espera(30)
+    if (papelLogado() !== 'casal') throw new Error('Só o casal vê o histórico dos gastos.')
+    return (db.historico[id] || []).map(h => ({ ...h }))
   },
   async entrouAMais(_f, mes) {
     await espera(20)

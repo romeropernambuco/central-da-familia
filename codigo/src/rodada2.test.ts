@@ -36,12 +36,17 @@ describe('A1: a equipe nunca vê R$', () => {
         expect(tudo(await apiExemplo.feiras(F))).not.toMatch(/"valor":[1-9]/)
       }
   })
-  it('"Anotar compra" sem valor: o que comprou, feira ou casa, foto da nota; aparece em "Comprado hoje" e a feira fica registrada', async () => {
+  // pedido do dono (20/12): a assessora DEVE pôr o valor. O aviso continua sem R$ e o resumo da Casa também
+  it('"Anotar compra" com valor: o que comprou, quanto, feira ou casa, foto da nota; aparece em "Comprado hoje" sem valor', async () => {
     em('2026-11-18')
     exemploComo('equipe')
+    await expect(apiExemplo.anotarCompraEquipe!(F, { tipo: 'feira', nome: 'Feira do mercadinho' })).rejects.toThrow(
+      /Escreva quanto custou/,
+    )
     const { aviso } = await apiExemplo.anotarCompraEquipe!(F, {
       tipo: 'feira',
       nome: 'Feira do mercadinho',
+      valor: 87.3,
       foto: 'exemplo',
     })
     expect(aviso).not.toMatch(/R\$/)

@@ -236,6 +236,7 @@ it('F15: erro simples mantém miniatura, foto recebida e permite reenviar; olho 
     { familia: { id: 'a', papel: 'equipe' } as any, sessao: { userId: 'u' } as any, fecharLancar: fechar },
   )
   await a.change('O que você comprou?', 'Feira')
+  await a.change('Quanto custou?', '30')
   const criar = document.createElement.bind(document)
   vi.spyOn(document, 'createElement').mockImplementation(((tag: string) =>
     tag === 'canvas'
