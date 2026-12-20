@@ -13,6 +13,26 @@ Esta pasta **não** é a pasta `migracoes/`. Os arquivos não entram em nenhum f
 2. **B_pagador_no_mesmo_gasto.sql** (depende da `f_04`). Depois rode a consulta de teste do bloco 8 e `produto.teste_tranca_f()`.
 3. Publique o app novo.
 4. **A_fechar_entrada_antiga_da_equipe.sql**, só depois do app novo estar no ar.
+5. **C_compra_da_equipe.sql**, antes de publicar o app que mostra o valor na compra da assessora.
+
+## C · Compra da assessora com valor, correção e histórico (20/12)
+
+**Este sim foi testado, mas só num banco de teste local** (Postgres 16, todas as migrações do zero, na ordem
+em que entraram no banco real). Nada rodou no banco real.
+
+- A assessora anota o que comprou, **o valor** e a foto da nota (`compra_da_equipe_anotar`).
+- Ela corrige o valor ou o nome de uma compra **dela**, até 7 dias (`compra_da_equipe_corrigir`).
+- Ela vê só as compras dela dos últimos 30 dias, com o valor que ela digitou (`minhas_compras_equipe`).
+  Nunca totais, limites nem compras de outra pessoa.
+- **Histórico:** todo gasto criado, mudado ou apagado, de qualquer pessoa, deixa uma linha em
+  `produto.lanc_historico` (quem, quando, antes e depois). Só o casal lê. Ninguém grava direto.
+- Fecha 3 brechas achadas no teste: ligar a feira a um gasto de outra família (ou a um gasto secreto do
+  casal), a assessora ver o nome das compras do casal no resumo da Casa, e registro de uso com tipo inventado.
+- A gravação antiga da assessora (`produto.lancar`) continua, porque testes do banco dependem dela. Ela
+  passa a deixar histórico também.
+- Conferência: rode `C_teste.sql` num banco de teste. Tem que terminar em **24 de 24 ok**. Os testes antigos
+  (`teste_vazamento` e os outros) continuaram todos certos com o C aplicado, e de novo depois do desfazer.
+- Desfazer: `C_desfazer.sql` (apaga o histórico gravado desde então).
 
 ## O que cada arquivo faz
 
