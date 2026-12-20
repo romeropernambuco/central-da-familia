@@ -461,7 +461,11 @@ function QuemEsta({ lista, mudou }: { lista: ConviteFamilia[] | null; mudou: () 
         ))}
       </ul>
       <p className="sub" style={{ marginTop: 8 }}>
-        A pessoa entra com o mesmo e-mail do convite. Se ela usar outro e-mail, cancele e convide de novo.
+        A pessoa entra com o mesmo e-mail do convite.{' '}
+        {/* no app real ainda não dá para cancelar convite: a frase só promete o que existe */}
+        {api.cancelarConvite
+          ? 'Se ela usar outro e-mail, cancele e convide de novo.'
+          : 'Por aqui, ainda não dá para cancelar um convite nem trocar o e-mail dele.'}
       </p>
       {cancelar && (
         <Sheet titulo={textoPrivado(`Cancelar o convite de ${cancelar.nome}?`)} fechar={() => setCancelar(null)}>
