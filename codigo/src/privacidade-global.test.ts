@@ -13,6 +13,7 @@ import { apiExemplo, exemploComo, reiniciarExemplo } from './api/exemplo'
 import { protegerApi } from './api/protegida'
 import type { Api } from './api/tipos'
 import { DocumentoTeste, NoTeste } from './telas/escritorio/numeros.dom-teste'
+import { MesaDeDecisoes } from './componentes/MesaDeDecisoes'
 import { PerguntaCard } from './componentes/Pergunta'
 import { Privacidade } from './telas/privacidade/Privacidade'
 import { App as AppReal } from './app/App'
@@ -1074,6 +1075,37 @@ it('4: gráfico oculto não guarda geometria financeira', async () => {
     }
   } finally {
     await act(async () => root.unmount())
+    vi.unstubAllGlobals()
+  }
+})
+it('Mesa de decisões: nomes e valores somem com o olho fechado e voltam ao abrir', async () => {
+  const doc = ambiente()
+  const container = doc.createElement('div')
+  doc.body.appendChild(container)
+  const root = createRoot(container as unknown as HTMLElement)
+  const sessao = (await apiExemplo.sessao())!
+  const familia = sessao.familias[0]
+  const entrada = (await apiExemplo.futuroEntradas!(familia.id)).entrada!
+  const privada = { ...entrada, imoveis: entrada.imoveis?.map(i => ({ ...i, apelido: segredo + ' ' + i.id })) }
+  const api = { ...apiExemplo, desejos: async () => semear(await apiExemplo.desejos!(familia.id)) }
+  const desenhar = (oculto: boolean) =>
+    act(async () => {
+      esconderValores(oculto)
+      const value = { api, sessao, familia, versao: 0, oculto, tentar: async () => true } as unknown as Ctx
+      root.render(createElement(ContextoApp.Provider, { value }, createElement(MesaDeDecisoes, { entrada: privada })))
+    })
+  try {
+    for (const oculto of [true, false, true]) {
+      await desenhar(oculto)
+      expect(container.textContent).toContain('Quais decisões fecham 2029?')
+      if (oculto) {
+        expect(vazamentos(container)).toEqual([])
+        expect(html(container)).not.toMatch(/R\$\s*\d/)
+      } else expect(container.textContent).toContain(segredo)
+    }
+  } finally {
+    await act(async () => root.unmount())
+    esconderValores(false)
     vi.unstubAllGlobals()
   }
 })

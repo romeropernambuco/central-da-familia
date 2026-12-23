@@ -7,12 +7,14 @@ import { useAcoes, useOlhoApp, useSessaoAtual } from '../app/contexto'
 import { useFuturo } from '../app/useDados2'
 import { CENARIOS_RECEITAS, useCenarioReceitas } from '../app/useCenarioReceitas'
 import { entradaDoCenario } from '../lib/futuroReceitas'
+import type { FuturoEntrada } from '../lib/futuro'
 import type { CenarioReceitas } from '../api/tipos'
 import { useConfig } from '../app/useConfig'
 import { rumoDoCenario, type RumoCalculado } from '../lib/resumo/plano2029'
 import { acompanharConferencias, CHAVE_FONTES, useNumerosAtualizados } from '../app/useNumerosAtualizados'
 import { AtualizarNumeros, numerosParaConferir } from './AtualizarNumeros'
 import { Din } from './base'
+import { MesaDeDecisoes } from './MesaDeDecisoes'
 import { PlanoSemMargem } from './PlanoSemMargem'
 import { Resistencia2029 } from './Resistencia2029'
 import { analisarGordura, fraseDaGordura, type IpcaPorAno } from '../lib/gordura'
@@ -28,11 +30,14 @@ export function RumoA2029({
   compacto = false,
   oficial = false,
   resistencia = false,
+  mesa = false,
 }: {
   compacto?: boolean
   oficial?: boolean
   /** mostra o teste "e se 2029 vier pior?" (só o Planejamento liga) */
   resistencia?: boolean
+  /** mostra a Mesa de decisões logo abaixo, com os mesmos números (só o Planejamento liga) */
+  mesa?: boolean
 }) {
   const { familia } = useSessaoAtual()
   return familia?.papel === 'casal' ? (
@@ -41,6 +46,7 @@ export function RumoA2029({
       compacto={compacto}
       oficial={oficial || compacto}
       resistencia={resistencia && !compacto}
+      mesa={mesa && !compacto}
     />
   ) : null
 }
@@ -49,10 +55,12 @@ function RumoDaFamilia({
   compacto,
   oficial,
   resistencia,
+  mesa,
 }: {
   compacto: boolean
   oficial: boolean
   resistencia: boolean
+  mesa: boolean
 }) {
   const { api, familia } = useSessaoAtual()
   const { recarregar } = useAcoes()
@@ -89,10 +97,11 @@ function RumoDaFamilia({
     })
     return v ? fraseViverDeRenda(v) : null
   }, [entrada, calculo, ent])
-  // o teste usa a mesma entrada do cartão, no cenário que está na tela
+  // o teste e a Mesa usam a mesma entrada do cartão, no cenário que está na tela
+  const simula = resistencia || mesa
   const entradaDoTeste = useMemo(
-    () => (resistencia && ent && calculo ? entradaDoCenario(ent, cenario) : null),
-    [resistencia, ent, calculo, cenario],
+    () => (simula && ent && calculo ? entradaDoCenario(ent, cenario) : null),
+    [simula, ent, calculo, cenario],
   )
   const itens = useMemo(() => (entrada ? numerosParaConferir(entrada) : []), [entrada])
   useEffect(() => {
@@ -133,13 +142,14 @@ function RumoDaFamilia({
         erro={falhou}
         semMeta={semMeta}
         ipca={entrada?.parametros.ipca_ano}
-        teste={entradaDoTeste && <Resistencia2029 entrada={entradaDoTeste} />}
+        teste={resistencia && entradaDoTeste && <Resistencia2029 entrada={entradaDoTeste} />}
         atualizar={() => {
           atualizar()
           void recarregarConfig()
         }}
         abrir={() => setFolha(true)}
       />
+      <MesaDoRumo ligada={mesa} falhou={falhou} entrada={entradaDoTeste} cenario={cenario} />
       {folha && (
         <AtualizarNumeros
           itens={itens}
@@ -156,6 +166,22 @@ function RumoDaFamilia({
   async function recarregarConfig() {
     await recarregar()
   }
+}
+
+/** A Mesa só aparece quando o Rumo tem número: as duas falam da mesma conta. */
+function MesaDoRumo({
+  ligada,
+  falhou,
+  entrada,
+  cenario,
+}: {
+  ligada: boolean
+  falhou: boolean
+  entrada: FuturoEntrada | null
+  cenario: CenarioReceitas
+}) {
+  if (!ligada || falhou || !entrada) return null
+  return <MesaDeDecisoes entrada={entrada} cenario={cenario === 'garantido' ? undefined : CENARIOS_RECEITAS[cenario]} />
 }
 
 /** "A gordura fica inteira até 12/2028, já contando a inflação" ou "em mm/aaaa os gastos começam a comer a gordura". */
