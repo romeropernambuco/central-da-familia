@@ -1,23 +1,24 @@
 // O mapa do dinheiro, no começo da Carteira (docs/PLANO-CARTEIRA.md). A resposta fica à vista; o "como", fechado.
 // Só o casal: pessoa e equipe nem buscam os dados. Olho fechado: some valor, barra e quantidade de meses.
 import { useState, type ReactNode } from 'react'
-import { useOlhoApp, useSessaoAtual } from '../../app/contexto'
-import { useConfig } from '../../app/useConfig'
-import { useGuardado } from '../../app/useDados2'
-import { CabecalhoCartao, CampoValor, Din, Sheet } from '../../componentes/base'
-import type { NomeIcone } from '../../componentes/Icone'
-import { dataBr, hojeRecife, textoParaValor, valorDigitadoValido, valorParaTexto } from '../../lib/formato'
-import { liberacao, type Liberacao } from '../../lib/liberacao'
+import { useOlhoApp, useSessaoAtual } from '../app/contexto'
+import { useConfig } from '../app/useConfig'
+import { useGuardado } from '../app/useDados2'
+import { CabecalhoCartao, CampoValor, Din, Sheet } from './base'
+import type { NomeIcone } from './Icone'
+import { dataBr, hojeRecife, textoParaValor, valorDigitadoValido, valorParaTexto } from '../lib/formato'
+import { liberacao, type Liberacao } from '../lib/liberacao'
 import {
   lerReserva,
   MAXIMO_DE_MESES,
   situacaoReserva,
   type ReservaEmergencia,
   type SituacaoReserva,
-} from '../../lib/mapaCarteira'
+} from '../lib/mapaCarteira'
+import { BuscandoMapa, FalhouMapa, MapaConta, type FolhaDoSaldo } from './MapaConta'
 import './mapa-carteira.css'
 
-export function MapaCarteira() {
+export function MapaCarteira({ FolhaSaldo }: { FolhaSaldo: FolhaDoSaldo }) {
   const { familia } = useSessaoAtual()
   const { oculto } = useOlhoApp()
   if (familia?.papel !== 'casal') return null
@@ -25,6 +26,9 @@ export function MapaCarteira() {
     <div className="mapa-carteira">
       <Cartao titulo="A reserva" icone="colchao" bloco="reserva">
         {oculto ? <Escondido /> : <Reserva key={familia.id} />}
+      </Cartao>
+      <Cartao titulo="O dinheiro da conta já tem dono?" icone="tesoureiro" bloco="conta">
+        {oculto ? <Escondido /> : <MapaConta key={familia.id} FolhaSaldo={FolhaSaldo} />}
       </Cartao>
     </div>
   )
@@ -50,17 +54,6 @@ function Cartao({
 }
 
 const Escondido = () => <p className="sub">Valores escondidos.</p>
-const Buscando = () => <p role="status">Buscando os números…</p>
-function Falhou({ repetir }: { repetir: () => void }) {
-  return (
-    <div role="alert" className="mapa-corpo">
-      <p>Não foi possível buscar os números agora.</p>
-      <button className="btn line" type="button" onClick={repetir}>
-        Tentar de novo
-      </button>
-    </div>
-  )
-}
 
 // ---------------------------------------------------------------- a reserva
 
@@ -71,8 +64,8 @@ function Reserva() {
   const { g, estado, atualizar } = useGuardado()
   const [cru, salvar, falha, lido] = useConfig<unknown>('reserva_emergencia', {})
   const [ajustando, setAjustando] = useState(false)
-  if (falha || estado === 'erro' || estado === 'desligado') return <Falhou repetir={atualizar} />
-  if (!lido || !g) return <Buscando />
+  if (falha || estado === 'erro' || estado === 'desligado') return <FalhouMapa repetir={atualizar} />
+  if (!lido || !g) return <BuscandoMapa />
   const r = lerReserva(cru)
   const l = liberacao(g.aplicacoes, hojeRecife())
   const s = situacaoReserva(r, l)
