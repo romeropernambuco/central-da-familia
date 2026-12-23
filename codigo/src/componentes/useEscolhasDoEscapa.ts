@@ -31,7 +31,8 @@ export function useEscolhas(mes: string) {
         // tira só esta resposta: o que foi escolhido depois do aviso continua valendo
         const agora = { ...atual.current.guardadas }
         delete agora[pergunta]
-        if (!(await atual.current.gravar(agora))) toast('Não deu para desfazer. A resposta continua guardada.')
+        // o erro sobe até a barra de Desfazer, que avisa e guarda a nova tentativa
+        if (!(await atual.current.gravar(agora))) throw new Error('A resposta não foi desfeita.')
       })
   }
   return { escolhas: guardadas, escolher, falha, parado: gravando || !lido }

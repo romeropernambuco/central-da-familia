@@ -1,3 +1,4 @@
+import { CentralDesfazer } from '../api/desfazer'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -43,7 +44,7 @@ async function montar(
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   let guardada: unknown = op.guardada ?? {}
   let semRede = false
-  const falhar = () => void (semRede = true)
+  const falhar = (sim = true) => void (semRede = sim)
   const salvarConfig = vi.fn(async (_f: string, _k: string, v: unknown) => {
     if (semRede) throw new Error('sem internet')
     guardada = v
@@ -124,16 +125,22 @@ it('são duas: não apaga nada e não pergunta de novo', async () => {
   expect(a.texto()).not.toContain('Parece anotado duas vezes')
 })
 
-it('desfazer tira só aquela resposta, e avisa quando não consegue', async () => {
+it('desfazer tira só aquela resposta; se falhar, a barra avisa e deixa tentar de novo', async () => {
   const a = await montar()
   await a.clicar('São duas')
   await a.clicar('Fica assim')
-  const desfazer = a.toast.mock.calls[0][1] as () => Promise<void>
-  await act(async () => desfazer())
-  expect(Object.values(a.salvarConfig.mock.calls[2][2] as object)).toEqual(['fica'])
+  // a mesma ligação que useAvisos faz entre o aviso e a barra
+  const inverso = a.toast.mock.calls[0][1] as () => Promise<void>
+  const barra = new CentralDesfazer()
+  barra.registrar({ rotulo: 'Última ação', desfazer: async () => (await inverso(), true) })
   a.falhar()
-  await act(async () => desfazer())
-  expect(a.toast).toHaveBeenLastCalledWith('Não deu para desfazer. A resposta continua guardada.')
+  await act(async () => void (await barra.executar()))
+  expect([barra.erro, !!barra.atual]).toEqual([true, true])
+  expect(barra.mensagem).toBe('Não foi possível desfazer. Tente de novo.')
+  a.falhar(false)
+  await act(async () => void (await barra.executar()))
+  expect([barra.erro, barra.atual]).toEqual([false, null])
+  expect(Object.values(a.salvarConfig.mock.lastCall![2] as object)).toEqual(['fica'])
 })
 
 it('gasto de outra pessoa não ganha o botão que apaga', async () => {
