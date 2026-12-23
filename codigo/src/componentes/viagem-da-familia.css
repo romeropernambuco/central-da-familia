@@ -1,0 +1,55 @@
+/* Viagem da família, no fim do Meu orçamento. Só as cores e medidas que o app já usa. */
+.viagem-familia{display:grid;gap:16px;min-width:0;scroll-margin-top:72px}
+.viagem-familia .card{margin:0;min-width:0;display:grid;gap:12px;align-content:start}
+.viagem-familia :is(h2,h3,h4,p,ul){margin:0}
+.viagem-familia h2{font-size:24px;line-height:1.25;letter-spacing:-.02em}
+.viagem-familia h3{font-size:20px;line-height:1.3;letter-spacing:-.02em}
+.viagem-familia h4{font-size:17px;line-height:1.35}
+.viagem-familia p{line-height:1.5;overflow-wrap:anywhere}
+.viagem-familia [role="status"]{display:grid;gap:6px}
+.viagem-familia [role="status"]:empty{display:none}
+.vf-grade,.vf-coluna{display:grid;gap:16px;min-width:0;align-content:start}
+.vf-recado{display:grid;gap:6px;padding:14px 16px;border-radius:var(--r-lg);background:var(--sunken)}
+p.vf-recado{display:block}
+.vf-recado.bom{background:var(--accent-soft);color:var(--accent-ink)}
+.vf-recado.alerta{background:var(--warn-soft);color:var(--warn-ink)}
+.vf-recado.ruim{background:var(--error-soft);color:var(--error)}
+.vf-forte{font-size:20px;font-weight:700;line-height:1.35}
+.vf-bom{color:var(--accent-ink);font-weight:600}
+.vf-ruim{color:var(--error);font-weight:600}
+.vf-campos{display:grid;gap:12px;align-items:end}
+.vf-campos .inp-rs{max-width:none;justify-self:stretch}
+.vf-campos .inp-rs input{text-align:left}
+.viagem-familia .btn{min-height:48px;white-space:normal}
+.vf-saidas{display:grid;gap:12px}
+.vf-saida{display:grid;gap:4px;align-content:start;padding:14px 16px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--sunken);min-width:0}
+.vf-saida.melhor{border:2px solid var(--accent)}
+.vf-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;min-height:30px;font-weight:700}
+.vf-tira{font-size:24px;font-weight:700;color:var(--error);font-variant-numeric:tabular-nums}
+.vf-numero{font-size:36px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.vf-perguntas{display:grid;gap:8px}
+.vf-perguntas .btn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
+.viagem-familia ul{list-style:none;padding:0}
+.viagem-familia li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 12px;padding-block:10px;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+.viagem-familia li>span{display:grid;min-width:0}
+.vf-como::first-letter{text-transform:uppercase}
+.vf-antecipar,.vf-viagens{display:grid;gap:10px;padding-top:16px;border-top:1px solid var(--rule)}
+.vf-viagens a{display:inline-flex;align-items:center;min-height:44px;justify-self:start;font-weight:600;color:var(--accent-ink)}
+.vf-grafico{display:block;width:100%;max-width:560px;height:auto}
+.vf-grafico rect{fill:var(--warn);opacity:.55}
+.vf-grafico rect.cheio{fill:var(--accent);opacity:1}
+.vf-grafico line{stroke:var(--border)}
+.vf-grafico line.meta{stroke:var(--muted);stroke-dasharray:4 4}
+.vf-grafico text{font-size:14px;fill:var(--ink-2)}
+.viagem-familia :is(button,a,select):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(min-width:760px){
+.vf-campos{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.vf-campos.vf-tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vf-campos.vf-tres .btn{grid-column:1/-1;justify-self:start}
+.vf-saidas{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+}
+@media(min-width:1100px){
+.viagem-familia,.vf-grade,.vf-coluna{gap:24px}
+.viagem-familia .card{padding:24px}
+.vf-grade{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
