@@ -4,7 +4,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Icone } from '../../componentes/Icone'
 import { Carregando } from '../../componentes/Carregando'
-import { MapaCarteira } from './MapaCarteira'
+import { MapaCarteira } from '../../componentes/MapaCarteira'
+import { InformarSaldo } from '../planejamento/SaldoConta'
 
 const Cartoes = lazy(() => import('../cartoes/Cartoes').then(m => ({ default: m.Cartoes })))
 const Guardado = lazy(() => import('../guardado/Guardado').then(m => ({ default: m.Guardado })))
@@ -25,7 +26,7 @@ export function Carteira() {
   }
   return (
     <div>
-      <MapaCarteira />
+      <MapaCarteira FolhaSaldo={InformarSaldo} />
       <div className="segbar">
         <div className="seg compacta" role="group" aria-label="Parte da carteira">
           <button type="button" aria-pressed={parte === 'cartoes'} onClick={() => trocar('cartoes')}>
