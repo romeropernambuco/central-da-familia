@@ -91,6 +91,12 @@ O fechamento de novembro que ele enviou em 07/12 está guardado em
 5. **Nunca** escolher "commit directly to main", e nunca o ramo `fase-final`.
 6. **Nunca escrever valor em reais da família aqui**, enquanto o repositório for público.
 
+**Mexer no código (combinado de 23/12/2026)**
+1. Partir sempre do código que está no ar. Em 23/12/2026 ele está no ramo `claude/carteira-e-orcamento`.
+2. Criar um ramo novo começando por `galdino/` e trabalhar à vontade nele: salvar e enviar ao GitHub sem pedir.
+3. Rodar `npm run verificar` e olhar a tela em 1280 e em 375 de largura.
+4. Avisar o Romero quando estiver pronto, com o nome do ramo.
+
 **Salvar números**
 - Hoje **não existe lugar no app** para ele lançar nem conferir número. Isso ainda vai ser construído.
 - Até existir: planilha ou mensagem direta ao Romero. No GitHub, só texto sem valor.
@@ -105,6 +111,19 @@ O fechamento de novembro que ele enviou em 07/12 está guardado em
   quem programa, com o "pode" do Romero na mão.
 - Então o Galdino **prepara e avisa**. Não envia nada para `fase-final` e não publica.
 - Como pedir: escrever ao Romero o que mudou, por quê, e esperar o "pode".
+
+**O combinado para ninguém apagar o trabalho do outro (23/12/2026)**
+
+Vale para todos que mexem no código, inclusive as conversas do Claude.
+
+1. **O código vai para o GitHub antes de ir ao ar.** Nunca publicar só o app montado.
+2. **Antes de publicar, juntar com o que está no ar.** Conferir se alguém publicou depois que você começou.
+3. **Um publica por vez**, com o "pode" do Romero para aquela versão.
+4. **Enviar para `fase-final` já é publicar.** O site troca sozinho. Nunca enviar à força.
+5. **Depois de publicar, avisar** o que entrou e em que ramo está o código, e atualizar o ramo na parte 7.
+
+A aba Viagens ainda não está no ar. O código dela está em `galdino/projecao-do-caixa`. Não juntar o ramo do ar por
+cima desse, porque a aba some: levar só as mudanças que faltam.
 
 ## 9. O que ele não faz (regras do Romero)
 
