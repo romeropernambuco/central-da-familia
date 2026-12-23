@@ -32,6 +32,15 @@ describe('o recado do alto', () => {
     expect(r.forte).toMatch(/2029 ganha R\$ 230/)
     expect(r.resto).toMatch(/R\$ 460/)
   })
+  it('o que já está dentro do grupo que volta ao que era não conta duas vezes', () => {
+    const escolhas = { 'subiu:2027-05:Mercado': 'volta', 'todomes:canal de filmes': 'cancela' }
+    const r = recadoDoEscapa(achados, '2027-05', { escolhas, em2029: metade, dentro: () => true })
+    expect(limpo(r.forte)).toMatch(/2029 ganha R\$ 200/)
+  })
+  it('todo valor de 2029 avisa que é estimativa', () => {
+    expect(recado(achados).resto).toContain('estimativa')
+    expect(recado(achados, { 'subiu:2027-05:Mercado': 'volta' }).resto).toContain('estimativa')
+  })
   it('resposta de outro mês não vale para este', () => {
     expect(recado(achados, { 'subiu:2027-04:Mercado': 'volta' }).tom).toBe('alerta')
   })

@@ -169,6 +169,19 @@ export function dinheiroQueEscapa(
   }
 }
 
+/** O gasto de todo mês já está dentro do grupo que subiu? (o aplicativo de comida dentro de "Restaurante") */
+export function fazParteDe(
+  lancamentos: Lancamento[],
+  gasto: SaiTodoMes,
+  grupo: Subiu,
+  limite: (envelope: string) => string | null = () => null,
+): boolean {
+  const nomeDe = nomeDoGrupo(limite)
+  return lancamentos.some(
+    l => chave(l.descricao) === chave(gasto.nome) && [grupo.nome, chave(grupo.nome)].includes(nomeDe(l)),
+  )
+}
+
 export interface MesDoGasto {
   mes: string
   total: number

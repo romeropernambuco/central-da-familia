@@ -12,6 +12,8 @@ import { textoPrivado } from './olho'
 
 /** { pergunta: resposta }, como o casal deixou guardado */
 export type Escolhas = Record<string, string>
+/** o gasto de todo mês já está dentro do grupo que subiu? */
+export type Dentro = (gasto: SaiTodoMes, grupo: Subiu) => boolean
 /** Quanto um gasto a menos por mês devolve a 2029, em reais por mês. null = não dá para calcular. */
 export type Efeito = (porMes: number) => number | null
 
@@ -21,15 +23,25 @@ export const chaveDobro = ([a, b]: [Lancamento, Lancamento]) => `dobro:${a.id}:$
 const somar = (l: number[]) => centavos(l.reduce((s, x) => s + x, 0))
 const assinaturas = (a: Achados) => (a.todoMes ?? []).filter(x => x.jeito === 'assinatura')
 
-/** O recado do alto: uma frase que decide e uma que explica. */
-export function recadoDoEscapa(a: Achados, mes: string, { escolhas, em2029 }: { escolhas: Escolhas; em2029: Efeito }) {
-  const subiu = a.subiu ?? []
-  const corte = somar([
-    ...subiu.filter(x => escolhas[chaveSubiu(mes, x)] === 'volta').map(x => x.aumento),
-    ...assinaturas(a)
-      .filter(x => escolhas[chaveTodoMes(x)] === 'cancela')
-      .map(x => x.porMes),
+/** Quanto sai a menos por mês. O que está nas duas listas conta uma vez só: vale o maior dos dois cortes. */
+function corteEscolhido(a: Achados, mes: string, escolhas: Escolhas, dentro: Dentro): number {
+  const voltam = (a.subiu ?? []).filter(x => escolhas[chaveSubiu(mes, x)] === 'volta')
+  const cancelados = assinaturas(a).filter(x => escolhas[chaveTodoMes(x)] === 'cancela')
+  const soltos = cancelados.filter(x => !voltam.some(g => dentro(x, g)))
+  return somar([
+    ...voltam.map(g => Math.max(g.aumento, somar(cancelados.filter(x => dentro(x, g)).map(x => x.porMes)))),
+    ...soltos.map(x => x.porMes),
   ])
+}
+
+/** O recado do alto: uma frase que decide e uma que explica. */
+export function recadoDoEscapa(
+  a: Achados,
+  mes: string,
+  { escolhas, em2029, dentro = () => false }: { escolhas: Escolhas; em2029: Efeito; dentro?: Dentro },
+) {
+  const subiu = a.subiu ?? []
+  const corte = corteEscolhido(a, mes, escolhas, dentro)
   const abertos = subiu.filter(x => !escolhas[chaveSubiu(mes, x)])
   const aumento = somar(abertos.map(x => x.aumento))
   const efeito = em2029(corte || aumento)
@@ -38,13 +50,15 @@ export function recadoDoEscapa(a: Achados, mes: string, { escolhas, em2029 }: { 
     return {
       tom: 'bom',
       forte: valor ? `2029 ganha ${valor} por mês.` : `Saem ${reais(corte)} a menos por mês.`,
-      resto: valor ? `Com as escolhas de vocês, saem ${reais(corte)} a menos por mês.` : '',
+      resto: valor
+        ? `Com as escolhas de vocês, saem ${reais(corte)} a menos por mês. O valor de 2029 é uma estimativa.`
+        : '',
     }
   if (abertos.length)
     return {
       tom: 'alerta',
       forte: `${abertos.length === 1 ? 'Um gasto subiu' : `${abertos.length} gastos subiram`} ${reais(aumento)} por mês.`,
-      resto: valor ? `Se continuar assim, 2029 perde ${valor} por mês.` : '',
+      resto: valor ? `Se continuar assim, 2029 perde ${valor} por mês, numa estimativa.` : '',
     }
   if (a.subiu)
     return {

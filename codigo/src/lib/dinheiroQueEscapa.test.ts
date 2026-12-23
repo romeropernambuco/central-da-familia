@@ -1,7 +1,7 @@
 // Dinheiro que escapa (dono, 23/12/2026). Gastos e família inventados.
 import { describe, expect, it } from 'vitest'
 import type { Lancamento } from '../api/tipos'
-import { dinheiroQueEscapa, efeitoDeCortar } from './dinheiroQueEscapa'
+import { dinheiroQueEscapa, efeitoDeCortar, fazParteDe } from './dinheiroQueEscapa'
 import type { FuturoEntrada } from './futuro'
 
 const HOJE = '2027-06-15'
@@ -135,4 +135,18 @@ describe('o efeito em 2029', () => {
   it('não inventa número quando o corte passa do gasto previsto', () => {
     expect(efeitoDeCortar(entrada, 20_000)).toBeNull()
   })
+})
+
+it('sabe quando o gasto de todo mês já está dentro do grupo que subiu', () => {
+  const lista = [
+    ...mensal('Supermercado do clube', [100, 100, 100, 100]),
+    ...mensal('Supermercado', [900, 900, 900, 1500]).map(l => ({ ...l, data: l.data.replace(/10$/, '12') })),
+    ...mensal('Canal de filmes', [60, 60, 60, 60]),
+  ]
+  const r = olhar(lista)
+  const clube = r.todoMes!.find(x => x.nome === 'Supermercado do clube')!
+  const canal = r.todoMes!.find(x => x.nome === 'Canal de filmes')!
+  expect(r.subiu).toHaveLength(1)
+  expect(fazParteDe(lista, clube, r.subiu![0])).toBe(true)
+  expect(fazParteDe(lista, canal, r.subiu![0])).toBe(false)
 })

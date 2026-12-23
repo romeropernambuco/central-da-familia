@@ -42,12 +42,18 @@ async function montar(
   vi.stubGlobal('localStorage', { getItem: () => null, setItem() {} })
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   let guardada: unknown = op.guardada ?? {}
-  const salvarConfig = vi.fn(async (_f: string, _k: string, v: unknown) => void (guardada = v))
+  let semRede = false
+  const falhar = () => void (semRede = true)
+  const salvarConfig = vi.fn(async (_f: string, _k: string, v: unknown) => {
+    if (semRede) throw new Error('sem internet')
+    guardada = v
+  })
   const lancamentos = vi.fn(async (_f: string, mes: string) =>
     (op.gastos ?? GASTOS).filter(l => l.data.startsWith(mes)),
   )
   const apagar = vi.fn()
   const abrirLancar = vi.fn()
+  const toast = vi.fn()
   esconderValores(!!op.oculto)
   const value = {
     api: { config: async () => guardada, salvarConfig, lancamentos },
@@ -55,7 +61,7 @@ async function montar(
     resumo: { envelopes: [] },
     versao: 0,
     oculto: !!op.oculto,
-    toast() {},
+    toast,
     abrirLancar,
     tentar: async (f: () => Promise<unknown>) =>
       f().then(
@@ -82,6 +88,8 @@ async function montar(
     lancamentos,
     apagar,
     abrirLancar,
+    toast,
+    falhar,
   }
 }
 
@@ -114,6 +122,18 @@ it('são duas: não apaga nada e não pergunta de novo', async () => {
   expect(a.apagar).not.toHaveBeenCalled()
   expect(a.salvarConfig).toHaveBeenCalledWith('ficticia', 'gastos_escolhas', { 'dobro:d1:d2': 'duas' })
   expect(a.texto()).not.toContain('Parece anotado duas vezes')
+})
+
+it('desfazer tira só aquela resposta, e avisa quando não consegue', async () => {
+  const a = await montar()
+  await a.clicar('São duas')
+  await a.clicar('Fica assim')
+  const desfazer = a.toast.mock.calls[0][1] as () => Promise<void>
+  await act(async () => desfazer())
+  expect(Object.values(a.salvarConfig.mock.calls[2][2] as object)).toEqual(['fica'])
+  a.falhar()
+  await act(async () => desfazer())
+  expect(a.toast).toHaveBeenLastCalledWith('Não deu para desfazer. A resposta continua guardada.')
 })
 
 it('gasto de outra pessoa não ganha o botão que apaga', async () => {

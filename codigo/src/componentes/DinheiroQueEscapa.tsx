@@ -3,13 +3,13 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { Lancamento } from '../api/tipos'
 import { useAcoes, useDadosDoDia, useOlhoApp, useSessaoAtual } from '../app/contexto'
-import { useConfig } from '../app/useConfig'
 import { useFuturo } from '../app/useDados2'
 import { useLeituraRemota } from '../app/useLeituraRemota'
 import {
   AUMENTO_MINIMO,
   dinheiroQueEscapa,
   efeitoDeCortar,
+  fazParteDe,
   historiaDoGasto,
   type DinheiroQueEscapa as Achados,
   type MesDoGasto,
@@ -29,9 +29,9 @@ import {
 } from '../lib/frasesDoEscapa'
 import { textoPrivado } from '../lib/olho'
 import { Botao } from './base'
+import { useEscolhas } from './useEscolhasDoEscapa'
 import './dinheiro-que-escapa.css'
 
-const NENHUMA: Escolhas = {}
 const MESES_LIDOS = 5
 
 /** O que cada parte precisa: as respostas guardadas e a conta de 2029 (em reais; null = não dá para calcular). */
@@ -91,7 +91,8 @@ function OQueSubiu({ lista, mes, mesa }: { lista: Subiu[]; mes: string; mesa: Me
               </p>
               {efeito !== null && (
                 <p className={volta ? 'escapa-ganha' : undefined}>
-                  {volta ? 'Devolve' : 'Tira'} {reais(Math.round(efeito))} por mês {volta ? 'a' : 'de'} 2029.
+                  {volta ? 'Devolve' : 'Tira'} {reais(Math.round(efeito))} por mês {volta ? 'a' : 'de'} 2029
+                  (estimativa).
                 </p>
               )}
               <Escolha
@@ -170,7 +171,9 @@ function EmDobro(p: {
   return (
     <section aria-labelledby="escapaDobro">
       <h3 id="escapaDobro">Parece anotado duas vezes</h3>
-      <p className="sub">Mesmo valor, com até 3 dias de diferença. Quem decide são vocês.</p>
+      <p className="sub">
+        Nome parecido e mesmo valor, com até 3 dias de diferença. Pode não ser a mesma conta: quem decide são vocês.
+      </p>
       <ul>
         {p.pares.map(par => {
           const some = [par[1], par[0]].find(p.podeApagar)
@@ -215,7 +218,10 @@ function SaiTodoMesLista({ lista, mesa }: { lista: SaiTodoMes[]; mesa: Mesa }) {
   return (
     <section aria-labelledby="escapaTodoMes">
       <h3 id="escapaTodoMes">Sai todo mês. Vocês ainda usam?</h3>
-      <p className="sub">Quase o mesmo valor, uma vez por mês.</p>
+      <p className="sub">
+        Mesmo nome e quase o mesmo valor, uma vez por mês. Nome igual pode não ser a mesma conta: confira antes de
+        responder.
+      </p>
       {!fixas.length && <p>Não achei nenhum gasto assim nos últimos 3 meses.</p>}
       <ul>
         {fixas.map(x => {
@@ -227,7 +233,7 @@ function SaiTodoMesLista({ lista, mesa }: { lista: SaiTodoMes[]; mesa: Mesa }) {
               </p>
               <p className="sub">
                 {reais(x.porMes)} por mês.
-                {efeito !== null && ` Sem esse gasto, 2029 ganha ${reais(Math.round(efeito))} por mês.`}
+                {efeito !== null && ` Sem esse gasto, 2029 ganha ${reais(Math.round(efeito))} por mês (estimativa).`}
               </p>
               <Escolha
                 mesa={mesa}
@@ -320,34 +326,8 @@ function useAchados() {
     }
   }, [ent])
   const historia = (nome: string) => historiaDoGasto(lista ?? [], hoje, nome, nomeDoLimite)
-  return { ...leitura, achados, em2029, historia, mes: mesAnterior(hoje.slice(0, 7)) }
-}
-
-/** As respostas do casal ficam guardadas: o que já foi decidido não volta a perguntar. */
-function useEscolhas(mes: string) {
-  const { toast } = useAcoes()
-  const [guardadas, salvar, falha, lido] = useConfig<Escolhas>('gastos_escolhas', NENHUMA)
-  const [gravando, setGravando] = useState(false)
-  async function gravar(novas: Escolhas) {
-    setGravando(true)
-    const ok = await salvar(novas)
-    setGravando(false)
-    return ok
-  }
-  async function escolher(pergunta: string, resposta: string) {
-    if (gravando || !lido) return
-    // o que subiu vale só para o mês comparado: a resposta do mês passado sai daqui
-    const novas = Object.fromEntries(
-      Object.entries(guardadas).filter(([k]) => !k.startsWith('subiu:') || k.startsWith(`subiu:${mes}:`)),
-    )
-    if (novas[pergunta] === resposta) delete novas[pergunta]
-    else novas[pergunta] = resposta
-    if ((await gravar(novas)) && resposta === 'duas')
-      toast('Certo. As duas ficam, e não pergunto de novo.', async () => {
-        await gravar(guardadas)
-      })
-  }
-  return { escolhas: guardadas, escolher, falha, parado: gravando || !lido }
+  const dentro = (x: SaiTodoMes, g: Subiu) => fazParteDe(lista ?? [], x, g, nomeDoLimite)
+  return { ...leitura, achados, em2029, historia, dentro, mes: mesAnterior(hoje.slice(0, 7)) }
 }
 
 export function DinheiroQueEscapa(p: {
@@ -357,12 +337,12 @@ export function DinheiroQueEscapa(p: {
 }) {
   const { familia } = useSessaoAtual()
   const { abrirLancar } = useAcoes()
-  const { achados, erro, repetir, em2029, historia, mes } = useAchados()
+  const { achados, erro, repetir, em2029, historia, dentro, mes } = useAchados()
   const { escolhas, escolher, falha, parado } = useEscolhas(mes)
   if (familia?.papel !== 'casal') return null
   const mesa: Mesa = { escolhas, escolher, parado: parado || p.ocupado, em2029 }
   const pares = achados?.emDobro.filter(par => escolhas[chaveDobro(par)] !== 'duas') ?? []
-  const recado = achados && recadoDoEscapa(achados, mes, mesa)
+  const recado = achados && recadoDoEscapa(achados, mes, { ...mesa, dentro })
   return (
     <section className="card escapa" aria-labelledby="escapaTitulo">
       <div className="card-h">
