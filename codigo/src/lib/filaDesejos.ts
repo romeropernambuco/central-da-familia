@@ -1,6 +1,6 @@
 // Fila de desejos do casal (decisão do dono, 23/12/2026): cada desejo mostra o mês em que cabe, contando os que estão
 // na frente. Só escolhe a ordem e pergunta ao motor (cabeDesejo). Nenhuma conta de 2029 é feita aqui.
-import { cabeDesejo, type Desejo, type FuturoEntrada, type Mes } from './futuro'
+import { cabeDesejo, compararMes, mesDaData, type Desejo, type FuturoEntrada, type Mes } from './futuro'
 
 export interface LugarNaFila {
   id: string
@@ -32,11 +32,14 @@ export function moverNaFila(ordem: string[], id: string, passo: -1 | 1): string[
 export function calcularFila(entrada: FuturoEntrada, fila: Desejo[]): LugarNaFila[] {
   const naFila = new Set(fila.map(d => d.id))
   const frente: Desejo[] = entrada.desejos.filter(d => !naFila.has(d.id))
-  return fila.map(d => {
+  const hoje = mesDaData(entrada.hoje)
+  return fila.map(original => {
+    // mês que já passou: ninguém compra no passado, então a conta começa no mês de hoje
+    const d = compararMes(original.mes, hoje) < 0 ? { ...original, mes: hoje } : original
     const base = { ...entrada, desejos: frente }
     const c = cabeDesejo(base, d)
     const mes = c.situacao === 'ainda nao cabe' ? c.caberia_em : d.mes
-    const depois = mes !== null && mes !== d.mes
+    const depois = mes !== null && mes !== original.mes
     const lugar = {
       id: d.id,
       mes,

@@ -81,7 +81,10 @@ export function FilaDesejos({
   return (
     <div className="desejo-fila" role="group" aria-labelledby="dFila">
       <h3 id="dFila">Fila do casal</h3>
-      <p className="sub">Quem está na frente usa o dinheiro primeiro. Mude a ordem e veja o mês de cada um.</p>
+      <p className="sub">
+        Quem está na frente usa o dinheiro primeiro. Aqui, cada mês conta só os desejos da frente; na lista abaixo,
+        conta todos juntos.
+      </p>
       {falha ? (
         <p role="alert">Não foi possível buscar a ordem da fila. {falha}</p>
       ) : !lido ? (

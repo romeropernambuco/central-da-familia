@@ -92,6 +92,11 @@ describe('fila de desejos', () => {
     expect(calcularFila(e, [carro])[0].mes).toBe('2027-12')
   })
 
+  it('mês que já passou: o desejo cabe do mês de hoje em diante, nunca no passado', () => {
+    const velho = desejo('velho', 100_000, '2026-10')
+    expect(calcularFila(familia([velho]), [velho])[0]).toMatchObject({ mes: '2026-12', depois: true })
+  })
+
   it('não muda a entrada nem a fila recebidas', () => {
     const e = familia([viagem, carro])
     const antes = structuredClone(e)

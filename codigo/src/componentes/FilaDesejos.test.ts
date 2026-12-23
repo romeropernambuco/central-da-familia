@@ -1,12 +1,13 @@
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
+import { apiExemplo, reiniciarExemplo } from '../api/exemplo'
 import type { DesejoTela } from '../api/tipos'
 import { ContextoApp, type Ctx } from '../app/contexto'
 import type { FuturoEntrada } from '../lib/futuro'
 import { esconderValores } from '../lib/olho'
 import { DocumentoTeste } from '../telas/escritorio/numeros.dom-teste'
-import { desejoDoMotor } from '../telas/desejos/Desejos'
+import { Desejos, desejoDoMotor } from '../telas/desejos/Desejos'
 import { FilaDesejos, frasesDaFila } from './FilaDesejos'
 
 const roots: Root[] = []
@@ -173,4 +174,38 @@ it('diz quando não cabe e quando o caixa já está apertado', () => {
     efeito: 'Não muda 2029.',
   })
   expect(frasesDaFila({ ...l, mes: '2027-02', apertado: true }, '2027-02').mes).toContain('já está apertado')
+})
+
+it.each([
+  ['casal', 1],
+  ['pessoa', 0],
+  ['filha', 0],
+])('na tela Desejos, papel %s vê %i fila', async (papel, filas) => {
+  const doc = new DocumentoTeste()
+  vi.stubGlobal('document', doc)
+  vi.stubGlobal('window', Object.assign(new EventTarget(), { document: doc, HTMLIFrameElement: class {} }))
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem() {} })
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('location', { hash: '#/desejos', search: '', pathname: '/', href: 'http://localhost/#/desejos' })
+  reiniciarExemplo()
+  const value = {
+    api: { ...apiExemplo, desejos: async () => LISTA, futuroEntradas: async () => ({ entrada: ENTRADA, faltam: [] }) },
+    familia: { id: 'fam-silva', membroId: 'm', membroNome: 'Teste', papel, nome: 'Teste' },
+    resumo: null,
+    versao: 0,
+    oculto: false,
+    toast() {},
+    recarregar: async () => {},
+    tentar: async () => true,
+  } as unknown as Ctx
+  const box = doc.createElement('div')
+  doc.body.appendChild(box)
+  const root = createRoot(box as unknown as HTMLElement)
+  roots.push(root)
+  await act(async () => root.render(createElement(ContextoApp.Provider, { value }, createElement(Desejos))))
+  await vi.waitFor(async () => {
+    await act(async () => {})
+    expect(box.textContent).toContain('Carro')
+  })
+  expect(box.buscar(n => n.getAttribute('aria-labelledby') === 'dFila')).toHaveLength(filas)
 })
