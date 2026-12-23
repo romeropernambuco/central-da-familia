@@ -2,6 +2,7 @@ import { textoPrivado } from '../../lib/olho'
 import './meu-orcamento.css'
 import './meu-orcamento-v3.css'
 import { EquipeDoOrcamento } from '../../componentes/EquipeDoOrcamento'
+import { ViagemDaFamilia } from '../../componentes/ViagemDaFamilia'
 import { estacoesDoOrcamento } from './estacoes'
 import { abrirSalaDoOrcamento } from './palcoVivo'
 import '../../componentes/planilha.css'
@@ -436,6 +437,7 @@ export function MeuOrcamento() {
           <ComprasDoMes lanc={lanc} envelopeId={env.id} envelopeNome={env.nome} mes={mes} />
         </div>
       </div>
+      <ViagemDaFamilia />
       {dpc && <DaPraComprar livre={Math.max(0, env.livre)} fechar={() => setDpc(false)} />}
       {metaAberta && (
         <NovaMeta
