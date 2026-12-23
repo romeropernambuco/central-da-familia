@@ -30,6 +30,7 @@ import { Imoveis } from '../../componentes/Imoveis'
 import { SalarioDaGordura } from '../../componentes/SalarioDaGordura'
 import { SeparacaoDoMes } from '../../componentes/SeparacaoDoMes'
 import { DinheiroNaRua } from './DinheiroNaRua'
+import { pctDoTotal, porBanco } from './porBanco'
 import { FichaAplicacao } from '../../componentes/FichaAplicacao'
 import { aplicacaoMinha } from '../../lib/dono'
 import { CampoValor, Din, Sheet } from '../../componentes/base'
@@ -174,6 +175,7 @@ export function Guardado() {
     if (!aplicacaoMinha(a, familia))
       doOutro.set(a.titular || `titular:${a.id}`, (doOutro.get(a.titular || `titular:${a.id}`) || 0) + a.saldo)
   const minhas = g.aplicacoes.filter(a => aplicacaoMinha(a, familia))
+  const bancos = porBanco(g.aplicacoes)
   // G10: 1 aviso só por marco, que some quando a pessoa fecha
   const marco = marcoGuardado(g.saldo_30_seu || g.saldo_30 || [])
   const pessoa = JSON.stringify([sessao?.userId, familia.id, familia.membroId])
@@ -297,6 +299,112 @@ export function Guardado() {
 
       <div className="tela-larga">
         <div className="col">
+          {/* No computador os imóveis sobem para a coluna do gráfico; no celular continuam depois do dinheiro na rua */}
+          <div className="sobe-no-computador">
+            <section className="card" aria-labelledby="gApps" data-secao="aplicacoes">
+              <div className="card-h">
+                <h2 id="gApps">
+                  <Icone nome="guardar" />
+                  Quanto tem em cada banco
+                </h2>
+                {/* B15: as palavras do banco em 1 frase simples cada */}
+                <button
+                  type="button"
+                  className="lnk"
+                  onClick={() =>
+                    explicar({
+                      cabeca: 'O que quer dizer cada palavra?',
+                      titulo: 'As palavras do banco, em 1 frase cada',
+                      linhas: [],
+                      nota: PALAVRAS,
+                    })
+                  }
+                >
+                  <Icone desenho={HelpCircle} />O que é CDB, CDI, LCA?
+                </button>
+              </div>
+              <table className="guard-bancos">
+                <caption className="sr-only">Quanto tem em cada banco</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Banco</th>
+                    <th scope="col">Tem</th>
+                    <th scope="col">% do total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bancos.grupos.map(b => (
+                    <tr key={b.banco}>
+                      <th scope="row">{textoPrivado(b.banco)}</th>
+                      <td>
+                        <Din v={b.total} />
+                      </td>
+                      <td>{oculto ? PONTOS : pctDoTotal(b.parte)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">Total</th>
+                    <td>
+                      <Din v={bancos.total} />
+                    </td>
+                    <td>{oculto ? PONTOS : '100%'}</td>
+                  </tr>
+                </tfoot>
+              </table>
+              {bancos.grupos.map(b => (
+                <div key={b.banco} className="guard-banco">
+                  <h3 className="guard-banco-h">
+                    <span>{textoPrivado(b.banco)}</span>
+                    <Din v={b.total} />
+                  </h3>
+                  <ul className="list">
+                    {b.itens.map(a => (
+                      <li
+                        key={a.id}
+                        {...(aplicacaoMinha(a, familia) ? {} : { 'data-do-outro': textoPrivado(a.titular_nome || '') })}
+                      >
+                        <button
+                          className="li"
+                          type="button"
+                          onClick={() => setFolha({ tipo: 'app', app: a })}
+                          aria-label={`${textoPrivado(a.nome)}${aplicacaoMinha(a, familia) ? '' : `, no nome de ${textoPrivado(a.titular_nome)}`}: rendeu hoje ${reais(a.rendeu_hoje_liquido)}, tem ${reais(a.saldo)}. Abrir.`}
+                        >
+                          <span className="tile">
+                            <Icone desenho={Landmark} />
+                          </span>
+                          <span className="m">
+                            <b>{textoPrivado(a.nome)}</b>
+                            {a.titular !== undefined && (
+                              <small className="dono">{a.titular ? textoPrivado(a.titular_nome) : 'do casal'}</small>
+                            )}
+                            <small>
+                              {rendeQuanto(a, true)} ·{' '}
+                              {a.liquidez === 'diaria'
+                                ? 'tira quando quiser'
+                                : a.vence_em
+                                  ? `vence ${dataCurta(a.vence_em)}`
+                                  : 'só no vencimento'}
+                            </small>
+                            <small>Rendeu hoje {reais(a.rendeu_hoje_liquido)}</small>
+                          </span>
+                          <span className="v guard-v">
+                            <small>tem</small>
+                            <Din v={a.saldo} />
+                          </span>
+                          <Icone nome="abrir" className="f30-seta" />
+                        </button>
+                        {a.titular && <NomeDaPessoa pessoa={{ tipo: 'membro', id: a.titular, nome: a.titular_nome }} />}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          </div>
+        </div>
+        <div className="col">
           <section className="card" aria-labelledby="g30">
             <div className="card-h">
               <h2 id="g30">
@@ -372,75 +480,6 @@ export function Guardado() {
               </>
             )}
           </section>
-          {/* No computador os imóveis sobem para a coluna do gráfico; no celular continuam depois do dinheiro na rua */}
-          <div className="sobe-no-computador">
-            <Imoveis aplicado={g.total} />
-          </div>
-        </div>
-        <div className="col">
-          <section className="card" aria-labelledby="gApps" data-secao="aplicacoes">
-            <div className="card-h">
-              <h2 id="gApps">
-                <Icone nome="guardar" />
-                Onde está guardado
-              </h2>
-              {/* B15: as palavras do banco em 1 frase simples cada */}
-              <button
-                type="button"
-                className="lnk"
-                onClick={() =>
-                  explicar({
-                    cabeca: 'O que quer dizer cada palavra?',
-                    titulo: 'As palavras do banco, em 1 frase cada',
-                    linhas: [],
-                    nota: PALAVRAS,
-                  })
-                }
-              >
-                <Icone desenho={HelpCircle} />O que é CDB, CDI, LCA?
-              </button>
-            </div>
-            <ul className="list">
-              {g.aplicacoes.map(a => (
-                <li
-                  key={a.id}
-                  {...(aplicacaoMinha(a, familia) ? {} : { 'data-do-outro': textoPrivado(a.titular_nome || '') })}
-                >
-                  <button
-                    className="li"
-                    type="button"
-                    onClick={() => setFolha({ tipo: 'app', app: a })}
-                    aria-label={`${textoPrivado(a.nome)}${aplicacaoMinha(a, familia) ? '' : `, no nome de ${textoPrivado(a.titular_nome)}`}: rendeu hoje ${reais(a.rendeu_hoje_liquido)}, tem ${reais(a.saldo)}. Abrir.`}
-                  >
-                    <span className="tile">
-                      <Icone desenho={Landmark} />
-                    </span>
-                    <span className="m">
-                      <b>{textoPrivado(a.nome)}</b>
-                      {a.titular !== undefined && (
-                        <small className="dono">{a.titular ? textoPrivado(a.titular_nome) : 'do casal'}</small>
-                      )}
-                      <small>
-                        {rendeQuanto(a, true)} ·{' '}
-                        {a.liquidez === 'diaria'
-                          ? 'tira quando quiser'
-                          : a.vence_em
-                            ? `vence ${dataCurta(a.vence_em)}`
-                            : 'só no vencimento'}
-                      </small>
-                      <small>Tem {reais(a.saldo)}</small>
-                    </span>
-                    <span className="v guard-v">
-                      <small>rendeu hoje</small>
-                      <Din v={a.rendeu_hoje_liquido} />
-                    </span>
-                    <Icone nome="abrir" className="f30-seta" />
-                  </button>
-                  {a.titular && <NomeDaPessoa pessoa={{ tipo: 'membro', id: a.titular, nome: a.titular_nome }} />}
-                </li>
-              ))}
-            </ul>
-          </section>
           {/* RODADA_PATRIMONIO: imóveis dentro do Guardado (só o casal; o bloco some pra filha e equipe) */}
           <DinheiroNaRua taxaAno={g.cdi_usado.pct_ano} aplicacoes={g.aplicacoes} />
           <div className="fica-por-ultimo">
@@ -449,6 +488,7 @@ export function Guardado() {
               <Icone desenho={Droplets} aria-hidden="true" />
               <span>{taxaTexto(g)}</span>
             </p>
+            <Imoveis aplicado={g.total} />
           </div>
         </div>
       </div>

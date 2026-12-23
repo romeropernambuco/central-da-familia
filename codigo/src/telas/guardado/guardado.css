@@ -4,3 +4,17 @@
 .f30-guardado .guard-ex{padding:16px;border-radius:var(--r-card);background:var(--sunken);line-height:1.6}
 .guard-card{min-height:88px}.guard-card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(max-width:480px){.f30-guardado .guard-3{grid-template-columns:1fr}.imoveis .imo-total{grid-template-columns:1fr}}
+
+/* 23/12 (Galdino): quanto tem em cada banco e o total, como no PDF "Valores em cada banco" */
+.f30-guardado .guard-bancos{width:100%;border-collapse:collapse;margin:4px 0 20px;font-variant-numeric:tabular-nums}
+.f30-guardado .guard-bancos caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.f30-guardado .guard-bancos :is(th,td){padding:10px 8px;border-bottom:1px solid var(--rule,var(--border));text-align:right;white-space:nowrap;font-size:15px}
+.f30-guardado .guard-bancos :is(th,td):first-child{text-align:left;padding-left:0;white-space:normal}
+.f30-guardado .guard-bancos :is(th,td):last-child{padding-right:0}
+.f30-guardado .guard-bancos thead th{font-size:13px;font-weight:600;color:var(--muted)}
+.f30-guardado .guard-bancos tbody th{font-weight:600}
+.f30-guardado .guard-bancos tfoot :is(th,td){border-bottom:0;border-top:2px solid var(--ink);font-weight:800}
+.f30-guardado .guard-banco+.guard-banco{margin-top:12px}
+.f30-guardado .guard-banco-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;padding:10px 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent-ink);font-size:16px;font-weight:700}
+.f30-guardado .guard-banco-h .din{white-space:nowrap}
+@media(max-width:480px){.f30-guardado .guard-bancos :is(th,td){padding:9px 4px;font-size:14px}}
