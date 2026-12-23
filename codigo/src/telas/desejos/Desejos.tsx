@@ -441,7 +441,7 @@ export function Desejos() {
     <p
       className={
         'todo ' +
-        (/^Dá pra/.test(
+        (/^Dá para/.test(
           fraseDaFilha(
             novo.valor,
             meuEnv.livre,
