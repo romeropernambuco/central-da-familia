@@ -26,7 +26,7 @@ import { MesEmBolinhas } from '../../componentes/MesEmBolinhas'
 import { ComprasDoMes, OndeFoiODinheiro, comprasDoMes } from '../../componentes/ComprasDoMes'
 import { GastosQueSeRepetem, gastosQueSeRepetem } from '../../componentes/GastosQueSeRepetem'
 import { NumeroQueSobe } from '../../componentes/VidaDoOrcamento'
-import { iniciaisDistintas } from './iniciais'
+import { iniciaisDistintas, nomeCurto } from './iniciais'
 import { fraseEstouro, numeroEnvelope, tetoDoMes } from '../../componentes/EnvelopeCard'
 import { CobrirEstouro } from '../../componentes/CobrirEstouro'
 import { valorPrincipalEnvelope } from '../../lib/resumo/orcamento'
@@ -152,7 +152,7 @@ export function MeuOrcamento() {
       block: 'start',
     })
   const frase = fraseEstouro(env, n)
-  const iniciais = iniciaisDistintas(pessoais.map(e => e.nome))
+  const iniciais = iniciaisDistintas(pessoais.map(e => nomeCurto(e.nome)))
   // os agentes 3D do palco e o que cada um fala agora
   const prev = projecao(env.gasto_mes, env.limite_base ?? env.limite_mes, hoje, env.pontual_mes || 0)
   const repetidas = gastosQueSeRepetem(comprasDoMes(lanc, env.id, mes))
@@ -184,8 +184,8 @@ export function MeuOrcamento() {
               onClick={() => setEnvId(e.id)}
             >
               <Rosto envelope={e.id} nome={e.nome} tam={30} inicial={iniciais[i]} />
-              <span className="pill-nome">
-                {textoPrivado(e.nome)}
+              <span className="pill-nome" title={textoPrivado(e.nome)}>
+                {textoPrivado(nomeCurto(e.nome))}
                 {escreveNo(e, familia) ? '' : <small className="pill-dono">só ver</small>}
               </span>
             </button>
