@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gastos: dinheiro que escapa</title>
+<link rel="stylesheet" href="estilo.css">
+<script src="gastos-escapa.js"></script>
+<style>
+  /* As cores do app no tema escuro. */
+  :root {
+    --ground: #100e0c; --surface: #131312; --raised: #24201c; --sunken: #1b1b19; --border: #353632; --rule: #2b2723;
+    --ink: #f4f4f2; --ink-2: #d6d5d1; --muted: #a3a29e;
+    --accent: #45b98a; --accent-soft: #0f2a21; --accent-ink: #b5e6d0;
+    --warn-soft: #2a2010; --warn-ink: #fcd98a; --error: #ffb4bc; --error-soft: #351c22; --r-card: 16px;
+  }
+  .btn.primary { color: #04150f; }
+  .topo > div { flex: 1 1 200px; } .topo h1 { flex: none; }
+  .hoje { border: 1px dashed var(--border); border-radius: var(--r-card); padding: 12px 16px; color: var(--muted); font-size: 14px; }
+  .card { border: 1px solid var(--border); }
+  .nb { white-space: nowrap; }
+  .ganha { color: var(--accent-ink); }
+  .lista { list-style: none; margin: 0; padding: 0; }
+  .lista li { border-top: 1px solid var(--rule); padding: 14px 0; display: grid; gap: 10px; }
+  .lista li:last-child { padding-bottom: 0; }
+  .cab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-size: 17px; font-weight: 700; }
+  .par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .par > div { background: var(--sunken); border-radius: var(--r-md); padding: 10px 12px; font-size: 14px; }
+  .escolha { display: flex; gap: 8px; }
+  .escolha .btn { flex: 1 1 0; padding: 8px 6px; font-size: 15px; }
+  .li-linha { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .li-linha .escolha .btn { flex: none; padding: 8px 14px; }
+  @media (max-width: 480px) { .li-linha { grid-template-columns: 1fr; } .li-linha .escolha .btn { flex: 1 1 0; } }
+  details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+  .coluna { display: grid; gap: 16px; min-width: 0; }
+  .barras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; text-align: center; font-size: 14px; }
+  .barras > div { display: flex; flex-direction: column; justify-content: flex-end; height: 170px; gap: 6px; }
+  .barras i { display: block; border-radius: 6px 6px 0 0; background: var(--border); }
+  .barras .ult i { background: var(--error); }
+  #resposta { display: grid; gap: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <div><h1>Gastos e entradas</h1><p class="sub">o que vocês anotaram neste mês</p></div>
+    <span class="chip exemplo">Exemplo: dados inventados</span>
+    <button class="btn" type="button" id="olho" aria-pressed="false">Esconder valores</button>
+  </header>
+  <p class="hoje">Aqui em cima, igual a hoje: o Contador e o resumo do mês.</p>
+
+  <section class="card" aria-labelledby="t0">
+    <h2 id="t0">Dinheiro que escapa</h2>
+    <div id="resumo" aria-live="polite"></div>
+  </section>
+
+  <div class="grade" id="corpo">
+    <div class="coluna">
+      <section class="card" aria-labelledby="t1">
+        <div><h2 id="t1">O que subiu</h2><p class="sub">Novembro contra a média dos 3 meses de antes. Só entra o que passou de R$ 100 por mês.</p></div>
+        <div id="subiu"></div>
+      </section>
+      <section class="card" aria-labelledby="t4" id="cartaoGrafico">
+        <h2 id="t4">Subiu de repente ou vem subindo?</h2>
+        <div class="perguntas" id="qual"></div>
+        <div id="grafico"></div>
+      </section>
+      <section class="card" aria-labelledby="t3">
+        <div><h2 id="t3">Parece anotado duas vezes</h2><p class="sub">Mesmo valor, com até 3 dias de diferença. Quem decide são vocês.</p></div>
+        <div id="dobro"></div>
+      </section>
+    </div>
+    <div class="coluna">
+      <section class="card" aria-labelledby="t2">
+        <div><h2 id="t2">Sai todo mês. Vocês ainda usam?</h2><p class="sub">O mesmo valor, uma vez por mês.</p></div>
+        <div id="todomes"></div>
+      </section>
+      <section class="card" aria-labelledby="t5" id="cartaoPerguntas">
+        <h2 id="t5">Pergunte aos gastos</h2>
+        <div class="perguntas">
+          <button class="btn" type="button" data-p="comeco" aria-pressed="false">Por onde eu começo?</button>
+          <button class="btn" type="button" data-p="motivo" aria-pressed="false">Ficou mais caro ou compramos mais?</button>
+          <button class="btn" type="button" data-p="ano" aria-pressed="false">Quanto as assinaturas custam em um ano?</button>
+        </div>
+        <div id="resposta" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+
+  <p class="hoje">Aqui embaixo, igual a hoje: viagens e eventos, os gastos por dia e as próximas faturas.</p>
+  <button class="btn" type="button" id="poucos" aria-pressed="false">Ver como fica com poucos meses anotados</button>
+</main>
+
+<script>
+let oculto = false, poucos = false, pergunta = null, item = 0
+const escolha = {}
+const $ = id => document.getElementById(id)
+const fmt = (v, c) => 'R$\u00a0' + v.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c })
+const din = v => oculto ? 'R$\u00a0•••' : fmt(v, Number.isInteger(v) ? 0 : 2)
+const red = v => oculto ? 'R$\u00a0•••' : fmt(Math.round(v), 0)
+const nome = t => oculto ? '•••' : t
+const nb = t => `<span class="nb">${t}</span>`
+const dia = d => d.slice(8) + '/' + d.slice(5, 7)
+const soma = l => l.reduce((s, x) => s + x, 0)
+const HIST = { Restaurante: 'Delivery', Mercado: 'Mercado da semana' }
+const MESES = { '08': 'ago', '09': 'set', '10': 'out', '11': 'nov' }
+
+const botoes = (id, rotulo, ops) => `<div class="escolha" role="group" aria-label="${oculto ? 'Escolha' : rotulo}">` +
+  ops.map(([v, t]) => `<button class="btn" type="button" data-c="${id}" data-v="${v}" aria-pressed="${escolha[id] === v}">${t}</button>`).join('') + '</div>'
+const falta = t => `<div class="aviso extra"><b>Falta informar.</b> ${t}</div>`
+
+function desenha() {
+  const c = Escapa.conta(poucos), sub = c.subiu || [], assin = (c.todoMes || []).filter(x => x.jeito === 'assinatura'), costume = (c.todoMes || []).filter(x => x.jeito === 'costume')
+  const aumento = soma(sub.map(x => x.aumento))
+  const corte = soma(sub.map((x, i) => escolha['s' + i] === 'volta' ? x.aumento : 0)) + soma(assin.map((x, i) => escolha['a' + i] === 'cancela' ? x.porMes : 0))
+  const devolve = soma(c.emDobro.map((p, i) => escolha['d' + i] === 'mesma' ? p[0].valor : 0))
+
+  $('resumo').innerHTML = poucos
+    ? falta('Só novembro está completo. Para dizer o que sai todo mês, preciso de 3 meses anotados. Para dizer o que subiu, de 4.')
+    : corte
+      ? `<div class="aviso certo"><p class="resposta">2029 ganha ${nb(red(Escapa.em2029(corte)))} por mês.</p><p>Com as escolhas de vocês, saem ${nb(din(corte))} a menos por mês.</p></div>`
+      : `<div class="aviso sai"><p class="resposta">Dois gastos subiram ${nb(din(aumento))} por mês.</p><p>Se continuar assim, 2029 perde ${nb(red(Escapa.em2029(aumento)))} por mês.</p></div>`
+  if (devolve) $('resumo').innerHTML += `<p style="margin-top:12px">Anotado em dobro: dezembro fica ${nb(din(devolve))} menor.</p>`
+
+  $('subiu').innerHTML = !c.subiu ? falta('Ainda não há 4 meses completos para comparar.') : `<ul class="lista">${sub.map((x, i) => `<li>
+    <div><p class="cab"><span>${nome(x.nome)}</span><span style="color:var(--error)">+ ${din(x.aumento)} por mês, ${oculto ? '••' : x.pct}% a mais</span></p>
+    <p class="sub">De ${din(x.antes)} para ${din(x.agora)}. ${oculto ? 'Motivo escondido.' : x.motivo === 'mais vezes' ? 'Vocês compraram mais vezes.' : 'Cada compra saiu mais cara.'}</p>
+    <p class="${escolha['s' + i] === 'volta' ? 'ganha' : ''}">${escolha['s' + i] === 'volta' ? 'Devolve' : 'Tira'} ${nb(red(Escapa.em2029(x.aumento)))} por mês ${escolha['s' + i] === 'volta' ? 'a' : 'de'} 2029.</p></div>
+    ${botoes('s' + i, 'O que fazer com ' + x.nome, [['volta', 'Voltar ao que era'], ['fica', 'Fica assim']])}</li>`).join('')}</ul>`
+
+  $('todomes').innerHTML = !c.todoMes ? falta('Ainda não há 3 meses completos para comparar.') : `<ul class="lista">${assin.map((x, i) => `<li class="li-linha">
+    <div><b>${nome(x.nome)}</b><p class="sub">${din(x.porMes)} por mês. Sem esse gasto, 2029 ganha ${nb(red(Escapa.em2029(x.porMes)))} por mês.</p>${escolha['a' + i] === 'cancela' ? '<p class="ganha">Falta cancelar com a empresa. O app não cancela sozinho.</p>' : ''}</div>
+    ${botoes('a' + i, 'Vocês usam ' + x.nome + '?', [['usa', 'Usamos'], ['cancela', 'Não usamos']])}</li>`).join('')}</ul>
+    <details><summary>Ver os outros ${oculto ? '' : costume.length} gastos de todo mês</summary>${costume.map(x => `<p class="linha"><span>${nome(x.nome)}</span><b>${din(x.porMes)}</b></p>`).join('')}</details>`
+
+  $('dobro').innerHTML = `<ul class="lista">${c.emDobro.map((p, i) => `<li>
+    <div class="par">${p.map(l => `<div><b>${nome(l.descricao)}</b><br>${din(l.valor)}<br>${oculto ? '•••' : 'em ' + dia(l.data)}</div>`).join('')}</div>
+    ${botoes('d' + i, p[0].descricao + ': é a mesma conta?', [['mesma', 'É a mesma'], ['duas', 'São duas']])}
+    ${escolha['d' + i] === 'mesma' ? '<p class="sub">A segunda iria para a Lixeira. Dá para desfazer.</p>' : escolha['d' + i] === 'duas' ? '<p class="sub">Certo. As duas ficam, e não pergunto de novo.</p>' : ''}</li>`).join('')}</ul>`
+
+  $('cartaoGrafico').hidden = $('cartaoPerguntas').hidden = poucos
+  if (!poucos) { grafico(sub); responde(sub, assin) }
+  $('olho').textContent = oculto ? 'Mostrar valores' : 'Esconder valores'
+  $('olho').setAttribute('aria-pressed', oculto)
+  $('poucos').textContent = poucos ? 'Voltar para o exemplo completo' : 'Ver como fica com poucos meses anotados'
+  $('poucos').setAttribute('aria-pressed', poucos)
+}
+
+function grafico(sub) {
+  $('qual').innerHTML = oculto ? '' : sub.map((x, i) => `<button class="btn" type="button" data-g="${i}" aria-pressed="${item === i}">${x.nome}</button>`).join('')
+  if (oculto) { $('grafico').innerHTML = '<p class="sub">Gráfico escondido.</p>'; return }
+  const h = Escapa.historia(HIST[sub[item].nome]), max = Math.max(...h.map(x => x.total)), a = h.slice(0, 3).map(x => x.total)
+  const estavel = Math.max(...a) - Math.min(...a) <= Math.max(...a) * 0.1
+  $('grafico').innerHTML = `<div class="barras" role="img" aria-label="${h.map(x => `${MESES[x.mes.slice(5)]}: ${din(x.total)}`).join(', ')}">` +
+    h.map((x, i) => `<div class="${i === 3 ? 'ult' : ''}"><b>${red(x.total)}</b><i style="height:${x.total / max * 110}px"></i><span>${MESES[x.mes.slice(5)]}</span></div>`).join('') +
+    `</div><p class="resposta" style="margin-top:12px">${estavel ? 'De repente: ficou parecido por 3 meses e subiu em novembro.' : 'Vem subindo há mais de um mês.'}</p>`
+}
+
+const RESP = {
+  comeco: (sub) => {
+    const x = sub[0]
+    return `<p class="resposta">Pelo ${nome(x.nome)}.</p><p>É o que mais subiu. Voltar ao que era devolve ${nb(red(Escapa.em2029(x.aumento)))} por mês a 2029.</p>`
+  },
+  motivo: (sub) => oculto ? '<p class="resposta">Resposta escondida.</p>' : sub.map(x => {
+    const h = Escapa.historia(HIST[x.nome]), v = soma(h.slice(0, 3).map(y => y.vezes)) / 3, u = h[3]
+    return `<p><b>${x.nome}:</b> ${x.motivo === 'mais vezes' ? `compraram mais. Eram ${Math.round(v)} vezes por mês; em novembro foram ${u.vezes}.` : `ficou mais caro. As mesmas ${u.vezes} compras, de ${nb(red(x.antes / v))} para ${nb(red(u.total / u.vezes))} cada.`}</p>`
+  }).join(''),
+  ano: (sub, assin) => {
+    const m = soma(assin.map(x => x.porMes))
+    return `<p class="resposta">${din(Math.round(m * 12 * 100) / 100)} em um ano.</p><p>São ${oculto ? '••' : assin.length} assinaturas, ${nb(din(Math.round(m * 100) / 100))} por mês.</p>`
+  },
+}
+function responde(sub, assin) {
+  document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === pergunta))
+  $('resposta').innerHTML = !pergunta ? '' : RESP[pergunta](sub, assin) +
+    `<p class="sub">Fato: os gastos anotados de agosto a novembro.${pergunta === 'comeco' ? ' Estimativa: o efeito em 2029, em dinheiro de 2029, se a mudança durar até lá.' : ''}</p>`
+}
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return
+  const d = b.dataset, aberto = document.querySelector('details')?.open
+  if (b.id === 'olho') oculto = !oculto
+  else if (b.id === 'poucos') { poucos = !poucos; Object.keys(escolha).forEach(k => delete escolha[k]) }
+  else if (d.c) { if (escolha[d.c] === d.v) delete escolha[d.c]; else escolha[d.c] = d.v }
+  else if (d.g) item = +d.g
+  else if (d.p) pergunta = pergunta === d.p ? null : d.p
+  desenha()
+  const det = document.querySelector('details'); if (det && aberto) det.open = true
+  const foco = d.c ? `[data-c="${d.c}"][data-v="${d.v}"]` : d.g ? `[data-g="${d.g}"]` : null
+  if (foco) document.querySelector(foco)?.focus({ preventScroll: true })
+})
+desenha()
+</script>
+</body>
+</html>
