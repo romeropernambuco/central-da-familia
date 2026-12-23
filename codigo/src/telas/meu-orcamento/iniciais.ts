@@ -7,3 +7,10 @@ export function iniciaisDistintas(nomes: string[]): string[] {
     return repete ? p + (n || '').trim().charAt(1).toLowerCase() : p
   })
 }
+
+/** 23/12 (Galdino): no botão de quem é o orçamento, sem o "Limite de". "Limite de Camila Fernanda" → "Camila Fernanda".
+ *  Sem isso o botão quebrava letra por letra e a inicial virava "Li" para todo mundo. */
+export function nomeCurto(nome: string): string {
+  const limpo = (nome || '').trim()
+  return limpo.replace(/^limite\s+(d[aeo]s?\s+)?/i, '').trim() || limpo
+}
