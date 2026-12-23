@@ -640,6 +640,8 @@ export type ChaveConfig =
   | 'viagens'
   /** Ordem da fila de desejos do casal: lista de ids (lib/filaDesejos.ts, 23/12/2026). */
   | 'desejos_ordem'
+  /** Quem paga cada desejo: { id: 'familia' | 'salario' }; sem resposta, é da família (lib/desejosDoSalario.ts, 23/12/2026). */
+  | 'desejos_quem_paga'
   /** O que o casal decidiu no Dinheiro que escapa: { pergunta: resposta } (componentes/DinheiroQueEscapa.tsx, 23/12/2026). */
   | 'gastos_escolhas'
   /** O salário da gordura: % ao ano do guardado, fixo por 12 meses (lib/salarioDaGordura.ts, 22/11/2026). */
@@ -846,7 +848,8 @@ export interface Api {
   reajusteAplicar?(familia: string, envelope: string, mes_vigencia: string): Promise<void>
   /* E8: desejos. O casal vê todos; a pessoa (filha) só os dela; só o dono cria e muda (ninguém apaga linha: fica marcada) */
   desejos?(familia: string): Promise<DesejoTela[]>
-  desejoCriar?(familia: string, d: NovoDesejo): Promise<void>
+  /** Devolve o id do desejo criado. */
+  desejoCriar?(familia: string, d: NovoDesejo): Promise<string>
   desejoMudar?(familia: string, id: string, m: { situacao?: SituacaoDesejo; apagar?: boolean }): Promise<void>
   /* RODADA_PATRIMONIO: imóveis. Só o casal lê (com o dono); só o dono grava e tira da lista (ninguém apaga linha: fica marcada) */
   imoveis?(familia: string): Promise<ImovelTela[]>

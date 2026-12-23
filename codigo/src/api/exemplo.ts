@@ -25,6 +25,7 @@ import type {
 import { validarNome, podeEditarNome } from '../lib/nomePessoa'
 import * as ex2 from './exemplo2'
 import { entradaDoBanco, imovelInvalido, type FuturoBanco } from '../lib/futuroReceitas'
+import { semDesejosDoSalario } from '../lib/desejosDoSalario'
 import { comProblemasDoAluguel } from '../lib/futuroAluguel'
 import { CONVITE_EXEMPLO } from './conviteExemplo'
 import type { CadastroNome, ConfigEx, EntradaEx } from './exemploConfig'
@@ -2106,7 +2107,9 @@ export const apiExemplo: Api = {
     // "não me pagou": igual ao modo real, o plano não conta com o aluguel do imóvel com problema até a volta
     const cad = cadernosEx().aluguel_caderno || {}
     const problemas = Object.fromEntries(Object.entries(cad).map(([id, c]) => [id, c.problema]))
-    return entradaDoBanco(comProblemasDoAluguel(j, problemas, m0))
+    const envelopes = Object.fromEntries(membrosTeste().map(m => [m.id, m.envelope]))
+    const semSalario = semDesejosDoSalario(j, db.config.desejos_quem_paga, envelopes)
+    return entradaDoBanco(comProblemasDoAluguel(semSalario, problemas, m0))
   },
   // ---------- E7 (F8): o reajuste do teto, com as mesmas regras da f_12 ----------
   async reajusteSituacao(_f, mes) {
@@ -2176,8 +2179,9 @@ export const apiExemplo: Api = {
     // a mesma regra do banco (desejos_volta_coerente): sem volta, sem valor de volta; com volta, valor e mês
     const nada = d.volta_de === 'nada'
     if (!nada && !(d.volta > 0 && d.volta_mes)) throw new Error('Diga quanto volta e em que mês.')
+    const id = 'ds' + Date.now()
     db.desejos.push({
-      id: 'ds' + Date.now(),
+      id,
       dono_membro: membroLogado().id,
       nome: d.nome.trim().slice(0, 80),
       valor: centavos(d.valor),
@@ -2190,6 +2194,7 @@ export const apiExemplo: Api = {
       situacao: 'pensando',
       apagado: false,
     })
+    return id
   },
   async desejoMudar(_f, id, m) {
     await espera(40)
