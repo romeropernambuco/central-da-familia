@@ -613,6 +613,8 @@ export interface ImovelTela extends NovoImovel {
 /** Chaves guardadas em config_familia (1 linha por chave, valor jsonb). */
 export type ChaveConfig =
   | 'reserva_onde'
+  /** Reserva de emergência: { meses, custoMes }. Não é o colchão do orçamento (lib/mapaCarteira.ts, 23/12/2026). */
+  | 'reserva_emergencia'
   | 'contas_fixas'
   | 'casa_prestadores'
   | 'casa_gas'

@@ -1,0 +1,12 @@
+/* o mapa do dinheiro, no começo da Carteira */
+.mapa-carteira{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start;margin-bottom:12px}
+.mapa-corpo{display:grid;gap:12px;min-width:0;overflow-wrap:anywhere}
+.mapa-corpo>.btn{justify-self:start;white-space:normal;height:auto}
+.mapa-resposta{font-size:18px;line-height:1.45;text-wrap:pretty}.mapa-resposta .din{font-size:inherit;font-weight:700}
+.mapa-corpo .din{font-size:inherit}
+.mapa-corpo summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.mapa-corpo summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.mapa-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px;color:var(--ink-2)}
+.mapa-meses{display:flex;gap:4px;height:16px}
+.mapa-meses span{flex:1;min-width:0;border-radius:4px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--control);overflow:hidden}
+.mapa-meses i{display:block;height:100%;background:var(--accent)}
