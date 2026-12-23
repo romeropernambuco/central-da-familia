@@ -76,12 +76,14 @@ function saiTodoMes(lista: Lancamento[], meses: string[]): SaiTodoMes[] {
     .sort((a, b) => b.porMes - a.porMes)
 }
 
+// sem tipo conhecido, compara pelo nome: "Outros" junta coisas que não têm nada a ver
+const nomeDoGrupo = (limite: (envelope: string) => string | null) => (l: Lancamento) => {
+  const g = grupoDoGasto(l.descricao, limite(l.envelope_id), l.tipo).nome
+  return g === 'Outros' ? chave(l.descricao) : g
+}
+
 function oQueSubiu(lista: Lancamento[], meses: string[], limite: (envelope: string) => string | null): Subiu[] {
-  // sem tipo conhecido, compara pelo nome: "Outros" junta coisas que não têm nada a ver
-  const nomeDe = (l: Lancamento) => {
-    const g = grupoDoGasto(l.descricao, limite(l.envelope_id), l.tipo).nome
-    return g === 'Outros' ? chave(l.descricao) : g
-  }
+  const nomeDe = nomeDoGrupo(limite)
   const [ultimo, ...anteriores] = meses
   return [...agrupar(lista, nomeDe)]
     .flatMap(([nome, compras]): Subiu[] => {
@@ -141,6 +143,10 @@ function pareceEmDobro(lista: Lancamento[]): [Lancamento, Lancamento][] {
   return pares.sort((x, y) => y[0].valor - x[0].valor)
 }
 
+const queValem = (lista: Lancamento[], hoje: string) =>
+  lista.filter(l => !l.apagado_em && !l.parcela && l.valor > 0 && l.data <= hoje)
+const aVista = (l: Lancamento) => (l.parcelas ?? 1) <= 1
+
 /**
  * `lancamentos`: o mês de `hoje` e os 4 anteriores. O mês em andamento só entra na busca de conta em dobro: comparar
  * meio mês com mês inteiro esconderia o aumento. Compra parcelada fica fora do que volta todo mês: ela acaba.
@@ -151,8 +157,8 @@ export function dinheiroQueEscapa(
   limite: (envelope: string) => string | null = () => null,
 ): DinheiroQueEscapa {
   const mes = hoje.slice(0, 7)
-  const vivos = lancamentos.filter(l => !l.apagado_em && !l.parcela && l.valor > 0 && l.data <= hoje)
-  const semParcela = vivos.filter(l => (l.parcelas ?? 1) <= 1)
+  const vivos = queValem(lancamentos, hoje)
+  const semParcela = vivos.filter(aVista)
   const temGasto = (meses: string[]) => meses.every(m => noMes(vivos, m).length > 0)
   const costume = fechados(mes, MESES_DO_COSTUME)
   const comparar = fechados(mes, MESES_DO_COSTUME + 1)
@@ -161,6 +167,25 @@ export function dinheiroQueEscapa(
     subiu: temGasto(comparar) ? oQueSubiu(semParcela, comparar, limite) : null,
     emDobro: pareceEmDobro(vivos.filter(l => l.data.slice(0, 7) >= costume[0])),
   }
+}
+
+export interface MesDoGasto {
+  mes: string
+  total: number
+  vezes: number
+}
+/** Um gasto de `subiu` nos 4 meses comparados, do mais velho para o mais novo. Junta os gastos do mesmo jeito que `subiu`. */
+export function historiaDoGasto(
+  lancamentos: Lancamento[],
+  hoje: string,
+  nome: string,
+  limite: (envelope: string) => string | null = () => null,
+): MesDoGasto[] {
+  const nomeDe = nomeDoGrupo(limite)
+  const dele = queValem(lancamentos, hoje).filter(l => aVista(l) && [nome, chave(nome)].includes(nomeDe(l)))
+  return fechados(hoje.slice(0, 7), MESES_DO_COSTUME + 1)
+    .reverse()
+    .map(mes => ({ mes, total: soma(noMes(dele, mes)), vezes: noMes(dele, mes).length }))
 }
 
 /**

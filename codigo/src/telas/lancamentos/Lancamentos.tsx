@@ -6,6 +6,7 @@ export { totaisDoMes } from '../../lib/resumo/movimentacao'
 import { proximasPorCartao } from '../../lib/resumo/faturas'
 import './lancamentos.css'
 import { Viagens } from './Viagens'
+import { DinheiroQueEscapa } from '../../componentes/DinheiroQueEscapa'
 import { EstadoVazio } from '../../componentes/EstadoVazio'
 import { Botao } from '../../componentes/base'
 import { Icone } from '../../componentes/Icone'
@@ -153,6 +154,13 @@ function LancamentosFamilia() {
         </div>
       </div>
       {!lixeira && casal && <ResumoDoMes />}
+      {!lixeira && casal && (
+        <DinheiroQueEscapa
+          podeApagar={l => mexeNoLancamento(l, envDe(l.envelope_id), familia)}
+          apagar={apagar}
+          ocupado={!!ocupado}
+        />
+      )}
       {!lixeira && <Viagens />}
       {!lixeira && api.corrigirLancamento && (
         <p className="sub">

@@ -640,6 +640,8 @@ export type ChaveConfig =
   | 'viagens'
   /** Ordem da fila de desejos do casal: lista de ids (lib/filaDesejos.ts, 23/12/2026). */
   | 'desejos_ordem'
+  /** O que o casal decidiu no Dinheiro que escapa: { pergunta: resposta } (componentes/DinheiroQueEscapa.tsx, 23/12/2026). */
+  | 'gastos_escolhas'
   /** O salário da gordura: % ao ano do guardado, fixo por 12 meses (lib/salarioDaGordura.ts, 22/11/2026). */
   | 'salario_gordura'
   /** Contas do ano (IPTU, IPVA, matrícula...): valor, mês e dia; o Contador lembra (lib/contasDoAno.ts, 22/11/2026). */
