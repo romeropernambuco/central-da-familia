@@ -1,7 +1,7 @@
 import { textoPrivado } from '../lib/olho'
 import { EstadoVazio } from './EstadoVazio'
 import { Icone } from './Icone'
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { Target } from 'lucide-react'
 import { useAcoes, useOlhoApp, useSessaoAtual } from '../app/contexto'
 import { useFuturo } from '../app/useDados2'
@@ -14,6 +14,7 @@ import { acompanharConferencias, CHAVE_FONTES, useNumerosAtualizados } from '../
 import { AtualizarNumeros, numerosParaConferir } from './AtualizarNumeros'
 import { Din } from './base'
 import { PlanoSemMargem } from './PlanoSemMargem'
+import { Resistencia2029 } from './Resistencia2029'
 import { analisarGordura, fraseDaGordura, type IpcaPorAno } from '../lib/gordura'
 import { fraseViverDeRenda, quandoViveDeRenda } from '../lib/viverDeRenda'
 import './RumoA2029.css'
@@ -23,14 +24,36 @@ const mesNome = (m: string) =>
 const percentual = (n: number) => `${Math.floor(n).toLocaleString('pt-BR')}%`
 
 /** A barreira vem antes dos hooks de leitura: pessoa/equipe nem buscam config ou valores do casal. */
-export function RumoA2029({ compacto = false, oficial = false }: { compacto?: boolean; oficial?: boolean }) {
+export function RumoA2029({
+  compacto = false,
+  oficial = false,
+  resistencia = false,
+}: {
+  compacto?: boolean
+  oficial?: boolean
+  /** mostra o teste "e se 2029 vier pior?" (só o Planejamento liga) */
+  resistencia?: boolean
+}) {
   const { familia } = useSessaoAtual()
   return familia?.papel === 'casal' ? (
-    <RumoDaFamilia key={familia.id} compacto={compacto} oficial={oficial || compacto} />
+    <RumoDaFamilia
+      key={familia.id}
+      compacto={compacto}
+      oficial={oficial || compacto}
+      resistencia={resistencia && !compacto}
+    />
   ) : null
 }
 
-function RumoDaFamilia({ compacto, oficial }: { compacto: boolean; oficial: boolean }) {
+function RumoDaFamilia({
+  compacto,
+  oficial,
+  resistencia,
+}: {
+  compacto: boolean
+  oficial: boolean
+  resistencia: boolean
+}) {
   const { api, familia } = useSessaoAtual()
   const { recarregar } = useAcoes()
   const { oculto } = useOlhoApp()
@@ -66,6 +89,11 @@ function RumoDaFamilia({ compacto, oficial }: { compacto: boolean; oficial: bool
     })
     return v ? fraseViverDeRenda(v) : null
   }, [entrada, calculo, ent])
+  // o teste usa a mesma entrada do cartão, no cenário que está na tela
+  const entradaDoTeste = useMemo(
+    () => (resistencia && ent && calculo ? entradaDoCenario(ent, cenario) : null),
+    [resistencia, ent, calculo, cenario],
+  )
   const itens = useMemo(() => (entrada ? numerosParaConferir(entrada) : []), [entrada])
   useEffect(() => {
     if (entrada)
@@ -105,6 +133,7 @@ function RumoDaFamilia({ compacto, oficial }: { compacto: boolean; oficial: bool
         erro={falhou}
         semMeta={semMeta}
         ipca={entrada?.parametros.ipca_ano}
+        teste={entradaDoTeste && <Resistencia2029 entrada={entradaDoTeste} />}
         atualizar={() => {
           atualizar()
           void recarregarConfig()
@@ -151,6 +180,7 @@ export function RumoHero({
   erro = false,
   semMeta = null,
   ipca,
+  teste,
   abrir,
   atualizar,
 }: {
@@ -166,6 +196,8 @@ export function RumoHero({
   semMeta?: string | null
   /** a inflação de cada ano do plano: a gordura é medida em valor de hoje */
   ipca?: IpcaPorAno
+  /** o bloco do teste de resistência, quando a tela liga */
+  teste?: ReactNode
   abrir: () => void
   atualizar?: () => void
 }) {
@@ -287,6 +319,7 @@ export function RumoHero({
           </div>
           {/* a gordura em valor de hoje (22/11): a mesma régua do Guardado e da viagem */}
           {!oculto && <FraseGordura linha={c.saida.linha} ipca={ipca} />}
+          {teste}
           {/* regra do dono (22/11): o número e uma frase à vista; o "como" fica fechado */}
           <details className="salario-porque">
             <summary>Como o app chega nesse número?</summary>

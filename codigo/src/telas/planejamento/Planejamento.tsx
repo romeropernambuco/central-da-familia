@@ -214,7 +214,7 @@ export function Planejamento() {
       <div className="col col-toda">
         <SaldoConta />
         <div data-secao="plano2029">
-          <RumoA2029 oficial={destino.secao === 'plano2029'} />
+          <RumoA2029 oficial={destino.secao === 'plano2029'} resistencia />
         </div>
         <Parametros />
       </div>
