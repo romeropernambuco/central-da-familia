@@ -3,3 +3,16 @@
 .f30-desejos .desejo-resp{padding:18px;border:1px solid var(--border);border-radius:var(--r-card);background:var(--sunken)}
 .f30-desejos .desejo-selo{font-size:20px;line-height:1.35;margin-bottom:12px}
 .f30-desejos .desejo-res{line-height:1.6}
+.f30-desejos .desejo-fila{margin:14px 0 18px;padding:16px;border:1px solid var(--border);border-radius:var(--r-card);background:var(--sunken)}
+.f30-desejos .desejo-fila h3{margin:0 0 4px;font-size:17px;line-height:1.35}
+.f30-desejos .desejo-fila ol{list-style:none;margin:8px 0 0;padding:0}
+.f30-desejos .desejo-fila li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0}
+.f30-desejos .desejo-fila li+li{border-top:1px solid var(--rule)}
+.f30-desejos .desejo-lugar{font-size:18px;font-weight:700}
+.f30-desejos .desejo-fila-texto b,.f30-desejos .desejo-fila-texto small{display:block;overflow-wrap:break-word}
+.f30-desejos .desejo-fila-texto small{font-size:14px;line-height:20px;color:var(--muted)}
+.f30-desejos .desejo-setas{display:flex;gap:6px}
+.f30-desejos .desejo-setas button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--border);border-radius:var(--r-pill);background:var(--surface);color:var(--ink);cursor:pointer}
+.f30-desejos .desejo-setas button[aria-disabled="true"]{opacity:.35;cursor:default}
+.f30-desejos .desejo-setas button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.f30-desejos .desejo-fila-aviso{min-height:20px;margin:6px 0 0;font-size:14px;line-height:20px}

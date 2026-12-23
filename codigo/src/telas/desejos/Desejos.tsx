@@ -26,6 +26,7 @@ import { centavos, hojeRecife, mesCurto, plural, reais, textoParaValor, valorDig
 import { mesMais } from '../../lib/plano'
 import { folgaNoMes } from '../../lib/gordura'
 import { ViagensPlanejadas } from '../../componentes/ViagensPlanejadas'
+import { FilaDesejos } from '../../componentes/FilaDesejos'
 
 const VOLTA: { v: VoltaDe; nome: string; ajuda: string }[] = [
   { v: 'nada', nome: 'Não volta', ajuda: 'O dinheiro sai e pronto (viagem, presente, reforma).' },
@@ -63,6 +64,8 @@ export function desejoDoMotor(d: NovoDesejo, id = 'novo', dono = ''): Desejo {
     volta_certa: d.volta_de === 'contrato' ? true : !nada && d.volta_certa,
   }
 }
+
+const daTelaProMotor = (d: DesejoTela) => desejoDoMotor(d, d.id, d.dono_membro)
 
 /** As frases do "cabe?" a partir do que o motor devolveu (até 3 frases curtas, nunca sinal de menos nem vermelho). */
 /** C3 (pacote 2): a resposta em 1 palavra, antes da conta. Os 4 casos do motor, sem inventar um 5º. */
@@ -617,6 +620,9 @@ export function Desejos() {
                 Tentar novamente
               </button>
             </p>
+          )}
+          {casal && lista && ent?.entrada && saidaF?.modo !== 'renda' && (
+            <FilaDesejos lista={lista} entrada={ent.entrada} noMotor={daTelaProMotor} />
           )}
           {lista === null ? null : !lista.length ? (
             !falha &&

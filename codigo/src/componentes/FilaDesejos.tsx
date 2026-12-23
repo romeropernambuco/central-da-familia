@@ -1,0 +1,136 @@
+// Fila do casal: a ordem dos desejos e o mês em que cada um cabe, contando os que estão na frente (dono, 23/12/2026).
+// A conta mora em lib/filaDesejos.ts. Aqui só se mostra o resultado e se guarda a ordem.
+import { useMemo, useState } from 'react'
+import { ArrowDown, ArrowUp } from 'lucide-react'
+import type { DesejoTela } from '../api/tipos'
+import { useOlhoApp } from '../app/contexto'
+import { useConfig } from '../app/useConfig'
+import { Icone } from './Icone'
+import { mesAno } from './Linha2028'
+import { calcularFila, moverNaFila, ordenarFila, type LugarNaFila } from '../lib/filaDesejos'
+import { reais } from '../lib/formato'
+import type { Desejo, FuturoEntrada } from '../lib/futuro'
+import { textoPrivado } from '../lib/olho'
+
+const NENHUMA: string[] = []
+
+/** As frases de um lugar na fila, sempre dizendo o mês e o efeito em 2029. */
+export function frasesDaFila(l: LugarNaFila, queria: string): { mes: string; efeito: string } {
+  const mes =
+    l.mes === null
+      ? 'Não cabe até 12/2028 com os que estão na frente.'
+      : l.apertado
+        ? `O caixa já está apertado, mesmo sem ele. Marcado para ${mesAno(l.mes)}.`
+        : l.depois
+          ? `Cabe em ${mesAno(l.mes)}. Você queria em ${mesAno(queria)}.`
+          : `Cabe em ${mesAno(l.mes)}, no mês que você queria.`
+  const efeito =
+    l.tira === null
+      ? 'Hoje o rendimento não repõe a inflação.'
+      : l.tira > 0
+        ? `Tira ${reais(l.tira / 100)} por mês de 2029.`
+        : l.tira < 0
+          ? `Soma ${reais(-l.tira / 100)} por mês em 2029.`
+          : 'Não muda 2029.'
+  return { mes, efeito }
+}
+
+export function FilaDesejos({
+  lista,
+  entrada,
+  noMotor,
+}: {
+  lista: DesejoTela[]
+  entrada: FuturoEntrada
+  noMotor: (d: DesejoTela) => Desejo
+}) {
+  const { oculto } = useOlhoApp()
+  const [guardada, salvar, falha, lido] = useConfig<unknown>('desejos_ordem', NENHUMA)
+  const [gravando, setGravando] = useState(false)
+  const [movido, setMovido] = useState('')
+  const fila = useMemo(() => {
+    const pendentes = lista.filter(d => d.situacao === 'pensando' || d.situacao === 'combinado')
+    const ordem = ordenarFila(
+      pendentes.map(d => d.id),
+      guardada,
+    )
+    return ordem.map(id => pendentes.find(d => d.id === id)!)
+  }, [lista, guardada])
+  const lugares = useMemo(() => {
+    try {
+      return calcularFila(entrada, fila.map(noMotor))
+    } catch {
+      return null
+    }
+  }, [entrada, fila, noMotor])
+  if (fila.length < 2) return null
+  // lê a posição da fila de verdade: outro aparelho pode ter mudado a ordem ao mesmo tempo
+  const lugar = fila.findIndex(d => d.id === movido)
+  const aviso = lugar < 0 ? '' : `${fila[lugar].nome} está em ${lugar + 1}º lugar.`
+
+  async function mover(d: DesejoTela, passo: -1 | 1) {
+    const antes = fila.map(x => x.id)
+    const nova = moverNaFila(antes, d.id, passo)
+    if (gravando || nova === antes) return
+    setGravando(true)
+    const ok = await salvar(nova)
+    setGravando(false)
+    setMovido(ok ? d.id : '')
+  }
+
+  return (
+    <div className="desejo-fila" role="group" aria-labelledby="dFila">
+      <h3 id="dFila">Fila do casal</h3>
+      <p className="sub">Quem está na frente usa o dinheiro primeiro. Mude a ordem e veja o mês de cada um.</p>
+      {falha ? (
+        <p role="alert">Não foi possível buscar a ordem da fila. {falha}</p>
+      ) : !lido ? (
+        <p role="status">Buscando a fila…</p>
+      ) : (
+        <ol>
+          {fila.map((d, i) => {
+            const f = lugares && frasesDaFila(lugares[i], d.mes)
+            const botao = (passo: -1 | 1) => {
+              const ponta = passo < 0 ? i === 0 : i === fila.length - 1
+              return (
+                <button
+                  type="button"
+                  aria-disabled={ponta || gravando}
+                  aria-label={textoPrivado(`${passo < 0 ? 'Subir' : 'Descer'} ${d.nome}`)}
+                  onClick={() => mover(d, passo)}
+                >
+                  <Icone desenho={passo < 0 ? ArrowUp : ArrowDown} aria-hidden="true" />
+                </button>
+              )
+            }
+            return (
+              <li key={d.id}>
+                <span className="desejo-lugar">{i + 1}º</span>
+                <span className="desejo-fila-texto">
+                  <b>{textoPrivado(d.nome)}</b>
+                  {oculto ? (
+                    <small>Resultado escondido.</small>
+                  ) : f ? (
+                    <>
+                      <small>{textoPrivado(f.mes)}</small>
+                      <small>{textoPrivado(f.efeito)}</small>
+                    </>
+                  ) : (
+                    <small>Não foi possível fazer a conta com esses números.</small>
+                  )}
+                </span>
+                <span className="desejo-setas">
+                  {botao(-1)}
+                  {botao(1)}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+      <p className="desejo-fila-aviso" role="status">
+        {textoPrivado(aviso)}
+      </p>
+    </div>
+  )
+}
