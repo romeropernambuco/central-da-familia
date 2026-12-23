@@ -199,7 +199,7 @@ function partesDoCorte(
 }
 
 /** Meses em que a linha fica devendo pro caixa: do mês abaixo do piso até o mês antes de quitar (ou o fim da linha). */
-function mesesDevendo(linha: LinhaMes[]): Set<Mes> {
+export function mesesDevendo(linha: LinhaMes[]): Set<Mes> {
   const out = new Set<Mes>()
   if (!linha.length) return out
   const fim = linha[linha.length - 1].mes
