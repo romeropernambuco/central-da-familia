@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planejamento: mesa de decisões</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .mesa { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) {
+    .mesa { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; }
+    #cDecisoes { grid-column: 1; grid-row: 1 / span 3; }
+    #cResultado, #cPerguntas, #cGrafico { grid-column: 2; }
+  }
+  .decisao { display: grid; gap: 8px; padding-top: 14px; border: 0; border-top: 1px solid var(--rule); margin: 0; padding-inline: 0; padding-bottom: 0; min-width: 0; }
+  .decisao legend { float: left; width: 100%; padding: 0; font-weight: 700; }
+  .decisao legend + * { clear: both; }
+  .opcoes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+  .opcao { display: flex; flex-direction: column; gap: 4px; text-align: left; min-height: 44px; padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--surface); cursor: pointer; line-height: 1.3; }
+  .opcao small { font-size: 14px; color: var(--muted); }
+  .opcao .efeito { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 700; }
+  .opcao[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+  .opcao[aria-pressed='true'] small { color: var(--ink-2); }
+  .bom { color: var(--accent); } .talvez, .opcao[aria-pressed='true'] .talvez { color: var(--warn-ink); } .ruim { color: var(--error); } .neutro { color: var(--muted); }
+  .opcao[aria-pressed='true'] .bom { color: var(--accent-ink); }
+  @media (max-width: 600px) { .tres { grid-auto-flow: row; } }
+  #resultado .chip { display: inline-block; border-radius: 16px; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fonte { font-size: 14px; color: var(--ink-2); display: grid; gap: 4px; }
+  #barra { position: fixed; inset: auto 0 0 0; background: var(--ink); color: #fff; padding: 12px 16px; font-weight: 600; display: flex; justify-content: space-between; gap: 12px; }
+  @media (min-width: 900px) { #barra { display: none !important; } }
+  @media (max-width: 899px) { main { padding-bottom: 72px; } }
+  summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <h1>Planejamento</h1>
+    <span class="chip exemplo">Exemplo: dados inventados</span>
+    <button class="btn" type="button" id="olho" aria-pressed="false">Esconder valores</button>
+  </header>
+
+  <div class="mesa">
+    <section class="card" id="cResultado" aria-labelledby="tResultado" aria-live="polite">
+      <h2 id="tResultado">Com as escolhas marcadas, em 2029</h2>
+      <div id="resultado"></div>
+      <div class="acoes">
+        <button class="btn primary" type="button" id="ok">Dar ok nas escolhas</button>
+        <button class="btn" type="button" id="voltar">Voltar ao plano oficial</button>
+      </div>
+      <div id="combinado" hidden></div>
+    </section>
+
+    <section class="card" id="cDecisoes" aria-labelledby="tDecisoes">
+      <h2 id="tDecisoes">O que Ana e Bruno podem decidir</h2>
+      <p class="sub">Toque nos caminhos e veja 2029 mudar. É um rascunho: o plano oficial fica igual.</p>
+      <div id="decisoes" style="display:grid;gap:14px"></div>
+    </section>
+
+    <section class="card" id="cPerguntas" aria-labelledby="tPerguntas">
+      <h2 id="tPerguntas">Pergunte à Central</h2>
+      <div class="perguntas">
+        <button class="btn" type="button" data-p="todas" aria-pressed="false">E se escolhermos todas?</button>
+        <button class="btn" type="button" data-p="quitar" aria-pressed="false">Quitar ou deixar rendendo?</button>
+        <button class="btn" type="button" data-p="viajar" aria-pressed="false">Dá para viajar e ainda melhorar 2029?</button>
+      </div>
+      <div id="resposta" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="card" id="cGrafico" aria-labelledby="tGrafico">
+      <h2 id="tGrafico">As escolhas deixam mais ou menos dinheiro guardado?</h2>
+      <p class="resposta" id="fraseGrafico"></p>
+      <div id="grafico"></div>
+      <details>
+        <summary>De onde vem cada número</summary>
+        <div class="fonte">
+          <p><b>Fato:</b> parcelas, valor para quitar e saldo da conta, como estão no cadastro do exemplo.</p>
+          <p><b>Estimativa:</b> rendimento, inflação, preço da venda, custo do segundo carro e da viagem.</p>
+          <p><b>Conta:</b> a mesma do “Rumo a 2029”, com a margem de segurança. Valores de janeiro de 2029.</p>
+          <p>Dinheiro que entra uma vez conta só no mês em que entra. Renda de empresa não entra aqui.</p>
+        </div>
+      </details>
+    </section>
+  </div>
+</main>
+<div id="barra" hidden></div>
+
+<script src="motor.js"></script>
+<script>
+  const $ = id => document.getElementById(id)
+  const NOMES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+  const mesCurto = m => NOMES[Number(m.slice(5)) - 1] + '/' + m.slice(0, 4)
+  const meses = n => Array.from({ length: n }, (_, i) => 2027 + Math.floor(i / 12) + '-' + String((i % 12) + 1).padStart(2, '0'))
+
+  // Cadastro inventado das decisões, em centavos.
+  const CARRO = { parcela: 215000, vezes: 23, quitar: 3800000 }
+  const MOVEIS = { parcela: 150000, vezes: 12, quitar: 1800000 }
+  const SEGUNDO = { venda: 4500000, porMes: 120000 }
+  const CURTA = 1800000, COMPLETA = 4000000
+
+  // Plano oficial do exemplo: a família comum mais as duas dívidas. O carro acaba em nov/2028, antes de 2029.
+  const oficial = Central.copia()
+  oficial.dividas = [
+    ...meses(CARRO.vezes).map(mes => ({ mes, valor: CARRO.parcela, de: 'carro' })),
+    ...meses(MOVEIS.vezes).map(mes => ({ mes, valor: MOVEIS.parcela, de: 'moveis' })),
+  ]
+  const quitar = (de, valor) => e => {
+    e.dividas = e.dividas.filter(d => d.de !== de)
+    e.dividas.push({ mes: '2027-01', valor })
+  }
+  const viajar = valor => e => e.desvios.push({ mes: '2027-07', valor, origem: 'viagem' })
+
+  // A primeira opção de cada decisão é o que já está no plano oficial.
+  const DECISOES = [
+    { id: 'segundo', nome: 'Segundo carro', opcoes: [
+      { nome: 'Ficar com ele', nota: d => d(SEGUNDO.porMes) + ' por mês' },
+      { nome: 'Vender em janeiro', frase: 'vender o segundo carro em janeiro', provavel: true, nota: d => 'entra ' + d(SEGUNDO.venda) + ' uma vez', mude: e => {
+        e.parametros.teto_mes -= SEGUNDO.porMes
+        e.parametros.gasto_2029_hoje -= SEGUNDO.porMes
+        e.recebimentos.push({ id: 'venda', dono: 'ana', valor: SEGUNDO.venda, mes_previsto: '2027-01', mes_novo: null, certo: true, recebido: false })
+      } },
+    ] },
+    { id: 'carro', nome: 'Carro financiado', opcoes: [
+      { nome: 'Seguir nas parcelas', nota: d => CARRO.vezes + ' de ' + d(CARRO.parcela) },
+      { nome: 'Quitar em janeiro', nota: d => 'sai ' + d(CARRO.quitar) + ' de uma vez', frase: 'quitar o carro financiado em janeiro', sai: CARRO.quitar, mude: quitar('carro', CARRO.quitar) },
+    ] },
+    { id: 'moveis', nome: 'Móveis sem juros', opcoes: [
+      { nome: 'Seguir nas parcelas', nota: d => MOVEIS.vezes + ' de ' + d(MOVEIS.parcela) },
+      { nome: 'Quitar em janeiro', nota: d => 'sai ' + d(MOVEIS.quitar) + ', sem desconto', frase: 'quitar os móveis em janeiro', sai: MOVEIS.quitar, mude: quitar('moveis', MOVEIS.quitar) },
+    ] },
+    { id: 'viagem', nome: 'Viagem de julho de 2027', opcoes: [
+      { nome: 'Não ir', nota: () => 'fica para depois' },
+      { nome: 'Curta', nota: d => 'sai ' + d(CURTA) + ' de uma vez', sai: CURTA, mude: viajar(CURTA) },
+      { nome: 'Completa', nota: d => 'sai ' + d(COMPLETA) + ' de uma vez', sai: COMPLETA, mude: viajar(COMPLETA) },
+    ] },
+  ]
+  const NADA = { segundo: 0, carro: 0, moveis: 0, viagem: 0 }
+
+  // Toda conta de 2029 é do motor. falta > 0 quer dizer que falta dinheiro por mês, já com a margem.
+  const memoria = {}
+  function conta(escolha) {
+    const chave = DECISOES.map(d => escolha[d.id]).join()
+    if (memoria[chave]) return memoria[chave]
+    const e = JSON.parse(JSON.stringify(oficial))
+    DECISOES.forEach(d => d.opcoes[escolha[d.id]].mude?.(e))
+    const r = Central.rumo(e)
+    return (memoria[chave] = { falta: r.falta_com_margem, cobre: r.cobre_pct, linha: r.saida.linha })
+  }
+  const base = conta(NADA)
+  const melhora = escolha => base.falta - conta(escolha).falta
+  const temProvavel = escolha => DECISOES.some(d => d.opcoes[escolha[d.id]].provavel)
+  const saiDeUmaVez = escolha => DECISOES.reduce((s, d) => s + (d.opcoes[escolha[d.id]].sai || 0), 0)
+
+  let escolha = { ...NADA, segundo: 1, carro: 1 }
+  let pergunta = null, oculto = false, comOk = false
+
+  const din = v => (oculto ? 'R$ •••' : Central.reais(Math.abs(v)).replace(' ', '\u00a0'))
+  const pct = v => (oculto ? '••%' : (Math.floor(v * 10) / 10).toLocaleString('pt-BR') + '%')
+  const taxa = v => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%'
+  const estado = falta => (oculto ? din(0) : (falta > 0 ? 'Faltam ' : 'Sobram ') + din(falta))
+  const inteiro = v => Math.round(v / 100)
+  function selo(v, o) {
+    if (oculto) return '<span class="efeito neutro">2029: •••</span>'
+    if (!inteiro(v)) return '<span class="efeito neutro">2029: não muda</span>'
+    return `<span class="efeito ${v <= 0 ? 'ruim' : o.provavel ? 'talvez' : 'bom'}">2029: ${v > 0 ? '+' : '−'}${din(v)} por mês${o.provavel ? ', se vender' : ''}</span>`
+  }
+  const mudou = v => (inteiro(v) === 0 ? 'fica igual' : (v > 0 ? 'melhora ' : 'piora ') + din(v) + ' por mês')
+
+  function desenharDecisoes() {
+    $('decisoes').innerHTML = DECISOES.map(d => `
+      <fieldset class="decisao"><legend>${d.nome}</legend>
+        <div class="opcoes ${d.opcoes.length > 2 ? 'tres' : ''}">${d.opcoes.map((o, i) => `
+          <button type="button" class="opcao" data-d="${d.id}" data-o="${i}" aria-pressed="${escolha[d.id] === i}">
+            <b>${o.nome}</b><small>${o.nota(din)}</small>
+            ${i ? selo(melhora({ ...NADA, [d.id]: i }), o) : '<span class="efeito neutro">Plano oficial</span>'}
+          </button>`).join('')}</div>
+      </fieldset>`).join('')
+  }
+
+  function desenharResultado() {
+    const r = conta(escolha), v = melhora(escolha), sai = saiDeUmaVez(escolha), naConta = oficial.saldo_caixa
+    const igual = DECISOES.every(d => !escolha[d.id])
+    const classe = oculto ? '' : inteiro(v) > 0 ? (temProvavel(escolha) ? 'extra' : 'certo') : inteiro(v) < 0 ? 'sai' : ''
+    const frase = oculto ? 'Valores escondidos.' : igual ? 'Este é o plano oficial.' : `2029 ${mudou(v)}${temProvavel(escolha) ? ', se vender o carro' : ''}`
+    $('resultado').innerHTML = `
+      <p class="numero">${estado(r.falta)}</p>
+      <p class="sub">por mês, com margem de segurança. No plano oficial: ${oculto ? din(0) : estado(base.falta).toLowerCase().replace('r$', 'R$')}.</p>
+      <p style="margin:12px 0"><span class="chip ${classe}">${frase}</span></p>
+      <div class="linha"><span>Quanto a renda cobre</span><b>${pct(base.cobre)} → ${pct(r.cobre)}</b></div>
+      <div class="linha"><span>Sai de uma vez</span><b>${din(sai)}</b></div>
+      ${!oculto && sai > naConta ? `<p class="aviso extra">Na conta há ${din(naConta)}. Pelo menos ${din(sai - naConta)} teriam que sair das aplicações.</p>` : ''}`
+    $('barra').innerHTML = `<span>2029: ${estado(r.falta)}</span><span>${oculto ? '•••' : igual ? 'plano oficial' : mudou(v)}</span>`
+    $('ok').hidden = igual || comOk
+    $('voltar').hidden = igual
+    $('combinado').hidden = !comOk
+    if (comOk)
+      $('combinado').innerHTML = `
+        <h3>Combinado neste exemplo</h3>
+        ${DECISOES.filter(d => escolha[d.id]).map(d => `
+          <div class="linha"><span><b>${d.nome}</b>: ${d.opcoes[escolha[d.id]].nome.toLowerCase()}<br>
+            <span class="sub">Realizado: falta informar</span></span>
+            ${selo(melhora({ ...NADA, [d.id]: escolha[d.id] }), d.opcoes[escolha[d.id]])}</div>`).join('')}
+        <p class="sub">Quando acontecer, a Central compara o previsto com o realizado, em %. Aqui nada foi gravado.</p>`
+  }
+
+  function desenharGrafico() {
+    if (oculto) {
+      $('fraseGrafico').textContent = 'Gráfico e valores escondidos.'
+      $('grafico').innerHTML = ''
+      return
+    }
+    const linha = conta(escolha).linha
+    const pontos = linha.map((l, i) => ({ mes: l.mes, v: l.saldo_final - base.linha[i].saldo_final }))
+    const fim = pontos[pontos.length - 1]
+    const baixo = pontos.reduce((a, p) => (p.v < a.v ? p : a))
+    if (DECISOES.every(d => !escolha[d.id])) {
+      $('fraseGrafico').textContent = 'Nada muda: só o plano oficial está marcado.'
+      $('grafico').innerHTML = ''
+      return
+    }
+    const lado = v => din(v) + (v >= 0 ? ' a mais' : ' a menos')
+    // último mês negativo: depois dele as escolhas passam o plano oficial e não voltam atrás
+    const ultimoRuim = pontos.map(p => p.v < 0).lastIndexOf(true)
+    $('fraseGrafico').textContent =
+      baixo.v < 0 && fim.v >= 0
+        ? `Primeiro fica menos: até ${din(baixo.v)} em ${mesCurto(baixo.mes)}. Passa o plano oficial em ${mesCurto(pontos[ultimoRuim + 1].mes)} e chega a 2029 com ${lado(fim.v)}.`
+        : `${fim.v >= 0 ? 'Mais' : 'Menos'}: a família chega a 2029 com ${lado(fim.v)}.`
+
+    const L = Math.max(260, Math.round($('grafico').clientWidth)), A = 210, cima = 28, base0 = fim.v < 0 ? 46 : 30
+    const max = Math.max(0, ...pontos.map(p => p.v)), min = Math.min(0, ...pontos.map(p => p.v)), faixa = max - min || 1
+    const x = i => 4 + (i * (L - 12)) / (pontos.length - 1)
+    const y = v => cima + ((max - v) / faixa) * (A - cima - base0)
+    const curva = pontos.map((p, i) => `${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ')
+    const area = `4,${y(0)} ${curva} ${x(pontos.length - 1)},${y(0)}`
+    const cor = fim.v < 0 ? 'var(--error)' : temProvavel(escolha) ? 'var(--warn)' : 'var(--accent)'
+    const rotuloBaixo = max - min > 0 && y(0) > A - base0 - 22 ? y(0) - 6 : y(0) + 16
+    $('grafico').innerHTML = `
+      <svg viewBox="0 0 ${L} ${A}" role="img" aria-label="Diferença do dinheiro guardado contra o plano oficial, mês a mês. ${$('fraseGrafico').textContent}" font-size="13">
+        <defs><clipPath id="acima"><rect x="0" y="0" width="${L}" height="${y(0)}"/></clipPath>
+        <clipPath id="abaixo"><rect x="0" y="${y(0)}" width="${L}" height="${A}"/></clipPath></defs>
+        <polygon points="${area}" fill="${temProvavel(escolha) ? 'var(--warn-soft)' : 'var(--accent-soft)'}" clip-path="url(#acima)"/>
+        <polygon points="${area}" fill="var(--error-soft)" clip-path="url(#abaixo)"/>
+        <line x1="0" x2="${L}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-dasharray="4 4"/>
+        <text x="${L - 4}" y="${rotuloBaixo}" text-anchor="end" fill="var(--muted)">plano oficial</text>
+        <polyline points="${curva}" fill="none" stroke="${cor}" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="${x(pontos.length - 1)}" cy="${y(fim.v)}" r="4" fill="${cor}"/>
+        <text x="${L - 4}" y="${fim.v >= 0 ? y(fim.v) - 10 : y(fim.v) + 18}" text-anchor="end" font-weight="700" fill="${cor}">${lado(fim.v)}</text>
+        <text x="4" y="${A - 4}" fill="var(--muted)">${mesCurto(pontos[0].mes)}</text>
+        <text x="${L - 4}" y="${A - 4}" text-anchor="end" fill="var(--muted)">${mesCurto(fim.mes)}</text>
+      </svg>`
+  }
+
+  // Juros por mês que a dívida cobra: a taxa que iguala as parcelas ao valor para quitar hoje.
+  function jurosDaDivida(d) {
+    if (d.parcela * d.vezes <= d.quitar) return 0
+    let a = 0, b = 0.2
+    for (let i = 0; i < 60; i++) {
+      const r = (a + b) / 2
+      if (d.parcela * ((1 - (1 + r) ** -d.vezes) / r) > d.quitar) a = r
+      else b = r
+    }
+    return a
+  }
+
+  const PERGUNTAS = {
+    todas: {
+      marcar: () => ({ segundo: 1, carro: 1, moveis: 1, viagem: 2 }),
+      texto: () => {
+        const e = PERGUNTAS.todas.marcar(), r = conta(e), v = melhora(e)
+        return [`2029 ${mudou(v)}. ${r.falta > 0 ? 'Ainda faltam' : 'Sobram'} ${din(r.falta)} por mês.`,
+          `Sai ${din(saiDeUmaVez(e))} de uma vez: dívidas quitadas e viagem completa. A venda do carro só ajuda quando o dinheiro entrar.`,
+          'o valor das dívidas.', 'o preço da venda, o custo da viagem e o rendimento.']
+      },
+    },
+    quitar: {
+      marcar: () => ({ ...escolha, carro: 1, moveis: 0 }),
+      texto: () => {
+        const c = melhora({ ...NADA, carro: 1 }), m = melhora({ ...NADA, moveis: 1 })
+        const mes = base.linha[0], rende = mes.rendimento / mes.saldo_inicial
+        const melhor = v => (v > 0 ? 'quitar' : 'deixar rendendo e seguir nas parcelas')
+        return [`Carro: melhor ${melhor(c)}. Móveis: melhor ${melhor(m)}.`,
+          `O carro cobra cerca de ${taxa(jurosDaDivida(CARRO))} ao mês. O guardado rende cerca de ${taxa(rende)}. Os móveis cobram ${taxa(jurosDaDivida(MOVEIS))}. Em 2029, quitar o carro dá ${din(c)} a mais por mês${c < 10000 ? ': ajuda, mas pouco' : ''}.`,
+          'as parcelas e o valor para quitar.', 'o rendimento do guardado, já sem o imposto.']
+      },
+    },
+    viajar: {
+      // procura o menor número de outras mudanças que paga a viagem completa; se não achar, tenta a curta
+      marcar: () => {
+        const outras = [1, 2, 3, 4, 5, 6, 7].map(n => ({ segundo: n & 1, carro: (n >> 1) & 1, moveis: (n >> 2) & 1 }))
+        const quantas = e => e.segundo + e.carro + e.moveis
+        for (const viagem of [2, 1]) {
+          const boas = outras.map(e => ({ ...e, viagem })).filter(e => melhora(e) > 0)
+          if (boas.length) return boas.sort((a, b) => quantas(a) - quantas(b) || melhora(b) - melhora(a))[0]
+        }
+        return { ...NADA, viagem: 1 }
+      },
+      texto: () => {
+        const e = PERGUNTAS.viajar.marcar(), v = melhora(e)
+        const nomes = DECISOES.filter(d => d.id !== 'viagem' && e[d.id]).map(d => d.opcoes[1].frase)
+        const custo = -melhora({ ...NADA, viagem: e.viagem })
+        if (v <= 0) return ['Não com estas decisões.', `A viagem curta tira ${din(custo)} por mês de 2029.`, 'as parcelas.', 'o custo da viagem.']
+        return [`Sim, a viagem ${e.viagem === 2 ? 'completa' : 'curta'}. Basta uma troca: ${nomes.join(' e ')}.`.replace('Basta uma troca', nomes.length > 1 ? 'Com estas trocas' : 'Basta uma troca'),
+          `A viagem tira ${din(custo)} por mês de 2029. Com a troca, 2029 ainda ${mudou(v)}${temProvavel(e) ? ', se o carro for vendido' : ''}.`,
+          'as dívidas e os aluguéis do cadastro.', 'o preço da venda, o custo do carro por mês e o da viagem.']
+      },
+    },
+  }
+
+  function desenharResposta() {
+    document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === pergunta))
+    $('resposta').hidden = !pergunta
+    if (!pergunta) return
+    if (oculto) { $('resposta').innerHTML = '<p class="resposta">Mostre os valores para ver a resposta.</p>'; return }
+    const [curta, porque, fato, estimativa] = PERGUNTAS[pergunta].texto()
+    $('resposta').innerHTML = `<div style="display:grid;gap:8px"><p class="resposta">${curta}</p><p>${porque}</p>
+      <div class="fonte"><p><b>Fato:</b> ${fato}</p><p><b>Estimativa:</b> ${estimativa}</p><p><b>De onde veio:</b> cadastro do exemplo e a conta oficial de 2029.</p></div>
+      <p class="sub">Já marquei esse caminho no rascunho.</p></div>`
+  }
+
+  function desenhar() { desenharDecisoes(); desenharResultado(); desenharResposta(); desenharGrafico() }
+
+  $('decisoes').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-d]')
+    if (!b) return
+    escolha = { ...escolha, [b.dataset.d]: Number(b.dataset.o) }
+    pergunta = null; comOk = false
+    desenhar()
+    document.querySelector(`[data-d="${b.dataset.d}"][data-o="${b.dataset.o}"]`).focus({ preventScroll: true })
+  })
+  document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+    pergunta = b.dataset.p; comOk = false
+    escolha = PERGUNTAS[pergunta].marcar()
+    desenhar()
+  }))
+  $('voltar').addEventListener('click', () => { escolha = { ...NADA }; pergunta = null; comOk = false; desenhar() })
+  $('ok').addEventListener('click', () => { comOk = true; desenhar() })
+  $('olho').addEventListener('click', () => {
+    oculto = !oculto
+    $('olho').textContent = oculto ? 'Mostrar valores' : 'Esconder valores'
+    $('olho').setAttribute('aria-pressed', oculto)
+    desenhar()
+  })
+  new IntersectionObserver(([x]) => { $('barra').hidden = x.isIntersecting }).observe($('resultado'))
+  addEventListener('resize', desenharGrafico)
+  desenhar()
+</script>
+</body>
+</html>

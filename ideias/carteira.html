@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carteira: de quem é cada real</title>
+<link rel="stylesheet" href="estilo.css">
+<script src="motor.js"></script>
+<style>
+  .dois { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: flex-end; }
+  .dois .menor { font-size: 26px; line-height: 40px; font-weight: 600; }
+  .verde { color: var(--accent); }
+  .barra { display: flex; gap: 2px; height: 48px; border-radius: var(--r-md); overflow: hidden; }
+  .barra > i { position: relative; min-width: 3px; }
+  .barra > i > b { position: absolute; inset: 0 0 0 auto; border-left: 2px solid #fff;
+    background: repeating-linear-gradient(45deg, #fff 0 4px, transparent 4px 8px); }
+  .t-fatura { background: #a32d35; } .t-contas { background: #cf7b80; } .t-dia { background: #62615d; }
+  .t-reserva { background: #064e3a; } .t-viagem { background: #6fae97; } .t-2029 { background: #3a7f69; }
+  .t-duvida { background: #e2a13c; } .t-livre { background: #12a378; }
+  .faixa { border-top: 1px solid var(--rule); }
+  .faixa summary { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto 10px; gap: 10px; align-items: center;
+    min-height: 48px; padding: 4px 0; cursor: pointer; list-style: none; }
+  .faixa summary::-webkit-details-marker { display: none; }
+  .faixa summary::after { content: '›'; font-size: 20px; color: var(--muted); }
+  .faixa[open] summary::after { transform: rotate(90deg); }
+  .faixa summary > i { width: 14px; height: 14px; border-radius: 4px; }
+  .faixa summary small { display: block; font-size: 14px; line-height: 18px; color: var(--muted); }
+  .faixa summary strong { text-align: right; white-space: nowrap; }
+  .faixa summary em { display: block; font-style: normal; font-size: 14px; line-height: 18px; color: var(--error); }
+  .faixa p { padding: 0 0 12px 24px; }
+  .faixas { display: block; }
+  .botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .aviso { display: grid; gap: 10px; }
+  .col { display: grid; gap: 16px; }
+  .par { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .par > div { background: var(--sunken); border-radius: var(--r-md); padding: 12px; }
+  .par strong { display: block; font-size: 20px; line-height: 28px; }
+  .resp { display: grid; gap: 8px; }
+  .resp:empty { display: none; }
+  @media (max-width: 480px) { .topo h1 { flex: 1 1 0; } .topo .chip { order: 3; } }
+  .origem summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+  .origem ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <h1>Carteira</h1>
+    <span class="chip exemplo">Exemplo: dados inventados</span>
+    <button class="btn" id="olho" type="button" aria-pressed="false">Esconder valores</button>
+  </header>
+
+  <div class="grade">
+    <section class="card" id="mapa" aria-labelledby="tMapa"></section>
+    <div class="col">
+      <section class="card" aria-labelledby="tGasto">
+        <h2 id="tGasto">E se eu gastar à vista agora?</h2>
+        <div id="controle">
+          <label for="gasto">Valor da compra: <strong id="gastoTxt"></strong></label>
+          <input id="gasto" type="range" min="0" max="1500000" step="10000" value="0">
+        </div>
+        <div id="resultado" class="resp" aria-live="polite"></div>
+      </section>
+      <section class="card" aria-labelledby="tDono">
+        <h2 id="tDono">Dar um dono ao dinheiro livre</h2>
+        <div id="dono" class="resp" aria-live="polite"></div>
+      </section>
+      <section class="card" aria-labelledby="tPerg">
+        <h2 id="tPerg">Perguntas prontas</h2>
+        <div class="perguntas" id="botoesPerg">
+          <button class="btn" type="button" id="p-atraso" data-perg="atraso">Se o salário atrasar, até quando a conta aguenta?</button>
+          <button class="btn" type="button" id="p-menor" data-perg="menor">Qual é a menor mudança com o maior resultado?</button>
+          <button class="btn" type="button" id="p-engano" data-perg="engano">O que faz 2029 parecer melhor do que é?</button>
+        </div>
+        <div id="resposta" class="resp" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card">
+    <details class="origem">
+      <summary>De onde veio cada número</summary>
+      <ul id="origem" class="sub"></ul>
+    </details>
+    <p class="sub">Este mapa entra no começo da Carteira. Cartões e Investimentos continuam como estão. Só Ana e Bruno veem esta tela; Duda nunca vê dinheiro.</p>
+  </section>
+</main>
+
+<script>
+// Tudo em centavos. A conta de 2029 é sempre a de motor.js.
+const HOJE = '2026-12-23', SALARIO = '2027-01-05'
+const CONTAS = [
+  { nome: 'Conta da Ana', valor: 2600000, em: '18/12' },
+  { nome: 'Conta do Bruno', valor: 1400000, em: '22/12' },
+  { nome: 'Conta digital do Bruno', valor: null },
+]
+const DUVIDA = 500000 // guardado em 20/12, depois do saldo de 18/12
+const POR_DIA = 30000
+const SAIDAS = [
+  { grupo: 'fatura', nome: 'Cartão Azul', dia: '2026-12-28', valor: 740000, nota: 'fatura fechada' },
+  { grupo: 'fatura', nome: 'Cartão Verde', dia: '2027-01-10', valor: 520000, nota: 'fatura ainda aberta, pode crescer' },
+  { grupo: 'contas', nome: 'Matrícula da Lia', dia: '2027-01-08', valor: 550000, nota: 'valor inteiro separado' },
+]
+const IPTU = 300000, RESERVA = 600000, VIAGEM = 260000
+const NOMES = { reserva: 'da reserva', viagem: 'da viagem', 2029: 'de 2029' }
+
+const est = { oculto: false, duvida: null, donos: [], gasto: 0, perg: null }
+const $ = id => document.getElementById(id)
+const R = c => (est.oculto ? '••••' : Central.reais(c))
+const br = iso => iso.slice(8) + '/' + iso.slice(5, 7)
+const soma = l => l.reduce((s, x) => s + x, 0)
+const maisDias = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10)
+const dias = Math.round((Date.parse(SALARIO) - Date.parse(HOJE)) / 864e5)
+
+const naConta = () => soma(CONTAS.map(c => c.valor || 0)) - (est.duvida === 'saiu' ? DUVIDA : 0)
+const dado = d => soma(est.donos.filter(x => x.para === d).map(x => x.valor))
+const doGrupo = g => SAIDAS.filter(s => s.grupo === g)
+const lista = g => doGrupo(g).map(s => `${s.nome}, ${br(s.dia)}: ${R(s.valor)} (${s.nota}).`).join(' ')
+
+function faixas() {
+  const f = [
+    { id: 'fatura', nome: 'Faturas que vão sair', quando: '28/12 e 10/01', valor: soma(doGrupo('fatura').map(s => s.valor)),
+      fonte: `Fato. ${lista('fatura')} Vem de Cartões.` },
+    { id: 'contas', nome: 'Contas com data', quando: '08/01 e 10/02', valor: soma(doGrupo('contas').map(s => s.valor)) + IPTU,
+      fonte: `Fato. ${lista('contas')} IPTU, 10/02: ${R(IPTU)} já separados. Vem de Contas do ano.` },
+    { id: 'dia', nome: 'Dia a dia', quando: `até o salário, em ${br(SALARIO)}`, valor: POR_DIA * dias,
+      fonte: `Estimativa. ${dias} dias de ${R(POR_DIA)}, a média do que sai no Pix e em dinheiro. Vem de Gastos.` },
+    { id: 'reserva', nome: 'Reserva', quando: 'só para emergência', valor: RESERVA + dado('reserva'),
+      fonte: 'Fato. É o combinado da família. Vem do Orçamento.' },
+    { id: 'viagem', nome: 'Viagem', quando: 'julho de 2027', valor: VIAGEM + dado('viagem'),
+      fonte: 'Estimativa. É a parte que já deveria estar separada. Vem de Viagens.' },
+  ]
+  if (dado('2029')) f.push({ id: '2029', nome: '2029', quando: 'falta guardar', valor: dado('2029'), fonte: 'Escolha feita aqui, nesta simulação.' })
+  if (!est.duvida) f.push({ id: 'duvida', nome: 'Em dúvida', quando: 'pode já ter saído', valor: DUVIDA,
+    fonte: 'Guardado em 20/12, depois da última conferência da conta. O app não sabe de qual conta saiu.' })
+  f.push({ id: 'livre', nome: 'Livre', quando: 'sem dono', valor: naConta() - soma(f.map(x => x.valor)), fonte: 'É o que sobra da conta depois de todas as partes acima.' })
+  return f
+}
+
+/** De onde a compra tira: primeiro o livre, por último o que tem data para sair. O dinheiro em dúvida nunca paga. */
+function comer(valor) {
+  const f = faixas(), tira = {}
+  let falta = valor
+  for (const id of ['livre', '2029', 'viagem', 'reserva', 'dia', 'contas', 'fatura']) {
+    const x = f.find(y => y.id === id)
+    if (!x || falta <= 0) continue
+    const t = Math.min(x.valor, falta)
+    if (t > 0) tira[id] = t
+    falta -= t
+  }
+  return tira
+}
+
+const base = () => { const e = Central.copia(); e.saldo_caixa = naConta(); return e }
+const perdeUmaVez = v => -Central.efeito2029(e => { e.saldo_caixa -= v }, base()).por_mes
+const perdeTodoMes = v => -Central.efeito2029(e => {
+  for (const ano of [2027, 2028]) for (let m = 1; m <= 12; m++)
+    e.desvios.push({ mes: `${ano}-${String(m).padStart(2, '0')}`, valor: v, origem: 'simulação' })
+}, base()).por_mes
+
+function verMapa() {
+  const abertas = [...document.querySelectorAll('.faixa[open]')].map(d => d.dataset.id)
+  const f = faixas(), livre = f.find(x => x.id === 'livre').valor, tira = est.oculto ? {} : comer(est.gasto)
+  const conta = naConta(), certo = conta - livre - (est.duvida ? 0 : DUVIDA)
+  const frase = livre > 0
+    ? `Quase tudo já tem. ${R(certo)} já têm destino e só ${R(livre)} estão livres.`
+    : `Sim. ${est.duvida ? 'Tudo o que está na conta' : 'Tudo o que é certo'} já tem um destino.`
+  $('mapa').innerHTML = `
+    <h2 id="tMapa">O dinheiro da conta já tem dono?</h2>
+    <div class="dois">
+      <div><span class="sub">Tenho na conta</span><div class="menor">${R(conta)}</div></div>
+      <div><span class="sub">Livre para algo novo</span><div class="numero verde" id="livre">${R(livre)}</div></div>
+    </div>
+    ${est.oculto ? '<p class="sub">Gráfico escondido.</p>' : `
+    <div class="barra" role="img" aria-label="${f.map(x => x.nome + ' ' + R(x.valor)).join(', ')}">
+      ${f.filter(x => x.valor > 0).map(x => `<i class="t-${x.id}" style="flex:${x.valor} 1 0">${tira[x.id] ? `<b style="width:${tira[x.id] / x.valor * 100}%"></b>` : ''}</i>`).join('')}
+    </div>`}
+    <p class="resposta">${est.oculto ? 'Mostre os valores para ver a resposta.' : frase}</p>
+    ${verDuvida()}
+    <div class="faixas">
+      ${f.map(x => `<details class="faixa" data-id="${x.id}" ${abertas.includes(x.id) ? 'open' : ''}>
+        <summary><i class="t-${x.id}"></i><span>${x.nome}<small>${x.quando}</small></span>
+        <strong>${R(x.valor)}${tira[x.id] ? `<em>compra tira ${R(tira[x.id])}</em>` : ''}</strong></summary>
+        <p class="sub">${x.fonte}</p></details>`).join('')}
+    </div>
+    <p class="sub">${!est.oculto && est.gasto ? 'Listras no gráfico: o que a compra simulada tiraria. ' : ''}O salário de ${br(SALARIO)} só conta quando cair.</p>`
+}
+
+function verDuvida() {
+  if (!est.duvida) return `<div class="aviso extra">
+      <p><strong>${R(DUVIDA)} podem estar contados duas vezes.</strong> Ana anotou esse valor na aplicação em 20/12. O saldo da conta dela é de 18/12.</p>
+      <div class="botoes">
+        <button class="btn" type="button" id="d-saiu" data-duvida="saiu">Já saíram da conta</button>
+        <button class="btn" type="button" id="d-ficou" data-duvida="ficou">Vieram de outro lugar</button>
+      </div></div>`
+  const txt = est.duvida === 'saiu'
+    ? `Corrigido: a conta tem ${R(naConta())}. Antes, 2029 parecia ${R(enganoDe2029())} por mês melhor do que é.`
+    : `Certo: os ${R(DUVIDA)} continuam na conta e agora estão livres.`
+  return `<div class="aviso certo"><p>${txt}</p><div class="botoes"><button class="btn" type="button" id="d-volta" data-duvida="">Voltar atrás</button></div></div>`
+}
+const enganoDe2029 = () => -Central.efeito2029(e => { e.saldo_caixa -= DUVIDA }).por_mes
+
+function verGasto() {
+  $('controle').hidden = est.oculto
+  if (est.oculto) $('gasto').removeAttribute('aria-valuetext')
+  $('gastoTxt').textContent = est.oculto ? '' : R(est.gasto)
+  if (est.oculto) { $('resultado').innerHTML = '<p class="sub">Mostre os valores para simular.</p>'; return }
+  $('gasto').setAttribute('aria-valuetext', R(est.gasto))
+  if (!est.gasto) { $('resultado').innerHTML = '<p class="sub">Arraste para ver de onde o dinheiro sairia e o que 2029 perde.</p>'; return }
+  const tira = comer(est.gasto), fora = Object.keys(tira).filter(k => k !== 'livre')
+  const nomes = { viagem: 'da viagem', reserva: 'da reserva', dia: 'do dia a dia', contas: 'das contas com data', fatura: 'das faturas', 2029: 'de 2029' }
+  const cabe = !fora.length
+  // "2029" é chave numérica e viria primeiro: a ordem da frase segue a ordem em que o dinheiro é tirado
+  const partes = ['2029', 'viagem', 'reserva', 'dia', 'contas', 'fatura'].filter(k => fora.includes(k)).map(k => `${R(tira[k])} ${nomes[k]}`)
+  const junta = partes.length > 1 ? partes.slice(0, -1).join(', ') + ' e ' + partes[partes.length - 1] : partes[0]
+  $('resultado').innerHTML = `
+    <p class="aviso ${cabe ? 'certo' : 'sai'}"><strong>${cabe ? 'Cabe no dinheiro livre.' : `Não cabe no livre. Tira ${junta}.`}</strong></p>
+    <p class="sub">O que 2029 perde por mês, se a compra for:</p>
+    <div class="par">
+      <div><span class="sub">uma vez só</span><strong>${R(perdeUmaVez(est.gasto))}</strong></div>
+      <div><span class="sub">todo mês até 2029</span><strong>${R(perdeTodoMes(est.gasto))}</strong></div>
+    </div>
+    <p class="sub">Estimativa, com a conta oficial de 2029.</p>`
+}
+
+function verDono() {
+  const livre = faixas().find(x => x.id === 'livre').valor, ult = est.donos[est.donos.length - 1]
+  const desfazer = '<button class="btn" type="button" id="desfazer" data-desfazer>Desfazer</button>'
+  let h = ''
+  if (ult) h += `<p class="aviso certo"><strong>${R(ult.valor)} agora são ${NOMES[ult.para]}.</strong> ${ult.para === 'viagem'
+    ? `Quando forem gastos, 2029 perde ${R(perdeUmaVez(ult.valor))} por mês.`
+    : 'O plano de 2029 já contava com esse dinheiro. O ganho é não gastar sem perceber.'}</p>`
+  if (livre > 0) h += `<p>Para onde vão os ${R(livre)}?</p><div class="botoes">
+      <button class="btn" type="button" id="o-2029" data-dono="2029">2029</button>
+      <button class="btn" type="button" id="o-reserva" data-dono="reserva">Reserva</button>
+      <button class="btn" type="button" id="o-viagem" data-dono="viagem">Viagem</button>${ult ? desfazer : ''}</div>`
+  else h += `<div class="botoes">${desfazer}</div>`
+  $('dono').innerHTML = h + '<p class="sub">É só simulação: nenhum dinheiro sai do banco.</p>'
+}
+
+const bloco = (r, fato, estim, fonte) => `<p class="resposta">${r}</p>
+  <p class="sub"><strong>Fato:</strong> ${fato}</p><p class="sub"><strong>Estimativa:</strong> ${estim}</p><p class="sub"><strong>De onde veio:</strong> ${fonte}</p>`
+
+const RESPOSTAS = {
+  atraso() {
+    const protegido = RESERVA + VIAGEM + IPTU + soma(est.donos.map(x => x.valor))
+    let tem = naConta() - (est.duvida ? 0 : DUVIDA) - protegido, fim = null, causa = null
+    for (let i = 1; i <= 60 && !fim; i++) {
+      const d = maisDias(HOJE, i), hoje = SAIDAS.filter(s => s.dia === d)
+      tem -= POR_DIA + soma(hoje.map(s => s.valor))
+      if (tem < 0) { fim = d; causa = hoje[0] }
+    }
+    const r = fim
+      ? `Até ${br(maisDias(fim, -1))}. Em ${br(fim)}${causa ? `, com ${causa.grupo === 'fatura' ? 'a fatura do ' : ''}${causa.nome}` : ''}, faltam ${R(-tem)}.`
+      : 'Mais de 60 dias.'
+    return bloco(r, `faturas e matrícula têm valor e dia. ${est.duvida ? '' : `Os ${R(DUVIDA)} em dúvida ficaram de fora.`}`,
+      `o dia a dia custa ${R(POR_DIA)}. Reserva, viagem, IPTU e o que ganhou dono não são tocados.`, 'saldo das contas, Cartões, Contas do ano e Gastos.')
+  },
+  menor() {
+    const v = 50000
+    const uma = Central.efeito2029(e => { e.saldo_caixa += v }, base()).por_mes
+    const ate = Central.efeito2029(e => { e.parametros.teto_mes -= v }, base()).por_mes
+    const sempre = Central.efeito2029(e => { e.parametros.teto_mes -= v; e.parametros.gasto_2029_hoje -= v }, base()).por_mes
+    return bloco(`Baixar ${R(v)} por mês nas faturas e manter: 2029 melhora ${R(sempre)} por mês.`,
+      `as três opções usam o mesmo valor, ${R(v)}.`,
+      `guardar isso uma vez só melhora ${R(uma)} por mês. Economizar todo mês e parar em 2029 melhora ${R(ate)}.`,
+      'conta oficial de 2029.')
+  },
+  engano() {
+    const v = enganoDe2029()
+    if (est.duvida === 'ficou') return bloco('Nada encontrado agora.', 'você disse que o valor guardado veio de outro lugar.', 'nenhuma nesta resposta.', 'data do saldo e data da aplicação.')
+    return bloco(est.duvida === 'saiu' ? `Era o dinheiro contado duas vezes. Já foi corrigido: ${R(v)} por mês a menos.` : `Pode ser o dinheiro contado duas vezes: ${R(v)} por mês a mais em 2029.`,
+      `${R(DUVIDA)} entraram na aplicação em 20/12 e o saldo da conta é de 18/12.`,
+      est.duvida === 'saiu' ? 'o efeito em 2029.' : 'que o dinheiro saiu dessa conta. Só vocês podem confirmar.', 'Investimentos, saldo das contas e conta oficial de 2029.')
+  },
+}
+
+function verPergunta() {
+  for (const b of $('botoesPerg').children) b.setAttribute('aria-pressed', String(b.dataset.perg === est.perg))
+  $('resposta').innerHTML = !est.perg ? '' : est.oculto ? '<p class="sub">Mostre os valores para ver a resposta.</p>' : RESPOSTAS[est.perg]()
+}
+
+function verOrigem() {
+  $('origem').innerHTML = [
+    ...CONTAS.map(c => c.valor === null ? `${c.nome}: falta informar o saldo. Ficou fora do total.` : `${c.nome}: ${R(c.valor)}, conferido em ${c.em}. Fato.`),
+    'Toque em cada parte do mapa para ver de onde ela veio.',
+    'A compra tira primeiro do livre, depois de 2029, viagem, reserva, dia a dia, contas e faturas.',
+    'Efeito em 2029: estimativa da conta oficial, em dinheiro de janeiro de 2029.',
+    'O plano de 2029 já conta com todo o saldo da conta. Por isso, guardar não melhora 2029 de novo; gastar piora.',
+  ].map(t => `<li>${t}</li>`).join('')
+}
+
+function ver() {
+  const foco = document.activeElement && document.activeElement.id
+  $('olho').textContent = est.oculto ? 'Mostrar valores' : 'Esconder valores'
+  $('olho').setAttribute('aria-pressed', String(est.oculto))
+  verMapa(); verGasto(); verDono(); verPergunta(); verOrigem()
+  if (foco && $(foco)) $(foco).focus({ preventScroll: true })
+}
+
+$('gasto').addEventListener('input', e => { est.gasto = Number(e.target.value); verMapa(); verGasto() })
+document.addEventListener('click', e => {
+  const b = e.target.closest('button')
+  if (!b) return
+  if (b.id === 'olho') est.oculto = !est.oculto
+  else if ('duvida' in b.dataset) { est.duvida = b.dataset.duvida || null; if (!est.duvida) est.donos = [] }
+  else if (b.dataset.dono) est.donos.push({ para: b.dataset.dono, valor: faixas().find(x => x.id === 'livre').valor })
+  else if ('desfazer' in b.dataset) est.donos.pop()
+  else if (b.dataset.perg) est.perg = est.perg === b.dataset.perg ? null : b.dataset.perg
+  ver()
+})
+ver()
+</script>
+</body>
+</html>

@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escritório: mesa de dois lados</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .grade.mesa-g { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .grade.mesa-g { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+  .coluna { display: grid; gap: 16px; min-width: 0; }
+  .lados { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .lado { border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .lado.ganha { border: 2px solid var(--accent); padding: 13px; }
+  .quem { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 18px; }
+  .foto { width: 40px; height: 40px; border-radius: 50%; background: var(--raised); flex: none; }
+  .lado h3 { font-size: 20px; line-height: 26px; }
+  .lado .numero { white-space: nowrap; }
+  .lado .btn { margin-top: auto; }
+  .marca { align-self: flex-start; }
+  .campo { display: grid; gap: 0; }
+  .campo span { display: flex; justify-content: space-between; gap: 12px; }
+  .campo b { white-space: nowrap; }
+  .cresce { display: grid; gap: 4px; }
+  .lista { list-style: none; margin: 0; padding: 0; }
+  .lista .linha > div { min-width: 0; }
+  .lista .chip { flex: none; white-space: nowrap; }
+  .ordem { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+  .equipe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 14px; }
+  .equipe li { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 18px; min-width: 0; }
+  .equipe .foto { width: 36px; height: 36px; }
+  .equipe .na-mesa { font-weight: 700; }
+  input[type='range'] { margin: 0; }
+  @media (max-width: 599px) {
+    .topo { gap: 8px; }
+    .topo h1 { flex-basis: 100%; }
+    .topo .chip { padding: 4px 10px; font-size: 13px; }
+    .topo .btn { margin-left: auto; padding: 8px 14px; font-size: 15px; }
+    .card { padding: 16px; }
+    .lados { gap: 8px; }
+    .lado { padding: 10px; }
+    .lado.ganha { padding: 9px; }
+    .lado .numero { font-size: 28px; line-height: 34px; }
+    .quem { flex-direction: column; align-items: flex-start; gap: 6px; min-height: 82px; }
+    .lado .btn { padding: 8px; }
+    .equipe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <h1>Escritório</h1>
+    <span class="chip exemplo">Exemplo: dados inventados</span>
+    <button class="btn" id="olho" type="button" aria-pressed="false">Esconder valores</button>
+  </header>
+
+  <p class="sub">Bloco novo. Entra abaixo da equipe. O 3D e os 19 funcionários continuam iguais.</p>
+
+  <div class="perguntas" role="group" aria-label="Assunto na mesa" id="assuntos"></div>
+
+  <div class="grade mesa-g">
+    <section class="card" aria-labelledby="titulo">
+      <p class="sub">Dois funcionários discordam. Vocês decidem.</p>
+      <h2 id="titulo"></h2>
+      <p class="resposta" id="veredito" role="status"></p>
+      <div class="lados" id="lados"></div>
+      <p class="aviso sai" id="nada"></p>
+      <p class="sub" id="fora"></p>
+      <div id="combinado" class="aviso certo cresce" role="status" hidden></div>
+    </section>
+
+    <div class="coluna">
+      <section class="card" aria-labelledby="gTitulo">
+        <h2 id="gTitulo"></h2>
+        <div id="grafico"></div>
+        <p class="resposta" id="gResposta"></p>
+        <div id="controles" class="cresce"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="pTitulo">
+    <h2 id="pTitulo">Pergunte à mesa</h2>
+    <div class="perguntas" id="perguntas"></div>
+    <div id="respostaP" class="cresce" role="status" hidden></div>
+  </section>
+
+  <section class="card" aria-labelledby="mTitulo">
+    <h2 id="mTitulo">Quem costuma acertar</h2>
+    <p class="sub">O que cada um previu na última decisão e o que aconteceu de verdade.</p>
+    <ul class="lista" id="memoria"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="oTitulo">
+    <h2 id="oTitulo">Onde isto entra no Escritório</h2>
+    <ol class="ordem">
+      <li><b>Escritório em 3D:</b> continua igual.</li>
+      <li><b>Precisa de você:</b> continua igual e ganha uma linha, “Dois funcionários discordam”.</li>
+      <li><b>A equipe, sala por sala:</b> os 19 continuam todos à vista, como hoje.</li>
+      <li><b>Mesa de dois lados:</b> bloco novo, logo abaixo da equipe, na parte “Hoje”.</li>
+    </ol>
+    <ul class="equipe" id="equipe" aria-label="Os 19 funcionários"></ul>
+    <p class="sub">Só o casal vê a mesa. Duda, a Assessora da Casa, não vê nenhum valor.</p>
+  </section>
+</main>
+
+<script src="motor.js"></script>
+<script>
+const $ = id => document.getElementById(id)
+const R = v => v * 100 // reais para centavos, que é o que o motor usa
+const EQUIPE = {
+  contador: 'Contador', colchao: 'Guardião da Reserva', tesoureiro: 'Tesoureiro de Receitas', folha: 'Folha da Casa',
+  comprador: 'Comprador', fiscal: 'Ajudante da Feira', cartao: 'Analista de Cartão', assistente: 'Assistente do Orçamento',
+  guardado: 'Gestor do Guardado', usina: 'Gerente da Usina', imoveis: 'Ajudante dos Imóveis', secretaria: 'Secretária',
+  presenca: 'Ajudante de Presença', auditor: 'Ajudante de Estoque', anfitriao: 'Anfitrião', sonhadora: 'Consultora de Desejos',
+  analista: 'Analista do Painel', zelador: 'Zelador dos Ajustes', protetora: 'Protetora da Privacidade',
+}
+const foto = id => `<img class="foto" src="../codigo/public/retratos-escritorio/${id}.webp" alt="" onerror="this.removeAttribute('src')">`
+
+// ---------- os valores somem todos por aqui ----------
+let oculto = false
+const HID = '•••'
+const din = reais => (oculto ? HID : 'R$\u00a0' + Math.round(reais).toLocaleString('pt-BR'))
+const pct = v => (oculto ? HID : v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%')
+const pctInteiro = v => (oculto ? HID : Math.round(v) + '%')
+/** Ponto de virada é estimativa: três algarismos bastam. */
+const cerca = v => 'cerca de ' + din(Number(v.toPrecision(3)))
+const qtd = (n, um, varios) => (oculto ? HID : `${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${n > 0 && n < 2 ? um : varios}`)
+
+// ---------- os assuntos ----------
+const casa = extra => ({
+  id: 'praia', dono: 'ana', apelido: 'Casa de praia', valor: R(600000), uso: 'parado', aluguel_bruto: 0, custos_mes: 0,
+  vacancia: '0', tem_contrato: false, contrato_ate: null, venda_valor: null, venda_mes: null, venda_contrato: false, ...extra,
+})
+const MESAS = [
+  {
+    id: 'casa',
+    nome: 'Casa de praia',
+    pergunta: 'Casa de praia parada: alugar ou vender?',
+    confere: 'dezembro de 2027',
+    v: { preco: 600000, vazio: 1, aluguel: 4000 },
+    x: 'preco',
+    controles: {
+      preco: { nome: 'Preço de venda', min: 450000, max: 800000, passo: 5000, f: din },
+      vazio: { nome: 'Meses sem inquilino por ano', min: 0, max: 6, passo: 1, f: n => qtd(n, 'mês', 'meses') },
+    },
+    lados: [
+      {
+        func: 'imoveis', acao: 'Alugar', usa: ['vazio', 'aluguel'],
+        defesa: 'Entra todo mês e a casa continua da família.',
+        dado: v => `Aluguel de ${din(v.aluguel)}, com ${qtd(v.vazio, 'mês vazio', 'meses vazios')} por ano.`,
+        conta: 'Provável: conta quando assinar o contrato',
+        muda: (e, v, ano) => e.imoveis.push(casa({
+          uso: 'aluga', aluguel_bruto: Math.round(R(v.aluguel)), custos_mes: R(900), vacancia: String(v.vazio / 12),
+          tem_contrato: true, contrato_ate: '2030-12', sem_aluguel_ate: ano + '-06',
+        })),
+      },
+      {
+        func: 'guardado', acao: 'Vender', usa: ['preco'],
+        defesa: 'O dinheiro da venda fica aplicado e rende todo mês.',
+        dado: v => `Venda por ${din(v.preco)} em junho de 2027.`,
+        conta: 'Provável: conta quando assinar a venda',
+        muda: (e, v, ano) => e.imoveis.push(casa({
+          uso: 'vende', venda_valor: Math.round(R(v.preco)), venda_mes: ano + '-06', venda_contrato: true,
+        })),
+      },
+    ],
+    nada: { nome: 'Deixar parada', muda: () => {} },
+    gTitulo: 'A partir de que preço vender ganha?',
+    gResposta: t => (t ? `A partir de ${cerca(t)}. Abaixo disso, alugar ganha.` : 'Nesta faixa de preço, o lado que ganha não muda.'),
+    viradas: () => [
+      ['preco', 450000, 1200000, t => `Vender ganha se o preço passar de <b>${cerca(t)}</b>.`],
+      ['aluguel', 1500, 9000, t => `Alugar ganha se o aluguel passar de <b>${cerca(t)}</b> por mês.`],
+      ['vazio', 0, 11, t => `Alugar perde se a casa ficar mais de <b>${qtd(t, 'mês', 'meses')}</b> vazia por ano.`],
+    ],
+    erro: v => ({ ...v, aluguel: v.aluguel * 0.94 }),
+    erroTexto: () => `O aluguel viria ${pctInteiro(6)} menor, como na última vez. O Gestor do Guardado acertou, então o lado dele fica igual.`,
+    esperar: ['Decidir só em 2028', 'O aluguel ou a venda começaria em junho de 2028, um ano depois.'],
+    fato: 'o aluguel pedido, os custos e o preço de venda, do cadastro de imóveis (tela Guardado)',
+    fora: 'Falta informar quanto a casa custou. Sem isso, o imposto da venda fica fora da conta, e vender parece melhor do que é.',
+  },
+  {
+    id: 'viagem',
+    nome: 'Viagem de julho',
+    pergunta: 'Viagem de julho: ir agora ou esperar?',
+    confere: 'setembro de 2027',
+    v: { corte: 200, custo: 45000 },
+    x: 'corte',
+    controles: {
+      corte: { nome: 'Gastar a menos por mês, para sempre', min: 0, max: 500, passo: 10, f: din },
+      custo: { nome: 'Preço da viagem', min: 15000, max: 90000, passo: 1000, f: din },
+    },
+    lados: [
+      {
+        func: 'sonhadora', acao: 'Ir e cortar', usa: ['corte', 'custo'],
+        defesa: 'A família viaja e um corte pequeno paga em 2029.',
+        dado: v => `Viagem de ${din(v.custo)} e ${din(v.corte)} a menos por mês.`,
+        conta: 'Provável: só vale se o corte durar',
+        muda: (e, v, ano) => {
+          e.desvios.push({ mes: ano + '-07', valor: Math.round(R(v.custo)), origem: 'viagem' })
+          e.parametros.teto_mes -= Math.round(R(v.corte))
+          e.parametros.gasto_2029_hoje -= Math.round(R(v.corte))
+        },
+      },
+      {
+        func: 'colchao', acao: 'Esperar', usa: [],
+        defesa: 'O guardado continua rendendo inteiro.',
+        dado: () => 'Nada sai do guardado e nenhum gasto muda.',
+        conta: 'Certo: é o plano de hoje',
+        certo: true,
+        muda: () => {},
+      },
+    ],
+    nada: { nome: 'Ir sem cortar nada', muda: (e, v, ano) => e.desvios.push({ mes: ano + '-07', valor: R(v.custo), origem: 'viagem' }), usa: ['custo'] },
+    gTitulo: 'Quanto cortar por mês para a viagem não pesar em 2029?',
+    gResposta: t => (t ? `Com ${cerca(t)} por mês, a viagem se paga em 2029.` : 'Nesta faixa de corte, o lado que ganha não muda.'),
+    viradas: () => [
+      ['corte', 0, 2000, t => `Ir ganha se o corte passar de <b>${cerca(t)}</b> por mês.`],
+      ['custo', 1000, 300000, t => `Ir perde se a viagem passar de <b>${cerca(t)}</b>.`],
+    ],
+    erro: v => ({ custo: v.custo * 1.15, corte: v.corte * 1.1 }),
+    erroTexto: () => `A viagem custaria ${pctInteiro(15)} mais e o corte seria ${pctInteiro(10)} maior, como na última vez.`,
+    esperar: ['Viajar em julho de 2028', 'A viagem sairia um ano depois, pelo mesmo preço. O corte começaria agora.'],
+    fato: 'o preço e o mês da viagem, da tela Desejos',
+    fora: 'Falta informar qual gasto será cortado. Dá para escolher na tela Orçamento.',
+  },
+]
+
+// ---------- a conta, sempre pelo motor oficial ----------
+const guardadas = new Map()
+function em2029(mesa, lado, v, ano = '2027') {
+  const chave = [mesa.id, lado.func || 'nada', ano, ...(lado.usa || []).map(k => v[k])].join('|')
+  if (!guardadas.has(chave)) {
+    const e = Central.copia()
+    lado.muda(e, v, ano)
+    const r = Central.rumo(e)
+    guardadas.set(chave, { pct: r.cobre_pct, falta: r.falta_com_margem / 100 })
+  }
+  return guardadas.get(chave)
+}
+function comparar(mesa, v) {
+  const r = mesa.lados.map(l => em2029(mesa, l, v))
+  const dif = r[0].pct - r[1].pct
+  const porMes = Math.abs(r[0].falta - r[1].falta)
+  const empate = Math.abs(dif) < 0.1 || Math.sign(dif) !== Math.sign(r[1].falta - r[0].falta)
+  return { r, porMes, empate, ganha: empate ? -1 : dif > 0 ? 0 : 1 }
+}
+/** O valor em que o lado que ganha muda. null = não muda entre a e b. */
+function virada(mesa, k, a, b, v) {
+  const d = n => {
+    const w = { ...v, [k]: n }
+    return em2029(mesa, mesa.lados[0], w).pct - em2029(mesa, mesa.lados[1], w).pct
+  }
+  const da = d(a)
+  if (da * d(b) > 0) return null
+  for (let i = 0; i < 16; i++) {
+    const m = (a + b) / 2
+    if (d(m) * da > 0) a = m
+    else b = m
+  }
+  return (a + b) / 2
+}
+
+// ---------- estado e memória ----------
+let mesa = MESAS[0]
+let perguntaAberta = null
+const escolhas = {}
+const MEMORIA = [
+  { func: 'imoveis', o: 'Aluguel da Sala Exemplo, por mês', previsto: 6500, veio: 6110, bom: 1, efeito: e => { e.imoveis[1].aluguel_bruto = R(6110) } },
+  { func: 'guardado', o: 'Rendimento das aplicações no mês', previsto: 27500, veio: 27500, bom: 1, efeito: null },
+  { func: 'sonhadora', o: 'Preço da viagem de 2026', previsto: 30000, veio: 34500, bom: -1, efeito: e => { e.saldo_caixa -= R(4500) } },
+  { func: 'colchao', o: 'Corte no gasto da casa, por mês', previsto: 800, veio: 880, bom: 1, efeito: e => { e.parametros.teto_mes -= R(80); e.parametros.gasto_2029_hoje -= R(80) } },
+]
+MEMORIA.forEach(m => {
+  m.dif = ((m.veio - m.previsto) / m.previsto) * 100
+  m.por_mes = m.efeito ? Central.efeito2029(m.efeito).por_mes / 100 : 0
+  m.nota = m.dif === 0 ? 'Igual' : m.dif * m.bom > 0 ? 'Melhor' : 'Pior'
+})
+const notaDe = m => (m.nota === 'Igual' ? 'Igual ao previsto' : `${pctInteiro(Math.abs(m.dif))} ${m.nota === 'Melhor' ? 'melhor' : 'pior'}`)
+
+// ---------- desenho ----------
+function desenharMesa() {
+  const c = comparar(mesa, mesa.v)
+  const escolhida = escolhas[mesa.id]?.lado
+  $('titulo').textContent = mesa.pergunta
+  $('veredito').textContent = c.empate
+    ? 'Empate em 2029. Escolham pelo que a família prefere.'
+    : `${mesa.lados[c.ganha].acao} deixa 2029 melhor em ${din(c.porMes)} por mês.`
+  $('lados').innerHTML = mesa.lados.map((l, i) => {
+    const m = MEMORIA.find(x => x.func === l.func)
+    return `<article class="lado${c.ganha === i ? ' ganha' : ''}">
+      <div class="quem">${foto(l.func)}<span>${EQUIPE[l.func]} defende</span></div>
+      <h3>${l.acao}</h3>
+      <div><div class="numero">${pct(c.r[i].pct)}</div><div class="sub">do gasto de 2029 coberto</div></div>
+      <p>${l.defesa}</p>
+      <p class="sub">${l.dado(mesa.v)}</p>
+      <p class="sub">Última previsão: ${notaDe(m).toLowerCase()}.</p>
+      <p class="aviso ${l.certo ? 'certo' : 'extra'} sub" style="padding:8px 10px;color:inherit">${l.conta}.</p>
+      <button class="btn${escolhida === i ? ' primary' : ''}" type="button" data-escolher="${i}" aria-pressed="${escolhida === i}">Combinar: ${l.acao.toLowerCase()}</button>
+    </article>`
+  }).join('')
+  const nada = em2029(mesa, mesa.nada, mesa.v)
+  const melhor = Math.min(c.r[0].falta, c.r[1].falta)
+  $('nada').innerHTML = `<b>${mesa.nada.nome}:</b> 2029 fica em ${pct(nada.pct)}. São ${din(nada.falta - melhor)} por mês a menos que o melhor lado.`
+  $('fora').textContent = mesa.fora
+  const caixa = $('combinado')
+  caixa.hidden = escolhida == null
+  if (escolhida != null)
+    caixa.innerHTML = `<b>Combinado: ${mesa.lados[escolhida].acao.toLowerCase()}.</b>
+      <span>Previsto: ${pct(escolhas[mesa.id].previsto)} de 2029 coberto. Em ${mesa.confere}, a Secretária mostra o que aconteceu de verdade.</span>
+      <span class="sub" style="color:inherit">Neste exemplo, nada fica gravado.</span>
+      <button class="btn" type="button" data-escolher="desfazer" style="justify-self:start">Desfazer</button>`
+}
+
+function desenharGrafico() {
+  const ctl = mesa.controles[mesa.x]
+  const t = virada(mesa, mesa.x, ctl.min, ctl.max, mesa.v)
+  $('gTitulo').textContent = mesa.gTitulo
+  $('gResposta').textContent = mesa.gResposta(t)
+  if (oculto) {
+    $('grafico').innerHTML = '<p class="sub">Gráfico escondido.</p>'
+    return
+  }
+  const L = Math.max(260, $('grafico').clientWidth || 300), A = 230
+  const m = { e: 48, d: 12, c: 26, b: 30 }
+  const xs = Array.from({ length: 9 }, (_, i) => ctl.min + ((ctl.max - ctl.min) * i) / 8)
+  const series = mesa.lados.map(l => xs.map(n => em2029(mesa, l, { ...mesa.v, [mesa.x]: n }).pct))
+  const todos = series.flat()
+  let lo = Math.min(...todos), hi = Math.max(...todos)
+  const folga = Math.max(0.3, (hi - lo) * 0.18)
+  lo -= folga; hi += folga
+  const X = n => m.e + ((n - ctl.min) / (ctl.max - ctl.min)) * (L - m.e - m.d)
+  const Y = p => m.c + ((hi - p) / (hi - lo)) * (A - m.c - m.b)
+  const cores = ['var(--accent)', 'var(--ink-2)']
+  const agora = mesa.v[mesa.x]
+  const c = comparar(mesa, mesa.v)
+  const grade = [0.1, 0.5, 0.9].map(f => lo + (hi - lo) * f)
+  // o nome de cada linha fica na ponta direita, do lado de fora do cruzamento
+  const fim = series.map(s => s[8])
+  const rotulos = mesa.lados.map((l, i) => {
+    const acima = fim[i] >= fim[1 - i]
+    return `<text x="${L - m.d}" y="${Y(fim[i]) + (acima ? -9 : 19)}" text-anchor="end" font-size="14" font-weight="700" fill="${cores[i]}">${l.acao}</text>`
+  }).join('')
+  $('grafico').innerHTML = `<svg viewBox="0 0 ${L} ${A}" role="img" aria-label="${mesa.gTitulo} ${mesa.gResposta(t)}">
+    ${grade.map(p => `<line x1="${m.e}" x2="${L - m.d}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--rule)"/><text x="${m.e - 6}" y="${Y(p) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${pct(p)}</text>`).join('')}
+    ${t ? `<line x1="${X(t)}" x2="${X(t)}" y1="${m.c - 4}" y2="${A - m.b}" stroke="var(--warn)" stroke-dasharray="4 4"/><text x="${Math.min(L - 60, Math.max(m.e + 50, X(t)))}" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warn-ink)">vira em ${din(Number(t.toPrecision(3)))}</text>` : ''}
+    ${series.map((s, i) => `<polyline fill="none" stroke="${cores[i]}" stroke-width="2.5" ${i ? 'stroke-dasharray="8 5"' : ''} points="${s.map((p, j) => X(xs[j]).toFixed(1) + ',' + Y(p).toFixed(1)).join(' ')}"/>`).join('')}
+    ${c.r.map((r, i) => `<circle cx="${X(agora)}" cy="${Y(r.pct)}" r="5" fill="${cores[i]}" stroke="var(--surface)" stroke-width="2"/>`).join('')}
+    ${rotulos}
+    <text x="${m.e}" y="${A - 8}" font-size="12" fill="var(--muted)">${din(ctl.min)}</text>
+    <text x="${L - m.d}" y="${A - 8}" text-anchor="end" font-size="12" fill="var(--muted)">${din(ctl.max)}</text>
+  </svg><p class="sub">As bolinhas mostram o número de agora. A altura é quanto de 2029 fica coberto.</p>`
+}
+
+function desenharControles() {
+  $('controles').innerHTML = oculto ? '' : Object.entries(mesa.controles).map(([k, c]) =>
+    `<label class="campo"><span>${c.nome} <b id="v-${k}">${c.f(mesa.v[k])}</b></span>
+     <input type="range" data-k="${k}" min="${c.min}" max="${c.max}" step="${c.passo}" value="${mesa.v[k]}"></label>`).join('')
+}
+
+const PERGUNTAS = [
+  ['vira', 'O que faria o outro lado ganhar?'],
+  ['erro', 'E se cada um errar como da última vez?'],
+  ['espera', 'Quanto custa esperar 1 ano?'],
+]
+function vencedor(c) {
+  return c.empate ? 'Os dois lados empatam' : `<b>${mesa.lados[c.ganha].acao}</b> ganha por ${din(c.porMes)} por mês em 2029`
+}
+function desenharPergunta() {
+  $('perguntas').innerHTML = PERGUNTAS.map(([id, t]) =>
+    `<button class="btn" type="button" data-pergunta="${id}" aria-pressed="${perguntaAberta === id}">${t}</button>`).join('')
+  const caixa = $('respostaP')
+  caixa.hidden = !perguntaAberta
+  if (!perguntaAberta) return
+  const antes = comparar(mesa, mesa.v)
+  let resposta = '', estimativa = ''
+  if (perguntaAberta === 'vira') {
+    const frases = mesa.viradas()
+      .map(([k, a, b, frase]) => [virada(mesa, k, a, b, mesa.v), frase])
+      .filter(([t]) => t != null)
+      .map(([t, frase]) => `<p>${frase(t)}</p>`)
+    resposta = frases.length ? `<p class="resposta">A resposta muda nestes pontos:</p>${frases.join('')}` : '<p class="resposta">Nenhum número sozinho muda quem ganha.</p>'
+    estimativa = 'cada número muda sozinho, com os outros parados'
+  }
+  if (perguntaAberta === 'erro') {
+    const depois = comparar(mesa, mesa.erro(mesa.v))
+    const mudou = depois.ganha !== antes.ganha
+    resposta = `<p class="resposta">${mudou ? 'A resposta muda.' : 'A resposta não muda.'}</p>
+      <p>${mesa.erroTexto()} ${vencedor(depois)}.</p>
+      ${mudou ? '<p>A decisão está apertada. Vale confirmar esse número antes de combinar.</p>' : ''}`
+    estimativa = 'repete o erro da última previsão, que pode não se repetir'
+  }
+  if (perguntaAberta === 'espera') {
+    const i = antes.empate ? 0 : antes.ganha
+    const lado = mesa.id === 'viagem' ? mesa.lados[0] : mesa.lados[i]
+    const agora = em2029(mesa, lado, mesa.v), depois = em2029(mesa, lado, mesa.v, '2028')
+    const d = depois.falta - agora.falta
+    resposta = `<p class="resposta">${mesa.esperar[0]} ${Math.abs(d) < 5 ? 'quase não muda 2029' : d > 0 ? `tira ${din(d)} por mês de 2029` : `soma ${din(-d)} por mês em 2029`}.</p>
+      <p>${mesa.esperar[1]} Conta feita para: ${lado.acao.toLowerCase()}.</p>`
+    estimativa = 'os preços ficam iguais durante a espera'
+  }
+  caixa.innerHTML = `${resposta}
+    <p class="sub"><b>Fato:</b> ${mesa.fato}.</p>
+    <p class="sub"><b>Estimativa:</b> ${estimativa}. Juros e inflação até 2029 também são estimados.</p>
+    <p class="sub"><b>De onde veio:</b> conta oficial de 2029 da Central, já com a folga de segurança.</p>`
+}
+
+function desenharMemoria() {
+  const novas = MESAS.filter(m => escolhas[m.id]).map(m => {
+    const l = m.lados[escolhas[m.id].lado]
+    return `<li class="linha"><div><b>${m.nome}: ${l.acao.toLowerCase()}</b><p class="sub">${EQUIPE[l.func]} previu ${pct(escolhas[m.id].previsto)} de 2029. O que aconteceu: falta informar.</p></div><span class="chip">Confere depois</span></li>`
+  })
+  const na = mesa.lados.map(l => l.func)
+  const cor = { Melhor: 'certo', Igual: '', Pior: 'sai' }
+  $('memoria').innerHTML = novas.join('') + [...MEMORIA].sort((a, b) => na.includes(b.func) - na.includes(a.func)).map(m =>
+    `<li class="linha"><div><b>${EQUIPE[m.func]}</b><p class="sub">${m.o}: previu ${din(m.previsto)}, veio ${din(m.veio)}. ${
+      !m.por_mes ? '2029 não mudou.' : `2029 ${m.por_mes > 0 ? 'ganhou' : 'perdeu'} ${din(Math.abs(m.por_mes))} por mês.`
+    }</p></div><span class="chip ${cor[m.nota]}">${notaDe(m)}</span></li>`).join('')
+}
+
+function desenharTudo() {
+  $('assuntos').innerHTML = MESAS.map(m => `<button class="btn" type="button" data-mesa="${m.id}" aria-pressed="${m === mesa}">${m.nome}</button>`).join('')
+  const na = mesa.lados.map(l => l.func)
+  $('equipe').innerHTML = Object.entries(EQUIPE).map(([id, n]) => `<li class="${na.includes(id) ? 'na-mesa' : ''}">${foto(id)}<span>${n}</span></li>`).join('')
+  desenharMesa(); desenharControles(); desenharGrafico(); desenharPergunta(); desenharMemoria()
+}
+
+// ---------- toques ----------
+/** Redesenhar troca os botões: devolve o foco ao mesmo botão para quem usa teclado. */
+function comFoco(seletor, f) { f(); document.querySelector(seletor)?.focus({ preventScroll: true }) }
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button')
+  if (!b) return
+  if (b.id === 'olho') {
+    oculto = !oculto
+    b.setAttribute('aria-pressed', oculto)
+    b.textContent = oculto ? 'Mostrar valores' : 'Esconder valores'
+    desenharTudo()
+  } else if (b.dataset.mesa) {
+    mesa = MESAS.find(m => m.id === b.dataset.mesa)
+    perguntaAberta = null
+    comFoco(`[data-mesa="${mesa.id}"]`, desenharTudo)
+  } else if (b.dataset.pergunta) {
+    perguntaAberta = perguntaAberta === b.dataset.pergunta ? null : b.dataset.pergunta
+    comFoco(`[data-pergunta="${b.dataset.pergunta}"]`, desenharPergunta)
+  } else if (b.dataset.escolher) {
+    const antes = escolhas[mesa.id]?.lado
+    if (b.dataset.escolher === 'desfazer') delete escolhas[mesa.id]
+    else {
+      const lado = Number(b.dataset.escolher)
+      escolhas[mesa.id] = { lado, previsto: em2029(mesa, mesa.lados[lado], mesa.v).pct }
+    }
+    const volta = b.dataset.escolher === 'desfazer' ? antes : b.dataset.escolher
+    comFoco(`[data-escolher="${volta}"]`, () => { desenharMesa(); desenharMemoria() })
+  }
+})
+$('controles').addEventListener('input', ev => {
+  const k = ev.target.dataset.k
+  mesa.v[k] = Number(ev.target.value)
+  $('v-' + k).textContent = mesa.controles[k].f(mesa.v[k])
+  desenharMesa(); desenharGrafico(); desenharPergunta(); desenharMemoria()
+})
+let larguraAntes = innerWidth
+addEventListener('resize', () => { if (innerWidth !== larguraAntes) { larguraAntes = innerWidth; desenharGrafico() } })
+desenharTudo()
+</script>
+</body>
+</html>

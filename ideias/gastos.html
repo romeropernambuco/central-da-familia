@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gastos: subiu sem ninguém decidir</title>
+<link rel="stylesheet" href="estilo.css">
+<script src="motor.js"></script>
+<style>
+  .topo h1 { flex-basis: 100px; }
+  .numero, .nb { white-space: nowrap; }
+  .numero small { font-size: 18px; font-weight: 600; letter-spacing: 0; }
+  .tx-sai { color: var(--error); }
+  .tx-certo { color: var(--accent-ink); }
+  .costumes { list-style: none; margin: 0; padding: 0; }
+  .costumes li { border-top: 1px solid var(--rule); padding: 12px 0; display: grid; gap: 8px; }
+  .costumes li:last-child { padding-bottom: 0; }
+  .cab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+  .cab b { font-size: 17px; }
+  .cab .efeito { font-size: 14px; font-weight: 600; }
+  .opcoes { display: flex; gap: 6px; }
+  .opcoes .btn { flex: 1 1 auto; padding: 8px 8px; font-size: 14px; white-space: nowrap; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .barras { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .barra { display: grid; grid-template: 190px auto / minmax(0, 1fr); gap: 6px; text-align: center; font-size: 13px; line-height: 16px; min-width: 0; }
+  .barra .pilha { display: flex; flex-direction: column; justify-content: flex-end; border-bottom: 2px solid var(--ink-2); }
+  .barra i { display: block; border-radius: 4px 4px 0 0; }
+  .barra b { font-size: 13px; padding-bottom: 4px; }
+  @media (max-width: 480px) { .barra, .barra b { font-size: 12px; } }
+  .barra.futuro { background: var(--sunken); border-radius: 8px; }
+  .costume { background: var(--error); }
+  .umavez { background: repeating-linear-gradient(135deg, #b9bbb5 0 4px, #e8ebe6 4px 8px); margin-bottom: 2px; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--ink-2); }
+  .legenda i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin: 0 6px -2px 0; }
+  .prova { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: 14px; color: var(--ink-2); }
+  .prova dt { font-weight: 700; } .prova dd { margin: 0; }
+  #resposta { display: grid; gap: 12px; }
+  .coluna { display: grid; gap: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <h1>Gastos</h1>
+    <span class="chip exemplo">Exemplo: dados inventados</span>
+    <button class="btn" type="button" id="olho" aria-pressed="false">Esconder valores</button>
+  </header>
+
+  <div class="grade">
+    <section class="card" aria-labelledby="t1">
+      <h2 id="t1">Subiu sem ninguém decidir</h2>
+      <p class="numero" id="subiu"></p>
+      <div class="aviso" id="efeito" aria-live="polite"></div>
+      <div class="acoes">
+        <button class="btn primary" type="button" id="voltaTudo">Voltar tudo ao que era</button>
+        <button class="btn" type="button" id="limpar" hidden>Limpar escolhas</button>
+      </div>
+      <ul class="costumes" id="lista"></ul>
+      <button class="btn" type="button" id="levar" hidden>Levar ao Meu Orçamento</button>
+      <div class="aviso certo" id="levado" aria-live="polite" hidden></div>
+    </section>
+
+    <div class="coluna">
+      <section class="card" aria-labelledby="t2">
+        <h2 id="t2">O que continua saindo: a compra grande ou o costume?</h2>
+        <p class="sub">Quanto a família gastou acima do normal em cada mês, em reais.</p>
+        <div id="grafico"></div>
+        <p class="resposta" id="respGrafico"></p>
+      </section>
+
+      <section class="card" aria-labelledby="t3">
+        <h2 id="t3">Pergunte aos gastos</h2>
+        <div class="perguntas" id="perguntas">
+          <button class="btn" type="button" data-p="menor" aria-pressed="false">Qual o menor corte com o maior efeito?</button>
+          <button class="btn" type="button" data-p="escondido" aria-pressed="false">O que ficou mais caro sem eu perceber?</button>
+          <button class="btn" type="button" data-p="compara" aria-pressed="false">Geladeira ou delivery: o que pesa mais em 2029?</button>
+        </div>
+        <div id="resposta" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+  <p class="sub" id="rodape"></p>
+</main>
+
+<script>
+// Dados INVENTADOS, em centavos. Junho a novembro de 2026: [quantas vezes no mês, preço médio de cada].
+const MESES = ['Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov']
+const COSTUMES = [
+  { id: 'delivery', nome: 'Delivery', un: 'pedidos', m: [[8, 8000], [8, 8000], [8, 8000], [12, 8000], [13, 8000], [14, 8000]] },
+  { id: 'online', nome: 'Comprinhas on-line', un: 'compras', m: [[3, 9000], [3, 9000], [3, 9000], [6, 9500], [7, 9500], [8, 9500]] },
+  { id: 'carro', nome: 'Carro por aplicativo', un: 'corridas', m: [[10, 2800], [10, 2800], [10, 2800], [15, 3000], [16, 3000], [17, 3000]] },
+  { id: 'padaria', nome: 'Padaria', un: 'compras', m: [[22, 1800], [22, 1800], [22, 1800], [22, 2400], [22, 2500], [22, 2600]] },
+  { id: 'streaming', nome: 'Assinaturas', un: 'assinaturas', m: [[2, 4000], [2, 4000], [2, 4000], [4, 4250], [4, 4250], [4, 4250]] },
+]
+const UMA_VEZ = { nome: 'Geladeira', mes: 4, valor: 420000 }
+
+// Costume = apareceu nos seis meses. Compara a média de jun a ago com a de set a nov.
+const media = (l, f) => l.reduce((s, x) => s + f(x), 0) / l.length
+for (const c of COSTUMES) {
+  const a = c.m.slice(0, 3), b = c.m.slice(3), total = x => x[0] * x[1]
+  c.antes = Math.round(media(a, total)); c.agora = Math.round(media(b, total)); c.subiu = c.agora - c.antes
+  c.n0 = Math.round(media(a, x => x[0])); c.n1 = Math.round(media(b, x => x[0]))
+  c.p0 = c.antes / c.n0; c.p1 = c.agora / c.n1
+  const porVezes = (c.n1 - c.n0) * c.p0 / c.subiu
+  c.causa = porVezes > 0.7 ? 'vezes' : porVezes < 0.3 ? 'preco' : 'dois'
+}
+COSTUMES.sort((a, b) => b.subiu - a.subiu)
+const SUBIU = COSTUMES.reduce((s, c) => s + c.subiu, 0)
+
+let oculto = false, pergunta = null
+const escolha = {} // id: 'fica' | 'volta' | 'para'
+const $ = id => document.getElementById(id)
+const din = v => oculto ? 'R$ •••' : Central.reais(Math.abs(v)).replace(' ', '\u00a0')
+const pct = v => oculto ? '••%' : v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%'
+const num = v => oculto ? '••' : String(v)
+const nb = t => `<span class="nb">${t}</span>`
+// Quanto o costume fica acima (ou abaixo) do plano com a escolha feita.
+const acima = c => escolha[c.id] === 'volta' ? 0 : escolha[c.id] === 'para' ? -c.antes : c.subiu
+const perde = v => -Central.efeitoPorMes(v).por_mes // positivo = 2029 perde por mês
+
+function causa(c) {
+  const vezes = `de ${num(c.n0)} para ${num(c.n1)} ${c.un}`
+  if (c.causa === 'preco') return `mesmas ${num(c.n1)} ${c.un}, preço maior`
+  return c.causa === 'vezes' ? `mais vezes: ${vezes}` : `mais vezes e mais caro: ${vezes}`
+}
+
+function desenhaLista() {
+  $('lista').innerHTML = COSTUMES.map(c => {
+    const e = escolha[c.id], p = perde(acima(c))
+    const efeito = e === 'volta' ? 'não tira nada de 2029' : p > 0 ? `tira ${din(p)} por mês de 2029` : `devolve ${din(p)} por mês a 2029`
+    const op = (v, t) => `<button class="btn" type="button" data-c="${c.id}" data-v="${v}" aria-pressed="${e === v}" aria-label="${c.nome}: ${t}">${t}</button>`
+    return `<li><div><div class="cab"><b>${c.nome}</b><span class="efeito ${p > 0 ? 'tx-sai' : 'tx-certo'}">${efeito}</span></div>
+      <p class="sub">De ${din(c.antes)} para ${din(c.agora)} por mês. ${causa(c).replace(/^./, x => x.toUpperCase())}.</p></div>
+      <div class="opcoes" role="group" aria-label="O que fazer com ${c.nome}">${op('fica', 'Fica assim')}${op('volta', 'Volta ao que era')}${op('para', 'Para')}</div></li>`
+  }).join('')
+}
+
+function desenhaResumo() {
+  const total = COSTUMES.reduce((s, c) => s + acima(c), 0), ef = Central.efeitoPorMes(total), p = -ef.por_mes
+  const semMudar = perde(SUBIU), feitas = Object.keys(escolha).length
+  $('subiu').innerHTML = `+ ${din(SUBIU)} <small>por mês</small>`
+  const box = $('efeito')
+  box.className = 'aviso ' + (p > 0 ? 'sai' : 'certo')
+  const frase = !feitas ? `Se continuar assim, 2029 fica com ${nb(din(p))} a menos por mês.`
+    : p > 0 ? `Com as escolhas, 2029 fica com ${nb(din(p))} a menos por mês.`
+    : p === 0 ? 'Com as escolhas, 2029 volta ao plano.'
+    : `Com as escolhas, 2029 fica com ${nb(din(p))} a mais por mês que no plano.`
+  const salvo = semMudar - p
+  box.innerHTML = `<p class="resposta">${frase}</p><p>${feitas && salvo > 0 ? `Isso devolve ${nb(din(salvo))} por mês. ` : ''}A renda cobre ${pct(ef.depois)} do gasto de 2029. No plano, ${pct(ef.antes)}.</p>`
+  $('limpar').hidden = $('levar').hidden = !feitas
+}
+
+function desenhaGrafico() {
+  if (oculto) { $('grafico').innerHTML = '<p class="sub">Gráfico escondido.</p>'; $('respGrafico').textContent = 'O costume. A compra grande pesou em um mês só.'; return }
+  const curto = v => (v < 0 ? '−' : '') + Math.round(Math.abs(v) / 100).toLocaleString('pt-BR')
+  const dados = MESES.map((m, i) => ({ m, costume: COSTUMES.reduce((s, c) => s + c.m[i][0] * c.m[i][1] - c.antes, 0), uma: i === UMA_VEZ.mes ? UMA_VEZ.valor : 0 }))
+  const daqui = COSTUMES.reduce((s, c) => s + acima(c), 0)
+  dados.push({ m: 'Daqui em diante', costume: daqui, uma: 0, futuro: true })
+  const max = Math.max(...dados.map(d => d.costume + d.uma)), alt = v => Math.max(0, v) / max * 160
+  $('grafico').innerHTML = `<div class="barras" role="img" aria-label="${dados.map(d => `${d.m}: ${curto(d.costume)} de costume${d.uma ? ` e ${curto(d.uma)} de compra de uma vez` : ''}`).join('. ')}">` +
+    dados.map(d => `<div class="barra${d.futuro ? ' futuro' : ''}"><div class="pilha"><b class="${d.costume < 0 ? 'tx-certo' : ''}">${curto(d.costume + d.uma)}</b>` +
+      (d.uma ? `<i class="umavez" style="height:${alt(d.uma)}px"></i>` : '') + (d.costume > 0 ? `<i class="costume" style="height:${alt(d.costume)}px"></i>` : '') +
+      `</div><span>${d.m}</span></div>`).join('') + `</div>
+    <p class="legenda" style="margin-top:12px"><span><i class="costume"></i>Costume que subiu</span><span><i class="umavez"></i>Compra de uma vez (${UMA_VEZ.nome.toLowerCase()})</span></p>`
+  $('respGrafico').textContent = daqui > 0 ? `O costume. A geladeira pesou só em outubro. O costume tira ${din(daqui)} todo mês.`
+    : 'O costume. Com as escolhas de vocês, ele para de passar do normal.'
+}
+
+const prova = (fato, est, fonte) => `<dl class="prova"><dt>Fato</dt><dd>${fato}</dd><dt>Estimativa</dt><dd>${est}</dd><dt>De onde veio</dt><dd>${fonte}</dd></dl>`
+const CONTA = 'a conta de 2029 da Central'
+function menorCorte() { // o menor número de costumes que devolve pelo menos metade do que subiu
+  const l = []; let s = 0
+  for (const c of COSTUMES) { l.push(c); s += c.subiu; if (s >= SUBIU / 2) break }
+  return { l, s }
+}
+const RESPOSTAS = {
+  menor() {
+    const { l, s } = menorCorte(), nomes = l.map(c => c.nome).join(' e ')
+    return `<p class="resposta">Voltar só ${l.length} de ${COSTUMES.length} ao que era: ${nomes}.</p>
+      <p>Isso devolve ${nb(din(perde(s)))} por mês a 2029. É ${oculto ? '••%' : Math.round(s / SUBIU * 100) + '%'} de tudo que subiu, sem cortar nada por inteiro.</p>
+      <div class="acoes"><button class="btn primary" type="button" data-usar>Escolher ${l.length === 1 ? 'este' : `estes ${l.length}`}</button></div>` +
+      prova(`Os ${l.length} subiram ${din(s)} por mês.`, 'O efeito em 2029, se a volta durar até lá.', `Gastos anotados de junho a novembro e ${CONTA}.`)
+  },
+  escondido() {
+    const c = COSTUMES.filter(x => x.causa === 'preco').sort((a, b) => b.p1 / b.p0 - a.p1 / a.p0)[0]
+    return `<p class="resposta">${c.nome}. Cada compra foi de ${nb(din(c.p0))} para ${nb(din(c.p1))}.</p>
+      <p>Vocês compram as mesmas ${num(c.n1)} vezes por mês, então parece igual. O preço subiu ${oculto ? '••%' : Math.round((c.p1 / c.p0 - 1) * 100) + '%'}. Se ficar assim, tira ${nb(din(perde(c.subiu)))} por mês de 2029.</p>` +
+      prova('O número de compras e o preço médio.', 'O efeito em 2029, se o preço ficar onde está.', `Média de junho a agosto contra setembro a novembro, e ${CONTA}.`)
+  },
+  compara() {
+    const g = -Central.efeitoDeUmaVez(UMA_VEZ.valor, '2027-01').por_mes, d = COSTUMES.find(c => c.id === 'delivery'), pd = perde(d.subiu)
+    return `<p class="resposta">${pd > g ? 'O delivery' : 'A geladeira'}${oculto ? '.' : `. Pesa ${Math.round(Math.max(pd, g) / Math.min(pd, g))} vezes o outro.`}</p>
+      <p>A geladeira custou ${nb(din(UMA_VEZ.valor))}, uma vez. Uma compra dessas tira ${nb(din(g))} por mês de 2029. O aumento do delivery, de ${nb(din(d.subiu))} por mês, tira ${nb(din(pd))}.</p>` +
+      prova('O preço da geladeira e o aumento do delivery.', 'Os dois efeitos. A geladeira conta uma vez, como se fosse em janeiro. O delivery conta todo mês.', `Gastos anotados e ${CONTA}.`)
+  },
+}
+function desenhaResposta() {
+  document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === pergunta))
+  $('resposta').innerHTML = pergunta ? RESPOSTAS[pergunta]() : ''
+}
+
+function desenha() {
+  desenhaResumo(); desenhaLista(); desenhaGrafico(); desenhaResposta()
+  $('levado').hidden = true
+  $('olho').textContent = oculto ? 'Mostrar valores' : 'Esconder valores'
+  $('olho').setAttribute('aria-pressed', oculto)
+  $('rodape').textContent = `Gastos da família inteira. Normal é a média de junho a agosto, igual ao plano. A alta é a média de setembro a novembro. Dezembro ainda não fechou e fica fora. Compra sem nome também fica fora: falta informar o que foi. Valores de 2029 em dinheiro de 2029. A cobertura já conta a folga de segurança.`
+}
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return
+  if (b.id === 'olho') oculto = !oculto
+  else if (b.id === 'voltaTudo') COSTUMES.forEach(c => { escolha[c.id] = 'volta' })
+  else if (b.id === 'limpar') COSTUMES.forEach(c => { delete escolha[c.id] })
+  else if (b.dataset.c) { if (escolha[b.dataset.c] === b.dataset.v) delete escolha[b.dataset.c]; else escolha[b.dataset.c] = b.dataset.v }
+  else if (b.dataset.p) pergunta = pergunta === b.dataset.p ? null : b.dataset.p
+  else if ('usar' in b.dataset) menorCorte().l.forEach(c => { escolha[c.id] = 'volta' })
+  else if (b.id === 'levar') {
+    const alvo = c => escolha[c.id] === 'fica' ? c.agora : escolha[c.id] === 'volta' ? c.antes : 0
+    $('levado').innerHTML = `<p><b>O combinado novo da família:</b></p>` + COSTUMES.filter(c => escolha[c.id]).map(c =>
+      `<p>${c.nome}: ${escolha[c.id] === 'para' ? 'parar' : `até ${din(alvo(c))} por mês`}</p>`).join('') + '<p class="sub">É um exemplo. Nada foi salvo.</p>'
+    $('levado').hidden = false
+    return
+  }
+  const foco = b.dataset.c && [b.dataset.c, b.dataset.v]
+  desenha()
+  if ('usar' in b.dataset) document.querySelector('[data-usar]').focus({ preventScroll: true })
+  if (foco) document.querySelector(`[data-c="${foco[0]}"][data-v="${foco[1]}"]`).focus({ preventScroll: true })
+})
+desenha()
+</script>
+</body>
+</html>

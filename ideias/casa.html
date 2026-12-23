@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casa: os próximos 30 dias</title>
+<link rel="stylesheet" href="estilo.css">
+<script src="motor.js"></script>
+<style>
+  :root { --estimado: #e3ab3f; }
+  .col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+  .barra-topo { display: flex; flex-wrap: wrap; gap: 8px; }
+  .semanas { display: grid; gap: 4px; }
+  .semana { display: grid; grid-template-columns: 88px minmax(0, 1fr) 84px; gap: 10px; align-items: center; width: 100%; min-height: 48px; padding: 4px 8px; border: 1px solid transparent; border-radius: var(--r-md); background: none; text-align: left; cursor: pointer; font-size: 15px; }
+  .semana:hover { background: var(--sunken); }
+  .semana[aria-pressed='true'] { background: var(--sunken); border-color: var(--border); }
+  .semana.topo-custo { font-weight: 700; }
+  .semana .v { text-align: right; white-space: nowrap; line-height: 1.2; }
+  .semana small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .trilho { display: flex; gap: 2px; height: 20px; }
+  .trilho i { display: block; height: 100%; border-radius: 4px; }
+  .b-sai { background: var(--error); }
+  .b-est { background: var(--estimado); }
+  .b-falta { background: repeating-linear-gradient(45deg, var(--warn-soft) 0 4px, var(--warn) 4px 6px); }
+  .legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--muted); }
+  .legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .item { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; padding: 10px 0; border-top: 1px solid var(--rule); }
+  .item .dia { font-size: 14px; color: var(--muted); padding-top: 1px; }
+  .item small { display: block; font-size: 14px; color: var(--muted); }
+  .item .val { font-weight: 600; white-space: nowrap; text-align: right; }
+  .item .acoes { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .item .acoes:empty { display: none; }
+  .item input { width: 120px; }
+  .riscado { text-decoration: line-through; color: var(--muted); }
+  .cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .ajuste { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+  .tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .tres .btn { padding: 6px 4px; font-size: 15px; }
+  .de-para { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .resp { background: var(--sunken); border-radius: var(--r-md); padding: 16px; display: grid; gap: 8px; }
+  .resp .linha { padding: 8px 0; }
+  .fatos { margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--ink-2); display: grid; gap: 4px; }
+  .bloco-sem { padding: 10px 0; border-top: 1px solid var(--rule); }
+  .bloco-sem p { margin-top: 2px; }
+  .erro { color: var(--error); font-size: 14px; }
+  @media (min-width: 900px) { .so-celular { display: none; } }
+  @media (max-width: 480px) { .topo { gap: 8px 12px; } .topo h1 { flex: 1; } #topo { flex-basis: 100%; } #topo .btn { padding: 8px 12px; } .semana { grid-template-columns: 78px minmax(0, 1fr) 76px; gap: 8px; padding: 4px; } main { padding: 12px; } .card { padding: 16px; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <h1>Casa</h1>
+    <span class="chip exemplo">Exemplo: dados inventados</span>
+    <div class="barra-topo" id="topo"></div>
+  </header>
+  <div id="tela"></div>
+  <p id="aviso" class="sub" role="status" aria-live="polite"></p>
+</main>
+
+<script>
+'use strict'
+/* ---------- dados inventados, em centavos. O comentário diz de onde cada um viria no app ---------- */
+const HOJE = '2026-12-23', DIAS_A_VER = 30
+const SERVICOS = [ // config casa_prestadores
+  { id: 'pisc', servico: 'Piscineiro', nome: 'Téo', dia: 3, valor: 12000 },
+  { id: 'jard', servico: 'Jardineiro', nome: 'Seu Nilo', dia: 6, valor: 15000 },
+]
+const FEIRA = { teto: 65000, gasto: 40000 } // limite semanal da Casa e gasto desde segunda
+const SALARIO = 180000 // config casa_folha
+const TROCAS = ['2026-10-04', '2026-11-04', '2026-12-05'] // config casa_gas
+const VEZES_NO_MES = { semanal: 52 / 12, quinzenal: 26 / 12, mensal: 1 }
+const PASSO = { semanal: 7, quinzenal: 14, mensal: 28 }
+
+const ATUAL = { pisc: 'semanal', jard: 'semanal', feira: 0, gasAntes: false }
+const S = { ver: 'casal', oculto: false, sim: { ...ATUAL }, plano: { ...ATUAL }, gas: null, guia: null, semana: null, veio: null, trocou: false, pergunta: null, editar: null, erro: '' }
+
+/* ---------- datas ---------- */
+const d = iso => new Date(iso + 'T12:00:00Z')
+const mais = (iso, n) => { const x = d(iso); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
+const entre = (a, b) => Math.round((d(b) - d(a)) / 864e5)
+const curto = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
+const meses = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+const dm = iso => +iso.slice(8) + '/' + +iso.slice(5, 7)
+const diaDm = iso => curto[d(iso).getUTCDay()] + ' ' + dm(iso)
+const FIM = mais(HOJE, DIAS_A_VER - 1)
+const SEMANAS = []
+for (let i = HOJE; i <= FIM;) {
+  const dow = d(i).getUTCDay()
+  let f = mais(i, dow === 0 ? 0 : 7 - dow)
+  if (f > FIM) f = FIM
+  SEMANAS.push({ de: i, ate: f })
+  i = mais(f, 1)
+}
+const nomeSem = s => {
+  const a = s.de.slice(5, 7), b = s.ate.slice(5, 7), m = x => meses[+x - 1]
+  return a === b ? `${+s.de.slice(8)} a ${+s.ate.slice(8)} ${m(b)}` : `${dm(s.de)} a ${dm(s.ate)}`
+}
+
+/* ---------- as mesmas regras do app (lib/formato.ts) ---------- */
+function previsaoGas(trocas) {
+  const t = [...trocas].sort()
+  let soma = 0
+  for (let i = 1; i < t.length; i++) soma += entre(t[i - 1], t[i])
+  const media = Math.round(soma / (t.length - 1)), acaba = mais(t[t.length - 1], media)
+  return { media, acaba, avisar: mais(acaba, -5) }
+}
+const RESERVA = Math.round(SALARIO / 12) + Math.round((SALARIO + SALARIO / 3) / 12)
+const gasAgora = () => previsaoGas(S.trocou ? [...TROCAS, HOJE] : TROCAS)
+const tetoFeira = p => Math.round(FEIRA.teto * (1 - p.feira / 100))
+
+/** Tudo o que cai nos 30 dias. valor null = falta informar. tipo: sai (combinado) ou est (estimativa). */
+function eventos(p) {
+  const ev = []
+  for (const s of SERVICOS) {
+    let dia = HOJE
+    while (d(dia).getUTCDay() !== s.dia) dia = mais(dia, 1)
+    for (; dia <= FIM; dia = mais(dia, PASSO[p[s.id]])) {
+      const faltou = s.id === 'pisc' && dia === HOJE && S.veio === false
+      ev.push({ k: s.id, dia, nome: `${s.servico}: ${s.nome}`, valor: faltou ? 0 : s.valor, tipo: 'sai', faltou, nota: faltou ? 'A Duda avisou que não veio' : 'Valor combinado por visita' })
+    }
+  }
+  SEMANAS.forEach((s, i) => ev.push({
+    k: 'feira', dia: s.de, semDia: true, nome: 'Feira da semana', tipo: 'est',
+    valor: i ? tetoFeira(p) : FEIRA.teto - FEIRA.gasto,
+    nota: i ? 'Estimativa: gastando o limite inteiro' : 'Ainda livre nesta semana',
+  }))
+  ev.push({ k: 'sal', dia: '2027-01-07', nome: 'Salário da Duda', valor: SALARIO, tipo: 'sai', nota: 'Dia 7 é o prazo máximo' })
+  ev.push({ k: 'guia', dia: '2027-01-07', nome: 'Guia do governo', valor: S.guia, tipo: 'sai', nota: 'Vence todo dia 7' })
+  const g = gasAgora(), dia = p.gasAntes ? g.avisar : g.acaba
+  if (S.trocou) ev.push({ k: 'gas0', dia: HOJE, nome: 'Botijão de gás', valor: S.gas, tipo: 'est', nota: 'A Duda avisou que trocou hoje' })
+  if (dia <= FIM) ev.push({ k: 'gas', dia, nome: 'Botijão de gás', valor: S.gas, tipo: 'est', nota: p.gasAntes ? `Compra adiantada. Acabaria em ${dm(g.acaba)}` : `Estimativa: dura ${g.media} dias em média` })
+  return ev.sort((a, b) => a.dia.localeCompare(b.dia))
+}
+function semanas(p) {
+  const ev = eventos(p)
+  return SEMANAS.map((s, i) => {
+    const itens = ev.filter(e => e.dia >= s.de && e.dia <= s.ate)
+    const soma = t => itens.filter(e => !t || e.tipo === t).reduce((x, e) => x + (e.valor || 0), 0)
+    return { ...s, i, itens, total: soma(), sai: soma('sai'), est: soma('est'), falta: itens.filter(e => e.valor === null) }
+  })
+}
+const maior = ws => ws.reduce((a, b) => (b.total > a.total ? b : a))
+/** Quanto a casa passa a gastar por mês com o ajuste, comparado com hoje. */
+const porMes = p => {
+  const serv = SERVICOS.reduce((x, s) => x + s.valor * VEZES_NO_MES[p[s.id]], 0)
+  return Math.round(serv + (tetoFeira(p) * 52) / 12)
+}
+const efeito = p => Central.efeitoPorMes(porMes(p) - porMes(ATUAL))
+
+/* ---------- valores e olho ---------- */
+const OCULTO = '•••'
+const R = c => (S.oculto ? OCULTO : Central.reais(c).replace(' ', '\u00a0'))
+const pct = v => (S.oculto ? OCULTO : v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%')
+const pts = v => (S.oculto ? OCULTO : (v > 0 ? '+' : '') + v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' pontos')
+const btn = (a, texto, x = {}) => `<button type="button" class="btn ${x.c || ''}" data-a="${a}"${x.p === undefined ? '' : ` aria-pressed="${x.p}"`}${x.rot ? ` aria-label="${x.rot}"` : ''}>${texto}</button>`
+const lista = nomes => nomes.join(' e ')
+const nomeFalta = e => (e.k === 'guia' ? 'a guia' : 'o gás')
+const mudou = (a, b) => JSON.stringify(a) !== JSON.stringify(b)
+
+/* ---------- visão do casal ---------- */
+function cartaoSemanas(ws) {
+  const top = maior(ws), escala = top.total * 1.12, base = semanas(ATUAL)
+  const falta = [...new Set(top.falta.map(nomeFalta))]
+  const resposta = S.oculto ? 'Valores escondidos.' : `A de ${nomeSem(top)}: ${falta.length ? 'pelo menos ' : ''}${R(top.total)}.${falta.length ? ` Falta informar ${lista(falta)}.` : ''}`
+  return `<section class="card" aria-labelledby="t1">
+    <h2 id="t1">Qual semana vai pesar mais nos próximos 30 dias?</h2>
+    <p class="resposta" id="resposta">${resposta}</p>
+    <div class="semanas">${ws.map(w => {
+      const alta = !S.oculto && w.i === top.i, antes = base[w.i].total
+      const barra = S.oculto ? '' : `<span class="trilho" aria-hidden="true"><i class="b-sai" style="width:${(w.sai / escala) * 100}%"></i><i class="b-est" style="width:${(w.est / escala) * 100}%"></i>${w.falta.map(() => '<i class="b-falta" style="width:12px"></i>').join('')}</span>`
+      const nota = S.oculto ? '' : w.falta.length ? '<small>ou mais</small>' : w.total !== antes ? `<small>era ${R(antes).replace('R$\u00a0', '')}</small>` : ''
+      return `<button type="button" class="semana ${alta ? 'topo-custo' : ''}" data-a="semana:${w.i}" aria-pressed="${w.i === atualSem(ws)}"><span>${nomeSem(w)}</span><span>${barra}</span><span class="v">${R(w.total)}${nota}</span></button>`
+    }).join('')}</div>
+    ${S.oculto ? '' : '<p class="legenda"><span><i class="b-sai"></i>Combinado</span><span><i class="b-est"></i>Estimativa</span><span><i class="b-falta"></i>Falta informar</span></p>'}
+    <p class="so-celular">Com a casa assim, 2029 fica <b>${pct(efeito(S.sim).depois)}</b> coberto.</p>
+    <p class="sub">Toque em uma semana para ver os dias.</p>
+  </section>`
+}
+const atualSem = ws => (S.semana === null ? maior(ws).i : S.semana)
+
+function cartaoDias(ws) {
+  const w = ws[atualSem(ws)], g = gasAgora()
+  const linhas = w.itens.map(e => {
+    const falta = e.valor === null, chave = e.k === 'guia' ? 'guia' : 'gas', edita = ['guia', 'gas', 'gas0'].includes(e.k)
+    let acoes = ''
+    if (edita && S.editar === chave && !S.oculto)
+      acoes += `<input id="campo" type="text" inputmode="decimal" placeholder="Ex.: 100" aria-label="${chave === 'guia' ? 'Valor da guia' : 'Preço do botijão'} em reais">${btn('salvar:' + chave, 'Salvar', { c: 'primary' })}${S.erro ? `<span class="erro" role="alert">${S.erro}</span>` : ''}`
+    else if (edita && !S.oculto) acoes += btn('editar:' + chave, falta ? 'Informar valor' : 'Mudar valor')
+    if (e.k === 'gas') acoes += S.sim.gasAntes ? btn('gas', `Voltar para ${dm(g.acaba)}`) : btn('gas', `Comprar em ${dm(g.avisar)}`)
+    return `<div class="item"><span class="dia">${e.semDia ? 'semana' : diaDm(e.dia)}</span><span><b class="${e.faltou ? 'riscado' : ''}">${e.nome}</b><small>${e.nota}</small></span><span class="val">${falta ? '<span class="chip extra">falta informar</span>' : R(e.valor)}</span><span class="acoes">${acoes}</span></div>`
+  }).join('')
+  return `<section class="card" id="dias" aria-labelledby="t2">
+    <div class="cab"><h2 id="t2">Semana de ${nomeSem(w)}</h2>${!S.oculto && w.i === maior(ws).i ? '<span class="chip sai">a mais cara</span>' : ''}</div>
+    <div>${linhas}</div>
+    <p class="sub">Fora das semanas: guardar ${R(RESERVA)} por mês para férias e 13º da Duda.</p>
+  </section>`
+}
+
+function cartaoAjuste(ws) {
+  const e = efeito(S.sim), ajustou = mudou(S.sim, ATUAL), rende = Math.abs(e.pontos) >= 0.05
+  const t = x => x.reduce((a, w) => a + w.total, 0), antes = t(semanas(ATUAL)), agora = t(ws)
+  const frase = !ajustou ? 'do gasto da família já coberto por aplicações e aluguéis. Toque abaixo e veja mudar.'
+    : rende ? `Faltarão ${R(e.por_mes)} a menos por mês em 2029, se o ajuste continuar.`
+    : 'Mudar só a data não muda 2029: é o mesmo gasto em outro dia.'
+  const linha = (id, nome, ops) => `<div class="ajuste" role="group" aria-label="${nome}"><b>${nome}</b><div class="tres">${ops.map(([v, r]) => btn(`aj:${id}:${v}`, r, { p: S.sim[id] === v })).join('')}</div></div>`
+  const f = [['semanal', 'Semanal'], ['quinzenal', 'Quinzenal'], ['mensal', 'Mensal']]
+  const adotado = !mudou(S.sim, S.plano)
+  return `<section class="card" aria-labelledby="t3">
+    <h2 id="t3">E se a casa mudar um pouco?</h2>
+    <div>
+      <div class="de-para"><span class="sub">Em 2029</span><span class="numero" id="cobre">${pct(e.depois)}</span>${rende ? `<span class="chip certo">${pts(e.pontos)}</span>` : ''}</div>
+      <p aria-live="polite">${frase}</p>
+      ${ajustou && agora !== antes ? `<p class="sub">Nos próximos 30 dias: ${R(agora)}. Sem o ajuste, ${R(antes)}.</p>` : ''}
+    </div>
+    ${linha('jard', 'Jardineiro', f)}${linha('pisc', 'Piscineiro', f)}
+    ${linha('feira', 'Feira', [[0, 'Como está'], [10, '10% menos'], [20, '20% menos']])}
+    ${ajustou || !adotado ? `<div class="barra-topo">${adotado ? '<span class="chip certo">Plano adotado</span>' : btn('adotar', 'Adotar este plano', { c: 'primary' })}${ajustou ? btn('voltar', 'Voltar ao que é hoje') : ''}</div>` : ''}
+    <p class="sub">É só um teste: a Duda só vê depois de adotar. A porcentagem já inclui a margem de segurança.</p>
+  </section>`
+}
+
+/* ---------- três perguntas prontas ---------- */
+const PERGUNTAS = ['Qual mudança pequena ajuda mais 2029?', 'Dá para aliviar a semana mais cara sem cortar nada?', 'Quanto da casa é fixo e quanto dá para mexer?']
+function resposta(n, ws) {
+  const fim = (fato, est, fonte) => `<ul class="fatos"><li><b>Fato:</b> ${fato}</li><li><b>Estimativa:</b> ${est}</li><li><b>De onde veio:</b> ${fonte}</li></ul>`
+  if (n === 0) {
+    const ops = [['jard', 'quinzenal', 'Jardineiro quinzenal'], ['pisc', 'quinzenal', 'Piscineiro quinzenal'], ['feira', 10, 'Feira 10% menor']]
+      .map(([id, v, nome]) => ({ id, v, nome, e: efeito({ ...ATUAL, [id]: v }) })).sort((a, b) => b.e.pontos - a.e.pontos)
+    if (S.oculto) return '<p class="resposta">Mostre os valores para comparar.</p>'
+    return `<p class="resposta">${ops[0].nome}: ${pts(ops[0].e.pontos)} em 2029.</p>
+      <div>${ops.map(o => `<div class="linha"><span>${o.nome}</span><b>${pts(o.e.pontos)}</b></div>`).join('')}</div>
+      <div>${btn(`aj:${ops[0].id}:${ops[0].v}`, 'Testar esta mudança')}</div>
+      ${fim('o valor de cada visita e o limite da feira.', 'o efeito em 2029, se a mudança continuar até lá.', 'Serviços, limite da feira e a conta da Projeção.')}`
+  }
+  if (n === 1) {
+    if (S.oculto) return '<p class="resposta">Mostre os valores para comparar.</p>'
+    const g = gasAgora(), semGas = semanas({ ...S.sim, gasAntes: false }), top = maior(semGas), nova = semanas({ ...S.sim, gasAntes: true })[top.i]
+    const ajuda = top.itens.some(e => e.k === 'gas') && g.avisar < top.de
+    const fonte = 'trocas do gás, Folha da Casa, Serviços e limite da feira.'
+    if (!ajuda) return `<p class="resposta">Pela data do gás, não.</p><p>O gás não cai na semana mais cara. As outras contas têm dia certo.</p>${fim('os dias das visitas e o vencimento da guia.', 'a data em que o gás acaba.', fonte)}`
+    const outra = maior(semanas({ ...S.sim, gasAntes: true })).i !== top.i
+    return `<p class="resposta">Sim: compre o gás em ${dm(g.avisar)}, não em ${dm(g.acaba)}.</p>
+      <p>${S.gas === null ? `Tira o botijão da semana de ${nomeSem(top)}. Quanto alivia: <b>falta informar</b> o preço do gás.` : `A semana de ${nomeSem(top)} cai de ${R(top.total)} para ${R(nova.total)}.${outra ? ' Outra semana passa a ser a mais cara.' : ''}`} Em 2029 nada muda, porque o gasto é o mesmo.</p>
+      <div class="barra-topo">${S.gas === null ? btn('irgas', 'Informar o preço do gás', { c: 'primary' }) : ''}${btn('gas', S.sim.gasAntes ? `Voltar para ${dm(g.acaba)}` : `Testar a compra em ${dm(g.avisar)}`)}</div>
+      ${fim(`as trocas anotadas. O botijão dura ${g.media} dias em média.`, `o dia em que o gás acaba, ${dm(g.acaba)}.`, fonte)}`
+  }
+  const fixo = SALARIO + RESERVA + (S.guia || 0), gasMes = S.gas === null ? 0 : Math.round((S.gas * 365) / 12 / gasAgora().media), mexe = porMes(S.sim) + gasMes
+  const falta = [S.guia === null && 'a guia', S.gas === null && 'o gás'].filter(Boolean)
+  return `<p class="resposta">${S.oculto ? 'Valores escondidos.' : `Dá para mexer em ${R(mexe)} por mês. ${R(fixo)} é fixo.`}</p>
+    <div><div class="linha"><span>Fixo: salário, férias, 13º e guia</span><b>${R(fixo)}</b></div><div class="linha"><span>Dá para mexer: serviços, feira e gás</span><b>${R(mexe)}</b></div></div>
+    ${falta.length ? `<p><span class="chip extra">falta informar ${lista(falta)}</span> Ainda não está na soma.</p>` : ''}
+    ${fim('o salário e o valor das visitas.', 'a feira no limite inteiro e a média de 52 semanas dividida por 12 meses.', 'Folha da Casa, Serviços e limite da feira.')}`
+}
+const cartaoPerguntas = ws => `<section class="card" aria-labelledby="t4">
+  <h2 id="t4">Pergunte à Central</h2>
+  <div class="perguntas">${PERGUNTAS.map((q, i) => btn('perg:' + i, q, { p: S.pergunta === i })).join('')}</div>
+  <div aria-live="polite">${S.pergunta === null ? '' : `<div class="resp" id="resp">${resposta(S.pergunta, ws)}</div>`}</div>
+</section>`
+
+/* ---------- visão da Duda: usa só o plano adotado e nunca escreve valor ---------- */
+function telaDuda() {
+  const ev = eventos(S.plano).filter(e => !['sal', 'guia', 'gas0'].includes(e.k)), g = gasAgora()
+  const texto = e => (e.k === 'gas' ? (S.plano.gasAntes ? 'Comprar o gás' : 'Gás deve acabar') : e.nome)
+  return `<div class="grade">
+    <div class="col">
+      <section class="card" aria-labelledby="d1">
+        <h2 id="d1">Oi, Duda! Hoje é ${diaDm(HOJE)}</h2>
+        <p class="resposta">${S.veio === null ? 'O piscineiro Téo vem hoje.' : S.veio ? 'O piscineiro Téo veio.' : 'O piscineiro Téo não veio.'}</p>
+        <div class="barra-topo">${btn('veio:sim', 'Ele veio', { p: S.veio === true })}${btn('veio:nao', 'Não veio', { p: S.veio === false })}</div>
+        <p class="sub">${S.veio === null ? 'Toque quando souber.' : 'Pronto. Ana e Bruno já sabem. Toque de novo para desfazer.'}</p>
+      </section>
+      <section class="card" aria-labelledby="d2">
+        <h2 id="d2">Gás de cozinha</h2>
+        <p class="resposta">${S.plano.gasAntes ? `Comprar em ${diaDm(g.avisar)}.` : `Deve acabar perto de ${diaDm(g.acaba)}.`}</p>
+        <p>Olhe o botijão a partir de ${dm(g.avisar)}. Cada um dura uns ${g.media} dias.</p>
+        <div>${btn('trocou', S.trocou ? 'Trocado hoje' : 'Troquei hoje', { p: S.trocou })}</div>
+      </section>
+    </div>
+    <section class="card" aria-labelledby="d3">
+      <h2 id="d3">Seus próximos 30 dias</h2>
+      <div>${SEMANAS.map((s, i) => `<div class="bloco-sem"><b>${i ? nomeSem(s) : 'Esta semana, ' + nomeSem(s)}</b>${ev.filter(e => e.dia >= s.de && e.dia <= s.ate).map(e => `<p class="${e.faltou ? 'riscado' : ''}"><span class="sub">${e.semDia ? 'na semana' : diaDm(e.dia)}</span> · ${texto(e)}</p>`).join('')}</div>`).join('')}</div>
+    </section>
+  </div>`
+}
+
+/* ---------- desenhar e responder aos toques ---------- */
+const $ = id => document.getElementById(id)
+function desenhar(foco) {
+  const casal = S.ver === 'casal'
+  $('topo').innerHTML = btn('ver:casal', 'Ana e Bruno', { p: casal, rot: 'Ver como Ana e Bruno' }) + btn('ver:duda', 'Duda', { p: !casal, rot: 'Ver como Duda, Assessora da Casa' }) + (casal ? btn('olho', S.oculto ? 'Mostrar valores' : 'Esconder valores', { p: S.oculto }) : '')
+  if (casal) {
+    const ws = semanas(S.sim)
+    $('tela').innerHTML = `<div class="grade"><div class="col">${cartaoSemanas(ws)}${cartaoDias(ws)}</div><div class="col">${cartaoAjuste(ws)}${cartaoPerguntas(ws)}</div></div>`
+  } else $('tela').innerHTML = telaDuda()
+  const alvo = foco && (foco === '#campo' ? $('campo') : document.querySelector(`[data-a="${foco}"]`))
+  if (alvo) alvo.focus({ preventScroll: foco !== '#campo' })
+}
+function lerValor(t) {
+  const s = t.trim().replace(/^R\$\s*/, '')
+  if (!/^(\d+|\d{1,3}(\.\d{3})+)(,\d{1,2})?$/.test(s)) return null
+  const c = Math.round(parseFloat(s.replace(/\./g, '').replace(',', '.')) * 100)
+  return c > 0 && c <= 10000000 ? c : null
+}
+function agir(a) {
+  const [t, x, y] = a.split(':')
+  let foco = a, aviso = ''
+  if (t === 'ver') { S.ver = x; S.editar = null }
+  if (t === 'olho') { S.oculto = !S.oculto; S.editar = null }
+  if (t === 'semana') { S.semana = +x; S.editar = null }
+  if (t === 'editar') { S.editar = x; S.erro = ''; foco = '#campo' }
+  if (t === 'irgas') {
+    S.semana = semanas(S.sim).findIndex(w => w.itens.some(e => e.k === 'gas'))
+    S.editar = 'gas'; S.erro = ''; foco = '#campo'
+  }
+  if (t === 'salvar') {
+    const v = lerValor($('campo').value)
+    if (v === null) { S.erro = 'Digite um valor, como 100 ou 100,50.'; foco = '#campo' }
+    else { S[x] = v; S.editar = null; S.erro = ''; foco = 'editar:' + x; aviso = 'Valor guardado neste exemplo. A Duda não vê.' }
+  }
+  if (t === 'aj') { S.sim[x] = x === 'feira' ? +y : y; aviso = 'Ajuste testado.' }
+  if (t === 'gas') { S.sim.gasAntes = !S.sim.gasAntes; aviso = S.sim.gasAntes ? 'Compra do gás adiantada no teste.' : 'Gás de volta à data prevista.' }
+  if (t === 'adotar') { S.plano = { ...S.sim }; aviso = 'Plano adotado. A agenda da Duda mudou, sem nenhum valor.' }
+  if (t === 'voltar') { S.sim = { ...ATUAL }; S.plano = { ...ATUAL }; aviso = 'Tudo voltou ao que é hoje.' }
+  if (t === 'perg') S.pergunta = S.pergunta === +x ? null : +x
+  if (t === 'veio') { const v = x === 'sim'; S.veio = S.veio === v ? null : v }
+  if (t === 'trocou') S.trocou = !S.trocou
+  desenhar(foco)
+  $('aviso').textContent = aviso
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) agir(b.dataset.a) })
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'campo') agir('salvar:' + S.editar) })
+desenhar()
+</script>
+</body>
+</html>
