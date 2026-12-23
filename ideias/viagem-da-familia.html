@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viagem da família: antes de comprar e cofrinho</title>
+<link rel="stylesheet" href="estilo.css">
+<script src="viagem-da-familia.js"></script>
+<style>
+  /* As cores do app no tema escuro. */
+  :root {
+    --ground: #100e0c; --surface: #131312; --raised: #24201c; --sunken: #1b1b19; --border: #353632; --rule: #2b2723;
+    --ink: #f4f4f2; --ink-2: #d6d5d1; --muted: #a3a29e;
+    --accent: #45b98a; --accent-soft: #0f2a21; --accent-ink: #b5e6d0;
+    --warn-soft: #2a2010; --warn-ink: #fcd98a; --error: #ffb4bc; --error-soft: #351c22; --r-card: 16px;
+  }
+  .topo > div { flex: 1 1 200px; } .topo h1 { flex: none; }
+  .hoje { border: 1px dashed var(--border); border-radius: var(--r-card); padding: 12px 16px; color: var(--muted); font-size: 14px; }
+  .card { border: 1px solid var(--border); }
+  .nb { white-space: nowrap; }
+  .coluna { display: grid; gap: 16px; min-width: 0; }
+  .recado .resposta { font-size: 22px; line-height: 28px; }
+  .recado p + p, .saida p + p { margin-top: 6px; }
+  .campos { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col, 200px)), 1fr)); align-items: end; }
+  .campos label, .campo { display: grid; gap: 4px; font-size: 14px; font-weight: 600; min-width: 0; }
+  input[type='text'], select { width: 100%; font-size: 18px; font-weight: 600; background: var(--sunken); }
+  input:disabled { opacity: 1; color: var(--muted); }
+  input::placeholder { color: var(--muted); font-weight: 400; }
+  .tres { display: grid; gap: 12px; }
+  @media (min-width: 760px) { .tres { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+  .saida { background: var(--sunken); border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px 16px; min-width: 0; }
+  .saida.melhor { border: 2px solid var(--accent); }
+  .cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; font-weight: 700; min-height: 30px; }
+  .saida .tira { font-size: 24px; line-height: 30px; font-weight: 700; color: var(--error); }
+  .bom { color: var(--accent-ink); } .ruim { color: var(--error); }
+  #resposta { display: grid; gap: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <div><h1>Viagem da família</h1><p class="sub">antes de comprar, e o cofrinho do cruzeiro</p></div>
+    <span class="chip exemplo">Exemplo: dados inventados</span>
+    <button class="btn" type="button" id="olho" aria-pressed="false">Esconder valores</button>
+  </header>
+
+  <section class="card" aria-label="O recado e a viagem">
+    <div id="recado" class="recado" aria-live="polite"></div>
+    <div class="campos">
+      <label>Quanto custa, em reais<input type="text" inputmode="decimal" id="valor" autocomplete="off"></label>
+      <label>Em quantas vezes, sem juros<input type="text" inputmode="numeric" id="parcelas" autocomplete="off"></label>
+      <label>Preço daqui a 6 meses (opcional)<input type="text" inputmode="decimal" id="depois" autocomplete="off"></label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="t1" id="cartaoSaidas">
+    <h2 id="t1">Agora, parcelado ou daqui a 6 meses?</h2>
+    <div id="saidas" class="tres"></div>
+    <p id="ficar"></p>
+    <p class="sub">Cabe quer dizer: a reserva de 6 meses de gastos continua inteira.</p>
+  </section>
+
+  <div class="grade">
+    <div class="coluna">
+      <section class="card" aria-labelledby="t2">
+        <h2 id="t2">Até quanto dá para gastar?</h2>
+        <label class="campo">Tirar de 2029 no máximo, em reais por mês<input type="text" inputmode="decimal" id="limite" autocomplete="off"></label>
+        <div id="teto" aria-live="polite"></div>
+      </section>
+      <section class="card" aria-labelledby="t3" id="cartaoPerguntas">
+        <h2 id="t3">Pergunte à viagem</h2>
+        <div class="perguntas">
+          <button class="btn" type="button" data-p="sobe" aria-pressed="false">E se o preço subir enquanto a gente espera?</button>
+          <button class="btn" type="button" data-p="menos" aria-pressed="false">E se a viagem custar 10% menos?</button>
+          <button class="btn" type="button" data-p="duas" aria-pressed="false">E se fizermos a viagem e o cruzeiro?</button>
+        </div>
+        <div id="resposta" aria-live="polite"></div>
+      </section>
+    </div>
+    <section class="card" aria-labelledby="t4">
+      <div><h2 id="t4">Cofrinho do cruzeiro</h2><p class="sub">Destino: ainda não escolhido.</p></div>
+      <div class="aviso extra"><b>Preço médio de um cruzeiro: falta informar.</b> A meta abaixo é só um exemplo. Troquem quando tiverem um orçamento.</div>
+      <div class="campos" style="--col: 130px">
+        <label>Meta, em reais<input type="text" inputmode="decimal" id="meta" autocomplete="off"></label>
+        <label>Já têm (opcional)<input type="text" inputmode="decimal" id="ja" autocomplete="off"></label>
+        <label>Guardar por mês<input type="text" inputmode="decimal" id="porMes" autocomplete="off"></label>
+      </div>
+      <h3>Em que mês o cofrinho enche?</h3>
+      <div id="grafico"></div>
+      <div id="cheio" aria-live="polite"></div>
+      <div id="antecipar">
+        <label class="campo" style="margin-bottom:12px"><span id="tAntes"></span><select id="mes"></select></label>
+        <div id="antes" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+
+  <p class="hoje">Esta parte é nova. O Orçamento do mês, as viagens planejadas e o guia da viagem continuam iguais a hoje. Aqui é só simulação: nada é gravado nem pago.</p>
+  <button class="btn" type="button" id="curto" aria-pressed="false">Ver como fica com pouco dinheiro guardado</button>
+</main>
+
+<script>
+const $ = id => document.getElementById(id)
+const campos = { valor: '24.000', parcelas: '10', depois: '', limite: '100', meta: '30.000', ja: '4.000', porMes: '1.500' }
+let oculto = false, curto = false, pergunta = null, mesEscolhido = null
+
+// As contas são do app (viagem-da-familia.js). Aqui só se lembra da última resposta de cada uma, para a tela não travar.
+const memoria = new Map()
+const conta = (nome, ...a) => {
+  const k = JSON.stringify([nome, a, curto])
+  if (!memoria.has(k)) memoria.set(k, Viagem[nome](...a, curto))
+  return memoria.get(k)
+}
+
+const fmt = (c, casas) => 'R$\u00a0' + (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })
+const din = c => `<span class="nb">${fmt(c, c % 100 ? 2 : 0)}</span>`
+const inteiro = c => Math.round(c / 100) * 100
+const tira = c => c < 50 ? 'menos de <span class="nb">R$\u00a01</span>' : din(inteiro(c))
+const NOMES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+const mes = m => `${NOMES[+m.slice(5) - 1]} de ${m.slice(0, 4)}`
+const curtoMes = m => `${NOMES[+m.slice(5) - 1].slice(0, 3)}/${m.slice(2, 4)}`
+const TITULO = { agora: 'Pagar agora', parcelar: 'Parcelar', esperar: 'Esperar 6 meses' }
+const FACAM = { agora: 'Paguem agora', parcelar: 'Parcelem', esperar: 'Esperem 6 meses' }
+const amarelo = t => `<div class="aviso extra">${t}</div>`
+
+/** '' = vazio; NaN = não é número. Aceita 24000, 24.000 e 24.000,50. */
+function ler(id) {
+  const t = campos[id].replace(/R\$|\s/g, '')
+  if (!t) return ''
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t) || /^\d+(,\d{1,2})?$/.test(t)) return Math.round(+t.replace(/\./g, '').replace(',', '.') * 100)
+  return NaN
+}
+function erro(v, oque, zeroPode) {
+  if (v === '') return `Digite ${oque}.`
+  if (Number.isNaN(v)) return `Não entendi ${oque}. Use só números, como 24.000.`
+  if (!v && !zeroPode) return `Digite ${oque}: precisa ser maior que zero.`
+  if (v > Viagem.MAXIMO) return `Número grande demais. Confira os zeros em ${oque}.`
+  return null
+}
+
+function desenha() {
+  const valor = ler('valor'), depois = ler('depois'), n = ler('parcelas') / 100
+  const nRuim = ler('parcelas') === '' || !Number.isInteger(n) || n < 1 || n > Viagem.MAXIMO_DE_PARCELAS
+  const ruim = erro(valor, 'quanto custa a viagem') || (nRuim ? 'Digite as parcelas: de 1 a 12. Use 1 para pagar de uma vez.' : null) || (depois === '' ? null : erro(depois, 'o preço daqui a 6 meses'))
+  const compra = ruim ? null : { valor, parcelas: n, ...(depois === '' ? {} : { valorDepois: depois }) }
+  const r = compra && conta('comparar', compra)
+  const melhor = r?.saidas.find(s => s.saida === r.menosTira)
+  const limite = ler('limite'), semLimite = erro(limite, 'o limite por mês', true)
+
+  for (const id in campos) {
+    const c = $(id)
+    c.disabled = oculto
+    c.placeholder = oculto ? '•••' : id === 'depois' ? 'igual a hoje' : ''
+    if (oculto) c.value = ''
+    else if (document.activeElement !== c) c.value = campos[id]
+  }
+  $('olho').textContent = oculto ? 'Mostrar valores' : 'Esconder valores'
+  $('olho').setAttribute('aria-pressed', oculto)
+  $('curto').textContent = curto ? 'Voltar para o exemplo com folga' : 'Ver como fica com pouco dinheiro guardado'
+  $('curto').setAttribute('aria-pressed', curto)
+  document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === pergunta))
+  $('cartaoSaidas').hidden = $('cartaoPerguntas').hidden = !oculto && !r
+  $('antecipar').hidden = oculto
+  if (oculto) {
+    $('recado').innerHTML = '<div class="aviso extra"><p class="resposta">Valores escondidos.</p></div>'
+    $('saidas').innerHTML = Object.values(TITULO).map(t => `<div class="saida"><p class="cab">${t}</p><p class="tira">R$\u00a0•••</p></div>`).join('')
+    $('ficar').textContent = $('mes').innerHTML = $('antes').innerHTML = $('tAntes').textContent = ''
+    $('teto').innerHTML = $('cheio').innerHTML = '<p class="resposta">R$\u00a0•••</p>'
+    $('grafico').innerHTML = '<p class="sub">Gráfico escondido.</p>'
+    $('resposta').innerHTML = pergunta ? '<p class="resposta">Resposta escondida.</p>' : ''
+    return
+  }
+
+  $('recado').innerHTML = ruim ? amarelo(`<p class="resposta">${ruim}</p>`) : recado(compra, r, melhor, semLimite ? null : limite)
+  if (r) saidas(r, valor)
+  teto(limite, semLimite, nRuim ? 1 : n, r, melhor)
+  const cofre = cofrinho(semLimite ? null : limite)
+  $('resposta').innerHTML = pergunta && r ? RESP[pergunta](compra, r, melhor, cofre, semLimite ? null : limite) : ''
+}
+
+function recado(c, r, m, limite) {
+  if (!m) {
+    if (r.saidas.some(s => s.caixa === 'ja apertado')) return amarelo('<p class="resposta">Esperem. A reserva já fica apertada mesmo sem a viagem.</p>')
+    const quando = conta('caberiaEm', c.valor)
+    return `<div class="aviso sai"><p class="resposta">Ainda não cabe.</p><p>As ${r.saidas.length === 2 ? 'duas' : 'três'} saídas mexem na reserva de 6 meses. ${quando ? `De uma vez, caberia em ${mes(quando)}.` : 'Pagando de uma vez, também não cabe até dezembro de 2028.'}</p></div>`
+  }
+  const cabem = r.saidas.filter(s => s.caixa === 'cabe'), pior = Math.max(...cabem.map(s => s.tira))
+  const dif = inteiro(pior) - inteiro(m.tira)
+  const empata = m.saida === 'esperar' && c.valorDepois === undefined ? conta('precoQueEmpata', c) : null
+  const porque = cabem.length === 1 ? 'É a única saída que não mexe na reserva de 6 meses.'
+    : m.saida === 'esperar' ? 'O dinheiro rende por mais tempo antes de sair.'
+    : m.saida === 'parcelar' ? 'O dinheiro sai aos poucos e rende enquanto isso.' + (c.valorDepois > c.valor ? ' Esperar sairia mais caro.' : '')
+    : c.valorDepois > c.valor ? 'Esperar sairia mais caro.' : 'As saídas dão quase no mesmo.'
+  const cuidado = cabem.length === 1 || (!dif && m.saida === 'agora') ? '' : !dif ? ' A diferença entre as saídas é menor que R$\u00a01 por mês.'
+    : ` Mas a diferença é de só ${din(dif)} por mês.`.replace('Mas a diferença é de só', dif > 1000 ? 'A diferença para a pior saída é de' : 'Mas a diferença para a pior saída é de só')
+  return `<div class="aviso certo"><p class="resposta">${FACAM[m.saida]}. ${m.de === m.ate ? `Cabe em ${mes(m.de)}` : `Cabe de ${mes(m.de)} a ${mes(m.ate)}`} e tira ${tira(m.tira)} por mês de 2029.</p>
+    <p>${porque}${cuidado}</p>
+    ${empata ? `<p><b>Se o preço passar de ${din(empata.preco)}, ${empata.outra === 'parcelar' ? 'parcelar' : 'pagar agora'} fica melhor.</b></p>` : ''}
+    ${limite !== null && m.tira > limite ? `<p><b>Atenção: passa do limite de ${din(limite)} por mês que vocês escolheram.</b></p>` : ''}</div>`
+}
+
+function saidas(r, valor) {
+  $('saidas').innerHTML = r.saidas.map(s => `<div class="saida ${s.saida === r.menosTira ? 'melhor' : ''}">
+    <p class="cab"><span>${TITULO[s.saida]}</span>${s.saida === r.menosTira ? '<span class="chip certo">Menos tira</span>' : ''}</p>
+    <p class="tira">− ${tira(s.tira)}</p><p class="sub">por mês, em 2029</p>
+    <p>${s.de === s.ate ? `${din(s.total)} em ${mes(s.de)}.` : `${din(s.total)} em parcelas de até ${din(s.porMes)}, de ${mes(s.de)} a ${mes(s.ate)}.`}</p>
+    <p class="${s.caixa === 'cabe' ? 'bom' : 'ruim'}">${s.caixa === 'cabe' ? 'Cabe.' : s.caixa === 'aperta' ? `Aperta a reserva em ${mes(s.mesQueAperta)}.` : 'A reserva já aperta sem a viagem.'}</p></div>`).join('')
+  $('ficar').innerHTML = `<b>Se não viajarem:</b> 2029 não perde nada. Rendendo, ${din(valor)} de hoje viram cerca de ${din(inteiro(conta('rendendo', valor)))} em janeiro de 2029.`
+}
+
+function teto(limite, semLimite, n, r, melhor) {
+  if (semLimite) { $('teto').innerHTML = amarelo(semLimite); return }
+  const t = conta('tetos', limite, n), maior = t.reduce((a, b) => b.valor > a.valor ? b : a), falta = conta('falta2029')
+  if (!maior.valor) { $('teto').innerHTML = amarelo('Com esse limite, não dá para gastar nem R$\u00a0100 na viagem.'); return }
+  const COMO = { agora: 'pagando agora', parcelar: `parcelando em ${n} vezes`, esperar: 'esperando 6 meses' }
+  const passa = melhor && melhor.tira > limite
+  $('teto').innerHTML = `<p class="numero">${din(maior.valor)}</p><p class="resposta">é o teto, ${COMO[maior.saida]}.</p>
+    <p style="margin:6px 0 12px">${maior.segura === '2029' ? `Acima disso, a viagem tira mais de ${din(limite)} por mês de 2029.` : 'Acima disso, a reserva de 6 meses fica apertada.'}
+    ${melhor ? passa ? '<b class="ruim">A viagem de vocês passa do teto.</b>' : '<b class="bom">A viagem de vocês fica dentro.</b>' : ''}</p>
+    ${t.filter(x => x !== maior).map(x => `<div class="linha"><span>${COMO[x.saida][0].toUpperCase() + COMO[x.saida].slice(1)}<br><span class="sub">quem segura é ${x.segura === '2029' ? 'o limite de 2029' : 'a reserva de 6 meses'}</span></span><b>${din(x.valor)}</b></div>`).join('')}
+    <div class="aviso ${falta > 0 ? 'sai' : 'certo'}">${falta > 0 ? `Mesmo sem viagem, 2029 já fica faltando ${din(inteiro(falta))} por mês neste exemplo. A viagem aumenta essa falta.` : `Sem viagem, 2029 tem sobra de ${din(inteiro(-falta))} por mês neste exemplo.`}</div>`
+}
+
+const reserva = s => s === 'ainda nao cabe' ? '<span class="ruim">Nesse mês, a reserva de 6 meses fica apertada.</span>' : s === 'apertado sem o desejo' ? '<span class="ruim">A reserva já aperta sem o cruzeiro.</span>' : '<span class="bom">A reserva de 6 meses continua inteira.</span>'
+
+function cofrinho(limite) {
+  const meta = ler('meta'), ja = ler('ja') === '' ? 0 : ler('ja'), porMes = ler('porMes')
+  const ruim = erro(meta, 'a meta do cofrinho') || erro(ja, 'quanto já está guardado', true) || erro(porMes, 'quanto guardar por mês', true)
+  $('antecipar').hidden = !!ruim
+  $('grafico').innerHTML = ''
+  if (ruim) { $('cheio').innerHTML = amarelo(ruim); return null }
+  const c = conta('cofrinho', meta, ja, porMes)
+  grafico(c, meta)
+  const passa = limite !== null && c.tira > limite
+  $('cheio').innerHTML = c.cheio
+    ? `<p class="resposta">Em ${mes(c.cheio)}.</p>
+      <p>Usar os ${din(meta)} nesse mês tira ${tira(c.tira)} por mês de 2029. ${passa ? `<b class="ruim">Passa do limite de ${din(limite)}.</b>` : ''}</p>
+      <p>Se ficassem rendendo, seriam cerca de ${din(inteiro(c.rendendo))} em janeiro de 2029.</p><p>${reserva(c.situacao)}</p>`
+    : amarelo('<b>Não enche até dezembro de 2028.</b> O plano só enxerga até lá.')
+
+  const ops = c.cheio ? Viagem.meses.filter(m => m < c.cheio) : Viagem.meses
+  $('antecipar').hidden = !ops.length
+  if (!ops.length) return { ...c, meta }
+  const alvo = ops.includes(mesEscolhido) ? mesEscolhido : c.cheio ? ops[Math.max(0, ops.length - 6)] : ops[ops.length - 1]
+  $('tAntes').textContent = c.cheio ? 'Dá para antecipar? Encher em:' : 'Quanto precisa guardar para encher em:'
+  $('mes').innerHTML = ops.map(m => `<option value="${m}" ${m === alvo ? 'selected' : ''}>${mes(m)}</option>`).join('')
+  const g = conta('guardarPara', meta, ja, alvo), a = c.cheio ? inteiro(g.tira) - inteiro(c.tira) : 0
+  $('antes').innerHTML = `<p class="resposta">Guardem ${din(g.porMes)} por mês${g.porMes > porMes ? `, ${din(g.porMes - porMes)} a mais` : ''}.</p>
+    <p>Tira ${tira(g.tira)} por mês de 2029${a > 0 ? `: ${din(a)} a mais, porque o dinheiro rende por menos tempo` : ''}. ${reserva(g.situacao)}</p>`
+  return { ...c, meta }
+}
+
+function grafico(c, meta) {
+  const L = 340, base = 130, topo = 24, passo = L / c.linha.length, fim = c.cheio ? c.linha.findIndex(l => l.mes === c.cheio) : c.linha.length - 1
+  const y = v => base - Math.min(1, v / meta) * (base - topo)
+  const centro = i => Math.min(L - 24, Math.max(24, (i + 0.5) * passo))
+  const marcas = [0, fim, c.linha.length - 1].filter((x, i, l) => l.indexOf(x) === i && (x === fim || Math.abs(centro(x) - centro(fim)) > 52))
+  $('grafico').innerHTML = `<svg viewBox="0 0 ${L} 152" role="img" aria-label="${c.cheio ? `O cofrinho chega à meta em ${mes(c.cheio)}` : 'O cofrinho não chega à meta até dezembro de 2028'}">
+    ${c.linha.slice(0, fim + 1).map((l, i) => `<rect x="${i * passo + 1.5}" width="${passo - 3}" y="${y(l.saldo)}" height="${base - y(l.saldo)}" rx="2" fill="${l.mes === c.cheio ? 'var(--accent)' : 'var(--warn-ink)'}" opacity="${l.mes === c.cheio ? 1 : 0.55}"><title>${mes(l.mes)}: ${fmt(inteiro(l.saldo), 0)}</title></rect>`).join('')}
+    <line x1="0" x2="${L}" y1="${topo}" y2="${topo}" stroke="var(--muted)" stroke-dasharray="4 4"/><line x1="0" x2="${L}" y1="${base}" y2="${base}" stroke="var(--border)"/>
+    <text x="0" y="${topo - 8}" fill="var(--ink-2)" font-size="14">meta: ${fmt(meta, meta % 100 ? 2 : 0)}</text>
+    ${marcas.map(i => `<text x="${centro(i)}" y="147" text-anchor="middle" font-size="14" fill="${i === fim && c.cheio ? 'var(--accent-ink)' : 'var(--muted)'}">${curtoMes(c.linha[i].mes)}</text>`).join('')}</svg>`
+}
+
+const fonte = t => `<p class="sub">Fato: os valores que vocês digitaram. Estimativa: ${t}</p>`
+const RESP = {
+  sobe: (c) => {
+    const e = conta('precoQueEmpata', { valor: c.valor, parcelas: c.parcelas })
+    if (!e) return '<p class="resposta">Pagar agora ou parcelar não cabe.</p><p>Então esperar é o caminho, mesmo que o preço suba. Confiram o preço de novo daqui a 6 meses.</p>' + fonte('a reserva mês a mês, pelo plano do app.')
+    const s = e.preco - c.valor
+    return `<p class="resposta">Esperar só vale até ${din(e.preco)}.</p><p>${s > 0 ? `É ${din(s)} a mais que hoje. ` : ''}Se subir mais que isso, ${e.outra === 'parcelar' ? 'parcelar' : 'pagar agora'} tira menos de 2029.</p>` + fonte('quanto o dinheiro rende em 6 meses, pela taxa do plano.')
+  },
+  menos: (c, r, m) => {
+    const novo = { ...c, valor: Math.round(c.valor * 0.9), ...(c.valorDepois ? { valorDepois: Math.round(c.valorDepois * 0.9) } : {}) }
+    if (!novo.valor || novo.valorDepois === 0) return '<p>O valor é pequeno demais para essa conta.</p>'
+    const r2 = conta('comparar', novo), m2 = r2.saidas.find(s => s.saida === r2.menosTira)
+    if (!m2) return `<p class="resposta">Por ${din(novo.valor)}, ainda não cabe.</p>` + fonte('a reserva mês a mês, pelo plano do app.')
+    return `<p class="resposta">${m ? `2029 perde ${din(inteiro(m.tira) - inteiro(m2.tira))} a menos por mês.` : 'Aí passa a caber.'}</p><p>A viagem sairia por ${din(m2.total)}. A melhor saída: ${TITULO[m2.saida].toLowerCase()}.</p>` + fonte('o efeito em 2029, pelo plano do app.')
+  },
+  duas: (c, r, m, cofre, limite) => {
+    if (!m) return '<p class="resposta">Primeiro a viagem precisa caber.</p>'
+    if (!cofre?.cheio) return '<p class="resposta">Falta o cofrinho encher.</p><p>Ajustem a meta ou quanto guardam por mês.</p>'
+    const total = m.tira + cofre.tira, s = conta('asDuas', c, m.saida, cofre.meta, cofre.cheio)
+    return `<p class="resposta">Juntas, tiram ${tira(total)} por mês de 2029.</p><p>${limite === null ? '' : total > limite ? `Passa do limite de ${din(limite)} para uma viagem. ` : `Fica dentro do limite de ${din(limite)}. `}${s === 'ainda nao cabe' ? 'Com as duas, a reserva de 6 meses fica apertada.' : 'A reserva de 6 meses aguenta as duas.'}</p>` + fonte('o efeito em 2029, com o cruzeiro pago quando o cofrinho encher.')
+  },
+}
+
+let espera
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'mes') { mesEscolhido = ev.target.value; desenha(); return }
+  if (!(ev.target.id in campos)) return
+  campos[ev.target.id] = ev.target.value
+  clearTimeout(espera)
+  espera = setTimeout(desenha, 300)
+})
+document.addEventListener('focusout', ev => {
+  if (!(ev.target.id in campos) || oculto) return
+  const v = ler(ev.target.id)
+  if (v !== '' && !Number.isNaN(v)) ev.target.value = campos[ev.target.id] = (v / 100).toLocaleString('pt-BR', { minimumFractionDigits: v % 100 ? 2 : 0 })
+})
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button')
+  if (!b) return
+  if (b.id === 'olho') oculto = !oculto
+  else if (b.id === 'curto') curto = !curto
+  else if (b.dataset.p) pergunta = pergunta === b.dataset.p ? null : b.dataset.p
+  desenha()
+})
+desenha()
+</script>
+</body>
+</html>

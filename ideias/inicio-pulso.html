@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Início: Pulso de 2029 e plano do mês</title>
+<link rel="stylesheet" href="estilo.css">
+<script src="motor.js"></script>
+<style>
+  /* As cores do app no tema escuro. */
+  :root {
+    --ground: #100e0c; --surface: #131312; --raised: #24201c; --sunken: #1b1b19; --border: #353632; --rule: #2b2723;
+    --ink: #f4f4f2; --ink-2: #d6d5d1; --muted: #a3a29e;
+    --accent: #45b98a; --accent-soft: #0f2a21; --accent-ink: #b5e6d0;
+    --warn-soft: #2a2010; --warn-ink: #fcd98a; --error: #ffb4bc; --error-soft: #351c22; --r-card: 16px;
+  }
+  .btn.primary { color: #04150f; }
+  .topo h1 { flex: 1 1 200px; }
+  .card { border: 1px solid var(--border); }
+  .nb { white-space: nowrap; }
+  .hoje { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+  .hoje li { display: flex; justify-content: space-between; gap: 12px; border: 1px dashed var(--border); border-radius: 10px; padding: 6px 12px; }
+  .hoje span:last-child { white-space: nowrap; }
+  .aviso p + p { margin-top: 2px; }
+  h3 { font-size: 17px; line-height: 24px; }
+  .bloco { display: grid; gap: 10px; align-content: start; }
+  .caixa { background: var(--sunken); border-radius: var(--r-md); padding: 16px; }
+  .forca { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+  .forca:first-child { border-top: 0; padding-top: 0; }
+  .forca .sub, .trilho { grid-column: 1 / -1; }
+  .trilho { position: relative; height: 12px; border-radius: 6px; background: var(--raised); margin-top: 4px; }
+  .trilho::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: var(--muted); }
+  .trilho i { position: absolute; top: 0; bottom: 0; }
+  .sobe { color: var(--accent-ink); } .vez { color: var(--warn-ink); } .desce { color: var(--error); }
+  .trilho .sobe { background: var(--accent); left: 50%; border-radius: 0 6px 6px 0; }
+  .trilho .vez { background: var(--warn-ink); left: 50%; border-radius: 0 6px 6px 0; }
+  .trilho .desce { background: var(--error); right: 50%; border-radius: 6px 0 0 6px; }
+  .lados { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .conta { border-top: 1px solid var(--border); padding-top: 10px; font-weight: 600; }
+  .tarefas { list-style: none; margin: 0; padding: 0; }
+  .tarefas li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--rule); align-items: start; }
+  .tarefas li:first-child { border-top: 0; }
+  .data { background: var(--raised); border-radius: 10px; text-align: center; padding: 6px 0; font-size: 14px; line-height: 18px; color: var(--ink-2); }
+  .data b { display: block; font-size: 20px; line-height: 24px; color: var(--ink); }
+  .mexer { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .fora .data, .fora .texto { opacity: .55; }
+  .fora .texto b { text-decoration: line-through; }
+  details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+  details summary::after { content: '+'; margin-left: 8px; } details[open] summary::after { content: '−'; }
+  #resposta:not(:empty) { display: grid; gap: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <h1>Início</h1>
+    <span class="chip exemplo">Exemplo: dados inventados</span>
+    <button class="btn" type="button" id="olho" aria-pressed="false">Esconder valores</button>
+  </header>
+
+  <ul class="hoje" aria-label="O que já existe no Início">
+    <li><span>Os quatro números do topo</span><span>igual a hoje</span></li>
+    <li><span>Sobre o número de hoje e a seta do mês</span><span>igual a hoje</span></li>
+    <li><span>Escritório da família</span><span>igual a hoje</span></li>
+    <li><span>Rotinas da família</span><span>igual a hoje</span></li>
+    <li><span>Rumo a 2029</span><span>igual a hoje</span></li>
+    <li><span>Resumo da família e do mês</span><span>igual a hoje</span></li>
+  </ul>
+
+  <section class="card" aria-labelledby="t1">
+    <h2 id="t1">Pulso de 2029</h2>
+    <div id="recado" aria-live="polite"></div>
+    <div class="grade" id="pulso">
+      <div class="bloco" id="forcas"></div>
+      <div class="bloco">
+        <div class="bloco caixa" id="decisao"></div>
+        <div class="bloco" id="perguntar">
+          <h3>Pergunte ao Pulso</h3>
+          <div class="perguntas">
+            <button class="btn" type="button" data-p="menor" aria-pressed="false">Qual é a menor mudança que resolve?</button>
+            <button class="btn" type="button" data-p="outra" aria-pressed="false">E se vier outra compra parcelada?</button>
+            <button class="btn" type="button" data-p="carro" aria-pressed="false">E se gastarmos o dinheiro do carro?</button>
+          </div>
+          <div id="resposta" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="t2">
+    <h2 id="t2">Plano de janeiro</h2>
+    <div id="situacao" aria-live="polite"></div>
+    <ol class="tarefas" id="tarefas"></ol>
+    <div class="perguntas" id="botoesPlano"></div>
+    <p class="sub">Os funcionários do Escritório lembram no dia e perguntam se foi feito. Quem paga e decide são vocês.</p>
+  </section>
+
+  <ul class="hoje"><li><span>Últimos lançamentos</span><span>igual a hoje</span></li></ul>
+  <button class="btn" type="button" id="primeiro" aria-pressed="false">Ver como fica no primeiro mês</button>
+</main>
+
+<script>
+/* ---------- Dados inventados, em centavos. Todo efeito em 2029 sai do motor. ---------- */
+const REST = { antes: 150000, agora: 240000 }, PARCELA = 120000, CARRO = 4000000
+const MESES10 = Array.from({ length: 10 }, (_, i) => '2027-' + String(i + 1).padStart(2, '0'))
+const porMes = (e, v) => { e.parametros.teto_mes += v; e.parametros.gasto_2029_hoje += v }
+const parcelar = e => MESES10.forEach(mes => e.desvios.push({ mes, valor: PARCELA, origem: 'exemplo' }))
+
+// O que aconteceu em dezembro, um de cada vez. A soma dos passos é sempre a diferença inteira.
+const EVENTOS = [
+  { nome: 'Aluguel reajustado', texto: 'Entram mais R$ 500 todo mês.', cor: 'sobe', tipo: 'certo', mude: e => { e.imoveis[0].aluguel_bruto += 50000 } },
+  { nome: 'Carro vendido', texto: 'R$ 40.000 guardados. Entrou uma vez só.', cor: 'vez', tipo: 'extra', mude: e => { e.aplicacoes[0].saldo += CARRO } },
+  { nome: 'Compra parcelada', texto: '10 vezes de R$ 1.200. Acaba em outubro.', cor: 'desce', tipo: 'sai', mude: parcelar },
+  { nome: 'Restaurantes', texto: 'Foi de R$ 1.500 para R$ 2.400 por mês.', cor: 'desce', tipo: 'sai', mude: e => porMes(e, REST.agora - REST.antes) },
+]
+// Quanto falta por mês em 2029, já com a margem: o mesmo número do quadro "Plano 2029" do topo. Em reais inteiros.
+const falta = e => Math.round(Central.rumo(e).falta_com_margem / 100)
+const novembro = Central.copia(), dezembro = Central.copia()
+const ANTES = falta(novembro)
+let passo = ANTES
+for (const ev of EVENTOS) { ev.mude(dezembro); const f = falta(dezembro); ev.efeito = passo - f; passo = f }
+const AGORA = passo
+const com = mude => { const e = JSON.parse(JSON.stringify(dezembro)); mude(e); return falta(e) }
+
+const CAMINHOS = [
+  { nome: 'Restaurantes: voltar para R$ 1.500 por mês', mude: e => porMes(e, REST.antes - REST.agora) },
+  { nome: 'Desfazer a compra parcelada', mude: e => { e.desvios = [] } },
+  { nome: 'Guardar mais R$ 10.000 agora', mude: e => { e.aplicacoes[0].saldo += 1000000 } },
+].map(c => ({ ...c, fica: com(c.mude) })).sort((a, b) => a.fica - b.fica)
+const MELHOR = CAMINHOS[0]
+
+/* ---------- Plano: janeiro de 2027 ---------- */
+const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
+const TAREFAS = [
+  { id: 'saldo', dia: 1, quem: 'Gestor do Guardado', o: () => 'Conferir no banco quanto está aplicado' },
+  { id: 'duda', dia: 5, limite: 5, quem: 'Folha da Casa', o: () => `Pagar o salário da ${nome('Duda')}: ${din(2400)}` },
+  { id: 'fatura', dia: 8, limite: 8, quem: 'Analista de Cartão', o: () => `Pagar a fatura do cartão: ${din(4300)}` },
+  { id: 'aluguel', dia: 11, quem: 'Ajudante dos Imóveis', o: () => `Ver se o aluguel entrou: ${din(10500)}` },
+]
+const DECISAO = { id: 'decisao', dia: 2, quem: 'Assistente do Orçamento', o: () => oculto ? 'Combinar o novo limite de •••' : 'Combinar o limite de restaurantes: ' + din(REST.antes / 100) }
+
+let oculto = false, primeiro = false, pergunta = null, noPlano = false, aprovado = false, mudando = false
+let dias = {}, fora = {}
+const $ = id => document.getElementById(id)
+const din = v => oculto ? 'R$\u00a0•••' : 'R$\u00a0' + Math.abs(v).toLocaleString('pt-BR')
+const nome = t => oculto ? '•••' : t
+const nb = t => `<span class="nb">${t}</span>`
+const reaisTexto = t => t.replace(/R\$ /g, 'R$\u00a0')
+const soma = l => l.reduce((s, x) => s + x.efeito, 0)
+const lista = () => [...TAREFAS, ...(noPlano ? [DECISAO] : [])].map(t => ({ ...t, dia: dias[t.id] ?? t.dia })).sort((a, b) => a.dia - b.dia)
+
+function desenha() {
+  const dif = ANTES - AGORA
+  $('pulso').hidden = oculto
+  $('forcas').hidden = $('perguntar').hidden = primeiro
+  $('pulso').className = primeiro ? '' : 'grade'
+  $('recado').innerHTML = oculto
+    ? '<div class="aviso" style="background:var(--raised)"><p class="resposta">Valores escondidos.</p><p>Toque em Mostrar valores para ver o Pulso.</p></div>'
+    : primeiro
+      ? `<div class="aviso extra"><p class="resposta">Falta informar: começo a comparar no mês que vem.</p><p>Hoje faltam ${nb(din(AGORA))} por mês para 2029 fechar com folga. Guardo esse número no fim do mês.</p></div>`
+      : `<div class="aviso ${dif < 0 ? 'sai' : 'certo'}"><p class="resposta">2029 ${dif < 0 ? 'piorou' : 'melhorou'} ${nb(din(dif) + ' por mês')}.</p><p>Em novembro faltavam ${nb(din(ANTES))} por mês para 2029 fechar com folga. Agora faltam ${nb(din(AGORA))}.</p></div>`
+
+  const mostra = !oculto && !primeiro
+  $('forcas').innerHTML = mostra ? forcas(dif) : ''
+  $('decisao').innerHTML = oculto ? '' : decisao()
+  document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === pergunta))
+  $('resposta').innerHTML = mostra && pergunta ? RESP[pergunta]() + '<p class="sub">Fato: o que foi anotado em dezembro. Estimativa: o efeito em 2029, pela conta do Planejamento.</p>' : ''
+  plano()
+  $('olho').textContent = oculto ? 'Mostrar valores' : 'Esconder valores'
+  $('olho').setAttribute('aria-pressed', oculto)
+  $('primeiro').textContent = primeiro ? 'Voltar para o exemplo completo' : 'Ver como fica no primeiro mês'
+  $('primeiro').setAttribute('aria-pressed', primeiro)
+}
+
+function forcas(dif) {
+  const ordem = [...EVENTOS].sort((a, b) => Math.abs(b.efeito) - Math.abs(a.efeito)), max = Math.abs(ordem[0].efeito)
+  const ajudou = soma(EVENTOS.filter(x => x.efeito > 0)), tirou = -soma(EVENTOS.filter(x => x.efeito < 0))
+  return `<h3>O que empurrou 2029 desde novembro?</h3>
+    <div class="lados" aria-hidden="true"><span>para baixo</span><span>para cima</span></div>
+    <div>${ordem.map(x => `<div class="forca"><b>${x.nome}</b><b class="nb ${x.cor}">${x.efeito < 0 ? '−' : '+'} ${din(x.efeito)}</b>
+      <span class="sub">${reaisTexto(x.texto)}</span><div class="trilho" aria-hidden="true"><i class="${x.cor}" style="width:${Math.max(1.5, Math.abs(x.efeito) / max * 50)}%"></i></div></div>`).join('')}</div>
+    <p class="conta">Ajudou ${nb(din(ajudou))}. Tirou ${nb(din(tirou))}. ${dif < 0 ? 'Piorou' : 'Melhorou'} ${nb(din(dif))} por mês.</p>
+    <p class="sub">Verde é certo, amarelo entrou uma vez só, vermelho é o que sai. Efeito por mês, em dinheiro de 2029.</p>`
+}
+
+function decisao() {
+  const ganho = AGORA - MELHOR.fica
+  return `<h3>A decisão que mais ajuda agora</h3>
+    <p class="resposta">${reaisTexto(MELHOR.nome)}.</p>
+    <p>Devolve <b class="sobe nb">${din(ganho)} por mês</b> a 2029. ${MELHOR.fica > 0 ? `Passam a faltar ${nb(din(MELHOR.fica))}` : 'Não falta mais nada'}${primeiro ? '' : MELHOR.fica < ANTES ? ', melhor que em novembro' : ''}.</p>
+    <button class="btn ${noPlano ? '' : 'primary'}" type="button" id="por" aria-pressed="${noPlano}">${noPlano ? 'Está no plano. Tirar' : 'Pôr no plano de janeiro'}</button>
+    <details><summary>Ver o que eu comparei</summary>${CAMINHOS.map(c => `<p class="linha"><span>${reaisTexto(c.nome)}</span><b class="nb">+ ${din(AGORA - c.fica)}</b></p>`).join('')}</details>`
+}
+
+function plano() {
+  const l = lista(), ativas = l.filter(t => !fora[t.id]), n = ativas.length
+  const coisas = n === 1 ? '1 coisa' : n + ' coisas'
+  $('situacao').innerHTML = aprovado
+    ? `<div class="aviso certo"><p class="resposta">Plano aprovado: ${coisas} em janeiro.</p><p>${n ? `A primeira é no dia ${ativas[0].dia}, com ${ativas[0].quem}.` : 'Nenhuma tarefa ficou no mês.'}</p></div>`
+    : `<div class="aviso extra"><p class="resposta">${coisas} para fazer em janeiro. Falta aprovar.</p><p>Aprovem até 25 de dezembro (sugestão: dia 25 do mês anterior).</p></div>`
+  $('tarefas').innerHTML = l.map(t => `<li class="${fora[t.id] ? 'fora' : ''}">
+    <div class="data"><b>${t.dia}</b>${DIAS[new Date(2027, 0, t.dia).getDay()]}</div>
+    <div class="texto"><b>${t.o()}</b><p class="sub">${fora[t.id] ? 'Fora do plano.' : 'Quem cuida: ' + t.quem}</p>${t.limite && t.dia > t.limite && !fora[t.id] ? `<p class="desce">Passa do vencimento, dia ${t.limite}.</p>` : ''}</div>
+    ${mudando ? `<div class="mexer"><label>Dia <select data-dia="${t.id}">${Array.from({ length: 31 }, (_, i) => `<option${i + 1 === t.dia ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label>
+      <button class="btn" type="button" data-fora="${t.id}">${fora[t.id] ? 'Pôr de volta' : 'Tirar'}</button></div>` : ''}</li>`).join('')
+  $('botoesPlano').innerHTML = (aprovado ? '' : '<button class="btn primary" type="button" id="aprovar">Aprovar o plano</button>') +
+    `<button class="btn" type="button" id="mudar" aria-pressed="${mudando}">${mudando ? 'Pronto' : 'Mudar'}</button>`
+}
+
+const RESP = {
+  menor: () => {
+    let v = 0
+    while (v < REST.agora && com(e => porMes(e, -v)) > ANTES) v += 1000
+    return `<p class="resposta">Gastar ${din(v / 100)} a menos por mês.</p><p>Pode ser em restaurantes. Já basta para 2029 voltar ao que era em novembro.</p>`
+  },
+  outra: () => {
+    const f = com(parcelar)
+    return `<p class="resposta">2029 perde mais ${din(f - AGORA)} por mês.</p><p>É uma compra igual à de dezembro: 10 vezes de ${din(PARCELA / 100)}. Pesa pouco em 2029 porque termina em outubro, mas tira ${din(PARCELA / 10)} da conta em 2027.</p>`
+  },
+  carro: () => {
+    const f = com(e => { e.aplicacoes[0].saldo -= CARRO })
+    return `<p class="resposta">2029 perde ${din(f - AGORA)} por mês.</p><p>É o que os ${din(CARRO / 100)} guardados ajudam a pagar.</p>`
+  },
+}
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return
+  const d = b.dataset, aberto = document.querySelector('details')?.open
+  if (b.id === 'olho') oculto = !oculto
+  else if (b.id === 'primeiro') primeiro = !primeiro
+  else if (b.id === 'por') { noPlano = !noPlano; aprovado = false; delete fora.decisao; delete dias.decisao }
+  else if (b.id === 'aprovar') { aprovado = true; mudando = false }
+  else if (b.id === 'mudar') { mudando = !mudando; aprovado = false }
+  else if (d.fora) fora[d.fora] = !fora[d.fora]
+  else if (d.p) pergunta = pergunta === d.p ? null : d.p
+  desenha()
+  const det = document.querySelector('details'); if (det && aberto) det.open = true
+  const foco = d.fora ? `[data-fora="${d.fora}"]` : b.id === 'aprovar' ? '#mudar' : b.id ? '#' + b.id : null
+  if (foco) document.querySelector(foco)?.focus({ preventScroll: true })
+})
+document.addEventListener('change', ev => {
+  const id = ev.target.dataset.dia; if (!id) return
+  dias[id] = +ev.target.value
+  desenha()
+  document.querySelector(`[data-dia="${id}"]`)?.focus({ preventScroll: true })
+})
+desenha()
+</script>
+</body>
+</html>

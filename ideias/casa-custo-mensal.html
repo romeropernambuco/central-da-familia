@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casa: quanto custa por mês</title>
+<link rel="stylesheet" href="estilo.css">
+<script src="motor.js"></script>
+<style>
+  /* As cores do app no tema escuro, iguais às de gastos-escapa.html. */
+  :root {
+    --ground: #100e0c; --surface: #131312; --raised: #24201c; --sunken: #1b1b19; --border: #353632; --rule: #2b2723;
+    --ink: #f4f4f2; --ink-2: #d6d5d1; --muted: #a3a29e;
+    --accent: #45b98a; --accent-soft: #0f2a21; --accent-ink: #b5e6d0;
+    --warn-soft: #2a2010; --warn-ink: #fcd98a; --error: #ffb4bc; --error-soft: #351c22; --r-card: 16px;
+  }
+  .btn.primary { color: #04150f; }
+  .topo > div:first-child { flex: 1 1 200px; } .topo h1 { flex: none; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .hoje { border: 1px dashed var(--border); border-radius: var(--r-card); padding: 12px 16px; color: var(--muted); font-size: 14px; }
+  .card { border: 1px solid var(--border); }
+  .nb { white-space: nowrap; }
+  .recado { font-size: 24px; line-height: 31px; font-weight: 700; letter-spacing: -0.01em; }
+  .coluna { display: grid; gap: 16px; min-width: 0; align-content: start; }
+  .barras { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .barra { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; height: 186px; gap: 6px; padding: 8px 2px; border: 1px solid transparent; border-radius: var(--r-md); background: none; text-align: center; font-size: 13px; cursor: pointer; }
+  .barra:hover, .barra[aria-pressed='true'] { background: var(--sunken); }
+  .barra[aria-pressed='true'] { border-color: var(--border); }
+  .barra i { display: block; margin: 0 6px; border-radius: 6px 6px 0 0; background: #5b5c56; }
+  .barra.aperta i { background: var(--error); }
+  .barra.aperta b { color: var(--error); }
+  .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+  .item .sub { grid-column: 1; }
+  .item .val { text-align: right; font-weight: 600; white-space: nowrap; }
+  .item .dir { grid-column: 2; grid-row: 1 / span 2; text-align: right; white-space: nowrap; }
+  .mais { color: var(--error); } .menos { color: var(--accent-ink); }
+  .grupo { display: grid; gap: 6px; border-top: 1px solid var(--rule); padding-top: 12px; }
+  .escolha { display: flex; gap: 8px; }
+  .escolha .btn { flex: 1 1 0; padding: 8px 4px; font-size: 15px; }
+  .par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .par > div { background: var(--sunken); border-radius: var(--r-md); padding: 10px 12px; }
+  .par b { display: block; font-size: 18px; }
+  .grupo > .item:first-child { border-top: 0; padding: 0; }
+  .nota { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .nota > div { flex: 1 1 200px; }
+  #resp:empty { display: none; }
+  #resp { background: var(--sunken); border-radius: var(--r-md); padding: 14px 16px; display: grid; gap: 8px; }
+  .dia { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+  .dia span { color: var(--muted); }
+  /* No celular, o teste vem logo depois das semanas. */
+  @media (max-width: 899px) { .casal .coluna.lado { display: contents; } .casal .ult { order: 1; } }
+  @media (max-width: 480px) { .barra { font-size: 12px; } main { padding: 12px; } .card { padding: 16px; } .recado { font-size: 21px; line-height: 28px; } .acoes.cab .btn { flex: 1 1 auto; padding: 8px 12px; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <div><h1>Casa</h1></div>
+    <span class="chip exemplo">Exemplo: dados inventados</span>
+    <div class="acoes cab" id="cab"></div>
+  </header>
+  <div id="tela" class="coluna"></div>
+  <p id="aviso" class="sub" role="status"></p>
+</main>
+
+<script>
+'use strict'
+/* Família inventada: Ana e Bruno (casal), Lia (filha), Duda (Assessora da Casa). Valores em centavos.
+   Hoje no exemplo: 23/12/2026. A tela olha o mês que vem, porque nele ainda dá para mudar algo. */
+const SEMANAS = [[1, 3], [4, 10], [11, 17], [18, 24], [25, 31]] // janeiro de 2027: segunda a domingo
+const SABADOS = [2, 9, 16, 23, 30]
+const VISITA = { diarista: 20000, passadeira: 15000 }
+const NOME = { diarista: 'Diarista', passadeira: 'Passadeira' }
+const ULTIMA = { diarista: 29, passadeira: 31 } // último dia combinado em dezembro
+const PASSO = { semanal: 7, quinzenal: 14, mensal: 28 }
+const POR_ANO = { semanal: 52, quinzenal: 26, mensal: 13 }
+const VEZES = { semanal: 'toda semana', quinzenal: 'a cada 15 dias', mensal: 'a cada 4 semanas' }
+const FEIRA = 60000
+const CONTAS = [
+  { id: 'cond', nome: 'Condomínio', dia: 5, valor: 110000, dez: 105000 },
+  { id: 'luz', nome: 'Luz', dia: 8, valor: Math.round((33000 + 34000 + 41000) / 3), dez: 41000, est: true },
+  { id: 'agua', nome: 'Água', dia: 12, valor: Math.round((13500 + 14500 + 14000) / 3), dez: 14000, est: true },
+  { id: 'net', nome: 'Internet', dia: 15, valor: 12000, dez: 12000 },
+]
+const DEZ = { diarista: 5, passadeira: 3, feira: 60000 + 62000 + 58000 + 60000, feiras: 4 }
+const ATUAL = { diarista: 'semanal', passadeira: 'quinzenal', luz: 8 }
+const LUZ_NOVA = 22
+
+const S = { duda: false, oculto: false, gas: false, semana: null, pergunta: null, sim: { ...ATUAL }, combinado: null, respostaDuda: null, notaLuz: false }
+
+/* ---------- contas ---------- */
+const soma = l => l.reduce((s, x) => s + x, 0)
+function visitas(quem, freq) { // dias de janeiro, contando do último dia de dezembro
+  const dias = []
+  for (let d = ULTIMA[quem] - 31 + PASSO[freq]; d <= 31; d += PASSO[freq]) dias.push(d)
+  return dias
+}
+function itens(p) {
+  const l = CONTAS.map(c => ({ ...c, dia: c.id === 'luz' ? p.luz : c.dia }))
+  for (const q of ['diarista', 'passadeira']) visitas(q, p[q]).forEach(dia => l.push({ id: q, nome: NOME[q], dia, valor: VISITA[q] }))
+  SABADOS.forEach(dia => l.push({ id: 'feira', nome: 'Feira', dia, valor: FEIRA, est: true }))
+  return l.sort((a, b) => a.dia - b.dia)
+}
+function mes(p) {
+  const l = itens(p)
+  const sem = SEMANAS.map(([de, ate], i) => { const x = l.filter(y => y.dia >= de && y.dia <= ate); return { i, de, ate, itens: x, total: soma(x.map(y => y.valor)) } })
+  return { itens: l, sem, total: soma(l.map(x => x.valor)), aperta: sem.reduce((a, b) => (b.total > a.total ? b : a)) }
+}
+const totalDez = soma(CONTAS.map(c => c.dez)) + DEZ.diarista * VISITA.diarista + DEZ.passadeira * VISITA.passadeira + DEZ.feira
+// Para 2029 vale a média do ano, e não as visitas que caíram num mês só.
+const visitasAno = p => POR_ANO[p.diarista] * VISITA.diarista + POR_ANO[p.passadeira] * VISITA.passadeira
+const mudancaPorMes = p => Math.round((visitasAno(p) - visitasAno(ATUAL)) / 12)
+const custoAno = p => soma(CONTAS.map(c => c.valor)) * 12 + visitasAno(p) + FEIRA * 52
+
+/* ---------- textos ---------- */
+const OC = '•••'
+const R = c => `<span class="nb">${S.oculto ? 'R$\u00a0' + OC : Central.reais(c).replace(' ', '\u00a0')}</span>`
+const pct = v => S.oculto ? OC : v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%'
+const nomeSem = s => `${s.de} a ${s.ate}`
+const SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
+const diaJan = d => `${SEM[new Date(Date.UTC(2027, 0, d)).getUTCDay()]} ${d}/1`
+const lista = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1]
+const btn = (a, t, x = {}) => `<button type="button" class="btn ${x.c || ''}" data-a="${a}"${x.p === undefined ? '' : ` aria-pressed="${x.p}"`}${x.d ? ' disabled' : ''}>${t}</button>`
+const mudouVisita = p => p.diarista !== ATUAL.diarista || p.passadeira !== ATUAL.passadeira
+const mesmoCombinado = () => S.combinado && S.combinado.diarista === S.sim.diarista && S.combinado.passadeira === S.sim.passadeira
+
+/* ---------- Ana e Bruno ---------- */
+function cartaoRecado(m) {
+  const a = m.aperta, contas = a.itens.filter(x => CONTAS.some(c => c.id === x.id)).map(x => x.nome.toLowerCase())
+  if (S.oculto) return `<section class="card" aria-labelledby="t0"><h2 id="t0">Quanto custa a casa em janeiro</h2><p class="recado">Valores escondidos.</p></section>`
+  const mudou = mudouVisita(S.sim) || S.sim.luz !== ATUAL.luz
+  return `<section class="card" aria-labelledby="t0">
+    <h2 id="t0">Quanto custa a casa em janeiro</h2>
+    <p class="recado">${R(m.total)} no mês${S.gas ? ', sem o gás' : ''}. A semana de ${nomeSem(a)} aperta: ${R(a.total)}.</p>
+    <p>${contas.length > 1 ? `É quando vencem ${lista(contas)}, junto com a feira${a.itens.some(x => x.id === 'diarista') ? ' e a diarista' : ''}.` : 'É a semana com mais gastos juntos.'}${mudou ? ` <b class="${m.total <= mes(ATUAL).total ? 'menos' : 'mais'}">Já conta a mudança que vocês estão testando.</b>` : ''}</p>
+    <p class="sub">Previsão. O salário da Duda fica na Folha e não entra nesta conta.</p>
+  </section>`
+}
+function cartaoSemanas(m) {
+  if (S.oculto) return `<section class="card" aria-labelledby="t1"><h2 id="t1">Qual semana de janeiro aperta?</h2><p class="sub">Gráfico escondido.</p></section>`
+  const w = m.sem[S.semana === null ? m.aperta.i : S.semana]
+  return `<section class="card" aria-labelledby="t1">
+    <div><h2 id="t1">Qual semana de janeiro aperta?</h2><p class="resposta">A de ${nomeSem(m.aperta)}. As cinco semanas somam ${R(soma(m.sem.map(s => s.total)))}.</p></div>
+    <div class="barras">${m.sem.map(s => `<button type="button" class="barra ${s.i === m.aperta.i ? 'aperta' : ''}" data-a="semana:${s.i}" aria-pressed="${s.i === w.i}"><b>${R(s.total)}</b><i style="height:${Math.round(s.total / m.aperta.total * 108)}px"></i><span>${nomeSem(s)}</span></button>`).join('')}</div>
+    <div><p><b>Semana de ${nomeSem(w)}</b> <span class="sub">Toque em outra barra para trocar.</span></p>
+    ${w.itens.map(x => `<div class="item"><span>${x.nome} <span class="sub nb">${diaJan(x.dia)}${x.est ? ', estimativa' : ''}</span></span><span class="val">${R(x.valor)}</span></div>`).join('')}</div>
+  </section>`
+}
+function cartaoMudou(m) {
+  const n = q => m.itens.filter(x => x.id === q).length, v = x => x === 1 ? '1 visita' : x + ' visitas'
+  const linhas = [
+    { nome: 'Feira', agora: n('feira') * FEIRA, antes: DEZ.feira, por: `${n('feira')} sábados. Em dezembro, ${DEZ.feiras}.` },
+    ...['diarista', 'passadeira'].map(q => ({ nome: NOME[q], agora: n(q) * VISITA[q], antes: DEZ[q] * VISITA[q], por: `${v(n(q))}. Em dezembro, ${DEZ[q]}.` })),
+    ...CONTAS.map(c => ({ nome: c.nome, agora: c.valor, antes: c.dez, por: c.est ? 'Estimativa: média dos últimos 3 meses.' : c.valor === c.dez ? 'Valor fixo.' : 'O valor subiu.' })),
+  ]
+  const dif = m.total - totalDez
+  const txtDif = d => S.oculto ? '' : d === 0 ? '<span class="sub">igual</span>' : `<span class="${d > 0 ? 'mais' : 'menos'}">${R(Math.abs(d))} ${d > 0 ? 'a mais' : 'a menos'}</span>`
+  const gas = S.gas
+    ? `<div class="item"><span><b>Gás</b> <span class="chip extra">falta informar o preço</span></span></div><p class="sub">Voltou para a lista. Fica fora da soma até ter preço.</p><div>${btn('gas', 'Não se aplica nesta casa')}</div>`
+    : `<div class="item"><span><b>Gás</b> <span class="chip">não se aplica nesta casa</span></span></div><p class="sub">Está fora da conta. As trocas antigas continuam guardadas.</p><div>${btn('gas', 'Voltar a usar o gás')}</div>`
+  return `<section class="card ult" aria-labelledby="t2">
+    <div><h2 id="t2">O que mudou contra dezembro</h2><p class="resposta">${S.oculto ? 'Valores escondidos.' : dif === 0 ? 'O mês custa o mesmo.' : `Janeiro custa ${R(Math.abs(dif))} a ${dif > 0 ? 'mais' : 'menos'}.`}</p></div>
+    <div>${linhas.map(l => `<div class="item"><b>${l.nome}</b><span class="sub">${S.oculto ? '' : l.por}</span><span class="dir"><b>${R(l.agora)}</b><br><small>${txtDif(l.agora - l.antes)}</small></span></div>`).join('')}</div>
+    <div class="grupo">${gas}</div>
+  </section>`
+}
+function cartaoTeste(m) {
+  const base = mes(ATUAL), delta = mudancaPorMes(S.sim), e = Central.efeitoPorMes(delta), luz = S.sim.luz !== ATUAL.luz, visita = mudouVisita(S.sim)
+  let res
+  if (!visita && !luz) res = `<div class="aviso extra">Toque em uma opção e veja a resposta aqui.</div>`
+  else if (S.oculto) res = `<div class="aviso extra">Valores escondidos.</div>`
+  else {
+    const g = e.por_mes
+    res = `<div class="aviso ${!visita || g === 0 ? 'extra' : g > 0 ? 'certo' : 'sai'}"><p class="resposta">${!visita || g === 0 ? '2029 não muda.' : `2029 ${g > 0 ? 'ganha' : 'perde'} ${R(Math.abs(g))} por mês.`}</p>
+      <p>${visita && g !== 0 ? `A renda segura cobre ${pct(e.depois)} do gasto. Hoje cobre ${pct(e.antes)}.` : 'É o mesmo gasto, em outro dia.'}</p></div>
+    <div class="par"><div><span class="sub">Janeiro</span><b>${R(m.total)}</b><span class="sub">era ${R(base.total)}</span></div><div><span class="sub">Semana que aperta</span><b>${R(m.aperta.total)}</b><span class="sub">era ${R(base.aperta.total)}</span></div></div>
+    ${visita ? `<p class="sub">No ano, em média: ${R(Math.abs(delta))} ${delta < 0 ? 'a menos' : 'a mais'} por mês. O efeito em 2029 é estimativa, em dinheiro de 2029, se a mudança durar até lá.</p>` : ''}`
+  }
+  const f = [['semanal', 'Toda semana'], ['quinzenal', 'A cada 15 dias'], ['mensal', 'A cada 4 semanas']]
+  const grupo = (k, t, ops) => `<div class="grupo" role="group" aria-label="${t}"><b>${t}</b><div class="escolha">${ops.map(([v, r]) => btn(`sim:${k}:${v}`, r, { p: String(S.sim[k]) === String(v) })).join('')}</div></div>`
+  const notas = []
+  if (S.combinado) notas.push(`<div class="nota aviso certo"><div><b>Anotado para a Duda</b><p>${textoCombinado()} ${S.respostaDuda === 'sim' ? 'Ela respondeu: pode ser.' : S.respostaDuda === 'conversar' ? 'Ela quer conversar antes.' : 'Falta ela responder.'}</p></div>${btn('desfaz:duda', 'Desfazer')}</div>`)
+  if (S.notaLuz) notas.push(`<div class="nota aviso certo"><div><b>Anotado para vocês</b><p>Pedir à empresa de luz o vencimento no dia ${LUZ_NOVA}.</p></div>${btn('desfaz:luz', 'Desfazer')}</div>`)
+  const acoes = []
+  if (visita && !mesmoCombinado()) acoes.push(btn('combinar', 'Combinar com a Duda', { c: 'primary' }))
+  if (luz && !S.notaLuz) acoes.push(btn('notaluz', 'Anotar o pedido da luz', { c: 'primary' }))
+  if (visita || luz) acoes.push(btn('voltar', 'Voltar ao que é hoje'))
+  return `<section class="card" aria-labelledby="t3">
+    <div><h2 id="t3">E se a casa mudar um pouco?</h2><p class="sub">É só um teste. Nada muda sem vocês combinarem.</p></div>
+    ${grupo('diarista', 'Diarista', f)}${grupo('passadeira', 'Passadeira', f)}
+    ${grupo('luz', 'Vencimento da luz', [[8, 'Dia 8, como hoje'], [LUZ_NOVA, `Dia ${LUZ_NOVA}`]])}
+    <div class="coluna" style="gap:12px" aria-live="polite">${res}</div>
+    ${acoes.length ? `<div class="acoes">${acoes.join('')}</div>` : ''}
+    ${notas.join('')}
+    ${acoes.length || notas.length ? '<p class="sub">Os botões só anotam. Não mandam mensagem nem mudam conta.</p>' : ''}
+  </section>`
+}
+const textoCombinado = () => ['diarista', 'passadeira'].filter(q => S.combinado[q] !== ATUAL[q]).map(q => `${NOME[q]} ${VEZES[S.combinado[q]]}, a partir de janeiro.`).join(' ')
+
+const PERGUNTAS = ['Dá para aliviar a semana que aperta sem cortar nada?', 'O que ficou mais caro de verdade?', 'Quanto a casa custa em um ano?']
+function resposta(i) {
+  if (S.oculto) return '<p class="resposta">Resposta escondida.</p>'
+  const fim = (f, e) => `<p class="sub"><b>Fato:</b> ${f}</p><p class="sub"><b>Estimativa:</b> ${e}</p>`
+  if (i === 0) {
+    const a = mes({ ...S.sim, luz: 8 }).aperta, b = mes({ ...S.sim, luz: LUZ_NOVA }).aperta
+    return `<p class="resposta">Sim. Mude a luz para o dia ${LUZ_NOVA}.</p><p>A semana mais pesada cai de ${R(a.total)} para ${R(b.total)}. O mês custa o mesmo, e 2029 não muda.</p>
+      ${S.sim.luz === 8 ? `<div>${btn('sim:luz:' + LUZ_NOVA, 'Testar esta mudança')}</div>` : ''}${fim('os dias de vencimento.', 'a conta de luz, pela média de 3 meses. A empresa precisa aceitar a data.')}`
+  }
+  if (i === 1) {
+    const c = CONTAS.filter(x => !x.est && x.valor > x.dez), d = soma(c.map(x => x.valor - x.dez)), e = Central.efeitoPorMes(d)
+    return `<p class="resposta">Só o ${lista(c.map(x => x.nome.toLowerCase()))}: ${R(d)} a mais por mês.</p><p>Se ficar assim, 2029 perde ${R(-e.por_mes)} por mês. A feira sobe porque janeiro tem ${SABADOS.length} sábados, não porque o preço mudou.</p>${fim('o valor do condomínio e o calendário.', 'a feira, a luz, a água e o efeito em 2029.')}`
+  }
+  return `<p class="resposta">Perto de ${R(custoAno(S.sim))} em um ano.</p><p>Dá ${R(Math.round(custoAno(S.sim) / 12))} por mês, em média${mudouVisita(S.sim) ? ', já com a mudança em teste' : ''}.${S.gas ? ' O gás está fora: falta o preço.' : ''}</p>${fim('o preço de cada visita, o condomínio e a internet.', 'a feira, a luz e a água iguais o ano todo.')}`
+}
+function telaCasal() {
+  const m = mes(S.sim)
+  return cartaoRecado(m) + `<div class="grade casal"><div class="coluna lado">${cartaoSemanas(m)}${cartaoMudou(m)}</div><div class="coluna lado">${cartaoTeste(m)}
+    <section class="card ult" aria-labelledby="t4"><h2 id="t4">Pergunte à Casa</h2><div class="perguntas">${PERGUNTAS.map((q, i) => btn('perg:' + i, q, { p: S.pergunta === i })).join('')}</div><div id="resp" aria-live="polite">${S.pergunta === null ? '' : resposta(S.pergunta)}</div></section></div></div>
+    <p class="hoje">Continua igual a hoje: Feira, Serviços, Gás e Folha, a lista de compras, quem veio hoje e a leitura do cupom. Nada é retirado.</p>`
+}
+
+/* ---------- Duda: só tarefas e dias. Aqui nunca entra valor, conta da casa ou efeito em 2029. ---------- */
+function telaDuda() {
+  const vale = S.combinado && S.respostaDuda === 'sim' ? S.combinado : ATUAL
+  const jan = [...SABADOS.map(d => [d, 'Fazer a feira']), ...visitas('diarista', vale.diarista).map(d => [d, 'A diarista vem']), ...visitas('passadeira', vale.passadeira).map(d => [d, 'A passadeira vem'])].sort((a, b) => a[0] - b[0])
+  const linha = (d, t) => `<div class="dia"><span>${d}</span><b>${t}</b></div>`
+  const pedido = S.combinado ? `<section class="card" aria-labelledby="d0"><h2 id="d0">Ana e Bruno querem combinar com você</h2><p class="resposta">${textoCombinado()}</p>
+    ${['diarista', 'passadeira'].filter(q => S.combinado[q] !== ATUAL[q]).map(q => `<p>Dias da ${q} em janeiro: ${lista(visitas(q, S.combinado[q]).map(String))}.</p>`).join('')}
+    <div class="acoes">${btn('duda:sim', 'Pode ser', { p: S.respostaDuda === 'sim' })}${btn('duda:conversar', 'Quero conversar', { p: S.respostaDuda === 'conversar' })}</div></section>` : ''
+  return `<section class="card" aria-labelledby="d1"><h2 id="d1">Oi, Duda! Hoje é quarta, 23/12</h2><p class="recado">Sua próxima tarefa é a feira, no sábado.</p></section>${pedido}
+    <div class="grade"><section class="card" aria-labelledby="d2"><h2 id="d2">Janeiro</h2>${SEMANAS.map(([de, ate]) => `<div><p class="sub">Semana de ${de} a ${ate}</p>${jan.filter(x => x[0] >= de && x[0] <= ate).map(x => linha(diaJan(x[0]), x[1])).join('')}</div>`).join('')}</section>
+    <section class="card" aria-labelledby="d3"><h2 id="d3">Até o fim de dezembro</h2><div>${linha('sáb 26/12', 'Fazer a feira')}${linha('ter 29/12', 'A diarista vem')}${linha('qui 31/12', 'A passadeira vem')}${S.gas ? linha('sem dia', 'Olhar o botijão de gás') : ''}</div></section></div>
+    <p class="hoje">Continua igual a hoje: a lista de compras e marcar que chegou e que saiu. O gás reaparece aqui se voltar a ser usado. Nada é retirado.</p>`
+}
+
+/* ---------- desenhar e responder aos toques ---------- */
+const $ = id => document.getElementById(id)
+function desenha(foco) {
+  $('cab').innerHTML = S.duda ? btn('duda', 'Voltar para Ana e Bruno') : btn('olho', S.oculto ? 'Mostrar valores' : 'Esconder valores', { p: S.oculto }) + btn('duda', 'Ver como a Duda vê')
+  $('tela').innerHTML = S.duda ? telaDuda() : telaCasal()
+  if (foco) document.querySelector(`[data-a="${foco}"]`)?.focus({ preventScroll: true })
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-a]'); if (!b) return
+  const [t, x, y] = b.dataset.a.split(':')
+  let aviso = ''
+  if (t === 'olho') S.oculto = !S.oculto
+  if (t === 'duda' && !x) { S.duda = !S.duda; scrollTo(0, 0) }
+  if (t === 'duda' && x) { S.respostaDuda = S.respostaDuda === x ? null : x; aviso = 'Resposta anotada. Ana e Bruno veem na tela deles.' }
+  if (t === 'gas') { S.gas = !S.gas; aviso = S.gas ? 'O gás voltou para a lista.' : 'O gás saiu da conta. Nada foi apagado.' }
+  if (t === 'semana') S.semana = +x
+  if (t === 'perg') S.pergunta = S.pergunta === +x ? null : +x
+  if (t === 'sim') { S.sim[x] = x === 'luz' ? +y : y; S.semana = null }
+  if (t === 'voltar') { S.sim = { ...ATUAL }; S.semana = null }
+  if (t === 'combinar') { S.combinado = { ...S.sim }; S.respostaDuda = null; aviso = 'Anotado para a Duda, sem nenhum valor.' }
+  if (t === 'notaluz') { S.notaLuz = true; aviso = 'Pedido da luz anotado.' }
+  if (t === 'desfaz' && x === 'duda') { S.combinado = null; S.respostaDuda = null; aviso = 'Anotação desfeita.' }
+  if (t === 'desfaz' && x === 'luz') { S.notaLuz = false; aviso = 'Anotação desfeita.' }
+  desenha(b.dataset.a)
+  $('aviso').textContent = aviso
+})
+desenha()
+</script>
+</body>
+</html>

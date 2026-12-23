@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carteira: para onde vai cada dinheiro</title>
+<link rel="stylesheet" href="estilo.css">
+<script src="motor.js"></script>
+<style>
+  /* As cores do app no tema escuro (as mesmas de gastos-escapa.html). */
+  :root {
+    --ground: #100e0c; --surface: #131312; --raised: #24201c; --sunken: #1b1b19; --border: #353632; --rule: #2b2723;
+    --ink: #f4f4f2; --ink-2: #d6d5d1; --muted: #a3a29e;
+    --accent: #45b98a; --accent-soft: #0f2a21; --accent-ink: #b5e6d0;
+    --warn-soft: #2a2010; --warn-ink: #fcd98a; --error: #ffb4bc; --error-soft: #351c22; --r-card: 16px;
+  }
+  .btn.primary { color: #04150f; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .topo > div { flex: 1 1 200px; } .topo h1 { flex: none; }
+  .hoje { border: 1px dashed var(--border); border-radius: var(--r-card); padding: 12px 16px; color: var(--muted); font-size: 14px; }
+  .card { border: 1px solid var(--border); }
+  .nb { white-space: nowrap; }
+  .coluna { display: grid; gap: 16px; min-width: 0; }
+  #recado { display: grid; gap: 12px; }
+  #recado .grande { font-size: 24px; line-height: 31px; font-weight: 700; letter-spacing: -0.01em; }
+  .par { display: grid; gap: 8px; }
+  @media (min-width: 640px) { .par { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .par > div { background: var(--sunken); border-radius: var(--r-md); padding: 12px 14px; }
+  .lista { list-style: none; margin: 0; padding: 0; }
+  .lista > li { border-top: 1px solid var(--rule); padding: 14px 0; display: grid; gap: 10px; }
+  .lista > li:last-child { padding-bottom: 0; }
+  .cab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-size: 17px; font-weight: 700; }
+  .destinos { background: var(--sunken); border-radius: var(--r-md); padding: 2px 14px; }
+  .destinos .linha { min-height: 44px; padding: 6px 0; }
+  .destinos .linha:first-child { border-top: 0; }
+  .guarda { color: var(--accent-ink); font-weight: 700; }
+  .escolha { display: flex; flex-wrap: wrap; gap: 8px; }
+  .escolha .btn { flex: 1 1 0; padding: 8px 6px; font-size: 15px; white-space: nowrap; }
+  .passo { display: flex; align-items: center; gap: 8px; }
+  .passo .btn { width: 44px; padding: 0; flex: none; }
+  .passo b { min-width: 82px; text-align: center; }
+  @media (max-width: 400px) { .mexe { flex-wrap: wrap; } }
+  .barra { display: flex; gap: 2px; height: 36px; border-radius: 8px; overflow: hidden; }
+  .barra i, .cor { background: var(--c); }
+  .cor { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; }
+  .legenda .linha { padding: 8px 0; }
+  .grupo { display: grid; gap: 4px; border-top: 1px solid var(--rule); padding-top: 14px; }
+  .grupo .chip { justify-self: start; }
+  .grupo .linha { border-top: 0; padding: 6px 0; align-items: flex-start; }
+  .grupo .linha > :last-child { text-align: right; }
+  .solar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .solar input { width: 130px; }
+  #resposta { display: grid; gap: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <div><h1>Carteira</h1><p class="sub">para onde vai cada dinheiro</p></div>
+    <span class="chip exemplo">Exemplo: dados inventados</span>
+    <button class="btn" type="button" id="olho" aria-pressed="false">Esconder valores</button>
+  </header>
+
+  <section class="card" aria-label="O principal" id="recado" aria-live="polite"></section>
+
+  <div class="grade">
+    <div class="coluna">
+      <section class="card" aria-labelledby="t1">
+        <div><h2 id="t1">O que entrou em dezembro</h2><p class="sub">A ordem é sempre esta: contas, salário de cada um e, por último, guardar. Confirmar só anota. Quem move o dinheiro são vocês, no banco.</p></div>
+        <ul class="lista" id="entradas"></ul>
+      </section>
+      <section class="card" aria-labelledby="t2">
+        <h2 id="t2">Para onde vai o dinheiro de dezembro?</h2>
+        <div id="grafico"></div>
+      </section>
+      <section class="card" aria-labelledby="t4">
+        <h2 id="t4">Pergunte à Carteira</h2>
+        <div class="perguntas">
+          <button class="btn" type="button" data-p="todo" aria-pressed="false">E se a gente guardar todo mês?</button>
+          <button class="btn" type="button" data-p="salario" aria-pressed="false">E se o salário de cada um subir?</button>
+          <button class="btn" type="button" data-p="reserva" aria-pressed="false">Quando a reserva chega aos 6 meses?</button>
+        </div>
+        <div id="resposta" aria-live="polite"></div>
+      </section>
+    </div>
+    <div class="coluna">
+      <section class="card" aria-labelledby="t3">
+        <h2 id="t3">Tudo que rende</h2>
+        <div id="rende" class="coluna"></div>
+      </section>
+    </div>
+  </div>
+
+  <p class="hoje"><b>Igual a hoje, nada é retirado:</b> o cartão da reserva, o cartão "O dinheiro da conta já tem dono?", os Cartões e os Investimentos, com o salário da gordura. Esta parte nova entra junto. Só o casal vê; Duda, que ajuda na casa, não vê dinheiro.</p>
+</main>
+
+<script>
+// Tudo em centavos. Todo efeito em 2029 sai de motor.js, com a família inventada.
+const MES = { contas: 1500000, ana: 400000, bruno: 400000 } // soma = o gasto do mês da família do motor (R$ 23.000)
+const NA_CONTA = 500000 // o que já estava na conta antes destas entradas
+const RESERVA = 6600000, META_MESES = 6
+const EMPRESTADO = 2000000, PASSO = 50000
+const ENTRADAS = [
+  { nome: 'Pagamento do trabalho da Ana', dia: '22/12', valor: 3000000 },
+  { nome: 'Retorno do negócio do Bruno', dia: '23/12', valor: 500000, extra: true },
+]
+const DESTINOS = [['contas', 'Contas do mês'], ['ana', 'Salário da Ana'], ['bruno', 'Salário do Bruno']]
+const CORES = { contas: '#d9606f', ana: '#8f4450', bruno: '#6d3540', guarda: '#45b98a', sem: '#4a4b46' }
+
+const base = Central.copia()
+base.saldo_caixa = NA_CONTA
+const [ap] = base.aplicacoes
+base.aplicacoes = [{ ...ap, id: 'reserva', saldo: RESERVA }, { ...ap, id: 'longo', saldo: ap.saldo - RESERVA }]
+
+// ------------------------------------------------ estado e contas
+let oculto = false, pergunta = null, solar = null, solarAberto = false
+const est = ENTRADAS.map(() => ({ s: 'sugere', aloc: null, sug: null, modo: 'mes' }))
+const soma = l => l.reduce((s, x) => s + x, 0)
+const saidas = a => a.contas + a.ana + a.bruno
+
+/** Sugestão: enche na ordem contas, Ana, Bruno com o que ainda falta no mês. O resto é guardado. */
+function sugestao(i) {
+  const falta = { ...MES }
+  est.forEach((x, j) => {
+    if (j === i || x.s === 'depois' || (j > i && x.s !== 'ok')) return
+    const a = destino(j)
+    for (const [k] of DESTINOS) {
+      falta[k] = Math.max(0, falta[k] - a[k])
+      if (k !== 'contas' && x.sug && a[k] !== x.sug[k]) falta[k] = 0 // vocês escolheram outro salário: não completa sozinho
+    }
+  })
+  let resta = ENTRADAS[i].valor
+  const a = {}
+  for (const [k] of DESTINOS) { a[k] = Math.min(resta, falta[k]); resta -= a[k] }
+  return { ...a, guarda: resta }
+}
+const destino = i => est[i].aloc || sugestao(i)
+const ativas = () => est.map((x, i) => i).filter(i => est[i].s !== 'depois')
+const total = k => soma(ativas().map(i => destino(i)[k]))
+
+/** O que mudou contra a sugestão. Conta a menos não é economia: é conta sem dinheiro. */
+function mudanca(i) {
+  const { aloc: a, sug: s, modo } = est[i]
+  if (!a || !s) return { valor: 0, modo }
+  return { valor: Math.max(0, a.contas - s.contas) + a.ana - s.ana + a.bruno - s.bruno, modo }
+}
+const porMes = d => e => { e.parametros.teto_mes += d; e.parametros.gasto_2029_hoje += d }
+const efeito = mude => Central.efeito2029(mude, base).por_mes
+/** Efeito da mudança: o que deixa de ser guardado agora e, se for todo mês, o gasto maior até 2029 e depois. */
+const efeitoMudanca = lista => efeito(e => lista.forEach(({ valor, modo }) => {
+  e.saldo_caixa -= valor
+  if (modo === 'mes') porMes(valor)(e)
+}))
+const efeitoGuardar = v => efeito(e => { e.saldo_caixa += v })
+function cenario() {
+  const e = JSON.parse(JSON.stringify(base))
+  e.saldo_caixa += total('guarda')
+  ativas().map(mudanca).forEach(m => { if (m.modo === 'mes') porMes(m.valor)(e) })
+  if (solar) porMes(-solar)(e)
+  return Central.rumo(e)
+}
+// Meses da reserva: a mesma conta do app (livre dividido pelo custo do mês, 1 casa, sempre para baixo).
+const mesesReserva = v => Math.floor(v / MES.contas * 10 + 1e-9) / 10
+
+// ------------------------------------------------ texto
+const $ = id => document.getElementById(id)
+const nb = t => `<span class="nb">${t}</span>`
+const R = c => nb(oculto ? 'R$\u00a0•••' : Central.reais(c).replace(' ', '\u00a0'))
+const N = v => oculto ? '•••' : v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+const item = t => oculto ? '•••' : t
+const btn = (acao, i, t, extra = '') => `<button class="btn ${extra}" type="button" data-a="${acao}" data-i="${i}">${t}</button>`
+
+function avisoMudanca(lista) {
+  const v = soma(lista.map(m => m.valor)), ef = v ? efeitoMudanca(lista) : 0
+  if (!v || Math.abs(ef) < 50) return ''
+  if (oculto) return '<div class="aviso extra">Vocês mudaram a sugestão. Mostrem os valores para ver o efeito em 2029.</div>'
+  const quando = lista.every(m => m.modo === 'vez' || !m.valor) ? 'só desta vez' : 'todo mês'
+  return ef < 0
+    ? `<div class="aviso sai"><b>Isso piora 2029.</b> Gastar ${R(v)} a mais, ${quando}, tira ${R(-ef)} por mês de 2029.</div>`
+    : `<div class="aviso certo"><b>Isso melhora 2029.</b> Gastar ${R(-v)} a menos, ${quando}, dá ${R(ef)} por mês a mais em 2029.</div>`
+}
+
+function recado() {
+  const g = total('guarda'), entrou = soma(ENTRADAS.map(x => x.valor)), tudoOk = est.every(x => x.s === 'ok')
+  const falta = Math.max(0, MES.contas - total('contas')), agora = mesesReserva(RESERVA), depois = mesesReserva(RESERVA + g)
+  const sal = total('ana') + total('bruno'), mudou = ativas().some(i => mudanca(i).valor)
+  const planejado = () => { const e = JSON.parse(JSON.stringify(base)); e.saldo_caixa += g + soma(ativas().map(i => mudanca(i).valor)); if (solar) porMes(-solar)(e); return Central.rumo(e).cobre_pct }
+  $('recado').innerHTML = (!ativas().length
+    ? `<p class="grande">Entraram ${R(entrou)}, ainda sem destino.</p><p>Quando quiserem, a sugestão está logo abaixo.</p>`
+    : `<p class="grande">${!g ? 'Desta vez não sobra nada para guardar.' : `${tudoOk ? 'Combinado: guardar' : 'Dá para guardar'} ${R(g)} dos ${R(entrou)} que entraram.`}</p>
+       <p>${tudoOk ? 'Está anotado. Falta vocês moverem o dinheiro no banco.' : `Antes saem ${R(total('contas'))} de contas${sal ? ` e ${R(sal)} de salário para vocês dois` : ''}.`}</p>`) +
+    (falta ? `<div class="aviso extra"><b>Faltam ${R(falta)} para as contas do mês.</b></div>` : '') +
+    avisoMudanca(ativas().map(mudanca)) +
+    `<div class="par">
+      <div><b>Reserva: ${N(depois)} dos 6 meses</b><p class="sub">${g ? `Hoje cobre ${N(agora)}. Guardando ${R(g)}, vai a ${N(depois)}.` : 'É o que ela cobre hoje.'} Um mês de contas custa ${R(MES.contas)}.</p></div>
+      ${mudou ? `<div><b>2029: ${N(cenario().cobre_pct)}${oculto ? '' : '%'} coberto</b><p class="sub">${oculto ? 'Vocês mudaram a sugestão.' : N(planejado()) === N(cenario().cobre_pct) ? 'Uma vez só quase não muda 2029.' : `Sem a mudança de vocês, seria ${N(planejado())}%.`}</p></div>` : `<div><b>2029: ${g ? `${R(efeitoGuardar(g))} a mais por mês` : 'sem mudança'}</b><p class="sub">${g ? `É o que ${R(g)} guardados agora rendem lá, contra gastar esse dinheiro.` : 'Nada guardado agora, nada muda lá.'}</p></div>`}
+    </div>`
+}
+
+function entradas() {
+  $('entradas').innerHTML = ENTRADAS.map((x, i) => {
+    const e = est[i], a = destino(i), mexe = e.s === 'muda' && !oculto
+    const cab = `<div><p class="cab"><span>${item(x.nome)}</span><span>${R(x.valor)}</span></p><p class="sub">${oculto ? 'Dia escondido.' : 'Entrou em ' + x.dia + '.'}${x.extra ? ' É extra: conta só neste mês, não como renda certa.' : ''}</p></div>`
+    if (e.s === 'depois') return `<li>${cab}<p class="sub">Ficou sem destino. Nada foi anotado.</p><div class="escolha">${btn('volta', i, 'Ver a sugestão de novo')}</div></li>`
+    const linhas = DESTINOS.filter(([k]) => mexe || a[k]).map(([k, t]) => `<div class="linha ${mexe ? 'mexe' : ''}"><span>${t}</span>${mexe
+      ? `<span class="passo"><button class="btn" type="button" data-a="menos" data-i="${i}" data-k="${k}" aria-label="Diminuir ${t}" ${a[k] < PASSO ? 'disabled' : ''}>−</button><b>${R(a[k])}</b><button class="btn" type="button" data-a="mais" data-i="${i}" data-k="${k}" aria-label="Aumentar ${t}" ${a.guarda < PASSO ? 'disabled' : ''}>+</button></span>`
+      : `<b>${R(a[k])}</b>`}</div>`).join('')
+    const m = mudanca(i)
+    const modo = mexe && m.valor ? `<div class="escolha" role="group" aria-label="Esta mudança vale para quando?">${[['mes', 'Todo mês'], ['vez', 'Só desta vez']].map(([v, t]) => `<button class="btn" type="button" data-a="modo" data-i="${i}" data-v="${v}" aria-pressed="${e.modo === v}">${t}</button>`).join('')}</div>` : ''
+    return `<li>${cab}
+      ${!linhas ? '<p class="sub">As contas e os salários do mês já estão cobertos. Tudo pode ser guardado.</p>' : ''}
+      <div class="destinos">${linhas}<div class="linha guarda"><span>Guardar</span><b>${R(a.guarda)}</b></div></div>
+      ${modo}${e.s === 'muda' ? avisoMudanca([m]) : ''}
+      ${e.s === 'muda' && oculto ? '<p class="sub">Mostrem os valores para mudar.</p>' : ''}
+      ${e.s === 'ok'
+        ? `<div class="aviso certo"><b>Anotado.</b> Agora é com vocês, no banco: ${a.guarda ? `guardar ${R(a.guarda)}.` : 'pagar as contas e os salários.'}</div><div class="escolha">${btn('muda', i, 'Mudar')}${btn('volta', i, 'Desfazer')}</div>`
+        : e.s === 'muda'
+          ? `<div class="escolha">${btn('ok', i, 'Confirmar', 'primary')}${btn('volta', i, 'Voltar à sugestão')}</div>`
+          : `<div class="escolha">${btn('ok', i, 'Confirmar', 'primary')}${btn('muda', i, 'Mudar')}${btn('depois', i, 'Agora não')}</div>`}</li>`
+  }).join('')
+}
+
+function grafico() {
+  if (oculto) { $('grafico').innerHTML = '<p class="sub">Gráfico escondido.</p>'; return }
+  const entrou = soma(ENTRADAS.map(x => x.valor))
+  const p = [...DESTINOS, ['guarda', 'Guardar']].map(([k, t]) => ({ k, t, v: total(k) }))
+  p.push({ k: 'sem', t: 'Ainda sem destino', v: entrou - soma(p.map(x => x.v)) })
+  const v = p.filter(x => x.v > 0), g = total('guarda')
+  $('grafico').innerHTML = `<div class="barra" role="img" aria-label="${v.map(x => `${x.t}: ${Central.reais(x.v)}`).join(', ')}">${v.map(x => `<i style="flex:${x.v} 1 0;--c:${CORES[x.k]}"></i>`).join('')}</div>
+    <div class="legenda" style="margin-top:8px">${v.map(x => `<div class="linha"><span><span class="cor" style="--c:${CORES[x.k]}"></span>${x.t}</span><b>${R(x.v)}</b></div>`).join('')}
+    <div class="linha"><b>Total que entrou</b><b data-total="${soma(v.map(x => x.v))}">${R(soma(v.map(x => x.v)))}</b></div></div>
+    <p class="resposta">${g ? `De cada R$ 100 que entraram, ${R(Math.round(g / entrou * 100) * 100)} ficam guardados.` : 'Por enquanto, nada fica guardado.'}</p>`
+}
+
+function rende() {
+  const r = cenario(), im = r.saida.imoveis
+  const linha = (n, s, v, sv) => `<div class="linha"><span>${n}<br><span class="sub">${s}</span></span><span><b>${v}</b>${sv ? `<br><span class="sub">${sv}</span>` : ''}</span></div>`
+  const volta = efeito(e => e.recebimentos.push({ id: 'volta', dono: 'ana', valor: EMPRESTADO, mes_previsto: '2027-03', mes_novo: null, certo: true, recebido: false }))
+  $('rende').innerHTML = `
+    <div class="aviso ${oculto || r.cobre_pct < 100 ? 'extra' : 'certo'}"><p class="resposta">Em 2029, isso cobre ${N(r.cobre_pct)}${oculto ? '' : '%'} do que vocês precisam.</p>
+      <p>São ${R(r.renda)} por mês: ${R(r.saida.renda_sustentavel)} das aplicações e ${R(r.saida.aluguel_liquido_2029)} dos aluguéis. O gasto será de ${R(r.gasto_necessario)}, mais uma folga de ${R(r.margem)}.</p></div>
+    <div class="grupo"><span class="chip certo">Conta para 2029</span>
+      ${linha('Aplicações', 'com a reserva dentro', R(soma(base.aplicacoes.map(a => a.saldo))), '')}
+      ${base.imoveis.map((x, i) => linha(item(x.apelido), `aluguel de ${R(x.aluguel_bruto)}`, `${R(im[i].aluguel_liquido_mes)} por mês`, 'depois de custos e imposto')).join('')}
+      ${linha('Valor dos imóveis', 'para 2029, conta só o aluguel', R(r.saida.patrimonio_imoveis), '')}</div>
+    <div class="grupo"><span class="chip">Fora até voltar</span>
+      ${linha('Dinheiro emprestado', 'sem data para voltar', R(EMPRESTADO), '')}
+      <p class="sub">Se voltar em março de 2027 e for guardado, 2029 ganha ${R(volta)} por mês.</p></div>
+    <div class="grupo"><span class="chip extra">Extra, separado</span>
+      ${linha('Retorno de negócios', 'o que entrou em dezembro', R(ENTRADAS[1].valor), '')}
+      <p class="sub">Não conta como renda certa em 2029. O que vocês guardarem dele, conta.</p></div>
+    <div class="grupo"><span class="chip extra">${solar ? 'Informado por vocês' : 'Falta informar'}</span>
+      ${linha('Energia solar', solar ? 'economia na conta de luz' : 'quanto ela economiza por mês', solar ? `${R(solar)} por mês` : nb('Falta informar'), '')}
+      ${solarAberto && !oculto
+        ? `<form class="solar" id="formSolar"><label for="kwh">Economia por mês, em reais</label><input id="kwh" type="number" inputmode="numeric" min="1" max="20000" step="1" placeholder="Ex.: 300" required><button class="btn primary" type="submit">Anotar</button></form>`
+        : `<p class="sub">${solar ? `2029 ganha ${R(efeito(porMes(-solar)))} por mês, se essa economia ainda não estiver nas contas do mês.` : 'Enquanto faltar, ela fica fora da conta de 2029.'}</p>${oculto ? '' : `<div class="escolha">${btn('solar', 0, solar ? 'Mudar a economia' : 'Informar a economia')}</div>`}`}</div>`
+}
+
+const RESP = {
+  todo: () => {
+    const v = destino(0).guarda
+    if (est[0].s === 'depois' || !v) return '<p class="resposta">Agora não sobra nada do pagamento do trabalho para repetir.</p>'
+    const ef = efeito(e => { for (const y of [2027, 2028]) for (let m = 1; m <= 12; m++)
+      e.recebimentos.push({ id: `g${y}${m}`, dono: 'ana', valor: v, mes_previsto: `${y}-${String(m).padStart(2, '0')}`, mes_novo: null, certo: true, recebido: false }) })
+    return `<p class="resposta">2029 ganha ${R(ef)} por mês.</p><p>É guardando ${R(v)} todo mês, de janeiro de 2027 a dezembro de 2028. Só entra o que sobra do pagamento do trabalho. O extra ficou de fora.</p>`
+  },
+  salario: () => `<p class="resposta">Com ${R(PASSO)} a mais para cada um, 2029 perde ${R(-efeito(porMes(PASSO * 2)))} por mês.</p><p>São ${R(PASSO * 2)} a mais de gasto todo mês, agora e em 2029.</p>`,
+  reserva: () => {
+    const meta = MES.contas * META_MESES, falta = Math.max(0, meta - RESERVA - total('guarda')), v = est[0].s === 'depois' ? 0 : destino(0).guarda
+    if (!falta) return '<p class="resposta">Com o que vocês guardarem agora, ela já chega.</p>'
+    const n = v && Math.ceil(falta / v)
+    return `<p class="resposta">${!v ? `Faltam ${R(falta)}. Sem guardar, ela não chega.` : oculto ? 'Resposta escondida.' : `Em ${n} ${n > 1 ? 'meses' : 'mês'}.`}</p>
+      <p>Os 6 meses pedem ${R(meta)}. Depois do que vocês guardarem agora, faltam ${R(falta)}.${v ? ` A conta é guardando ${R(v)} por mês.` : ''}</p>`
+  },
+}
+const FONTE = {
+  todo: 'Fato: o que sobrou agora. Estimativa: que sobre igual todo mês, e o efeito em 2029, pela conta de 2029 do app.',
+  salario: 'Fato: os salários de hoje. Estimativa: o efeito em 2029, pela conta de 2029 do app.',
+  reserva: 'Fato: a reserva e as contas de hoje. Estimativa: que sobre igual todo mês. Sem contar rendimento.',
+}
+function desenha() {
+  recado(); entradas(); grafico(); rende()
+  document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === pergunta))
+  $('resposta').innerHTML = pergunta ? RESP[pergunta]() + `<p class="sub">${FONTE[pergunta]}</p>` : ''
+  $('olho').textContent = oculto ? 'Mostrar valores' : 'Esconder valores'
+  $('olho').setAttribute('aria-pressed', oculto)
+}
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button')
+  if (!b || b.type === 'submit') return
+  const { a, k, v, p } = b.dataset, i = +b.dataset.i, e = est[i]
+  if (b.id === 'olho') oculto = !oculto
+  else if (p) pergunta = pergunta === p ? null : p
+  else if (a === 'solar') solarAberto = true
+  else if (a === 'ok' || a === 'muda') {
+    if (!e.aloc) { e.aloc = sugestao(i); e.sug = { ...e.aloc } }
+    e.s = a
+  } else if (a === 'depois' || a === 'volta') Object.assign(e, { s: a === 'depois' ? 'depois' : 'sugere', aloc: null, sug: null, modo: 'mes' })
+  else if (a === 'modo') e.modo = v
+  else if (a === 'mais' || a === 'menos') { const d = a === 'mais' ? PASSO : -PASSO; e.aloc[k] += d; e.aloc.guarda -= d }
+  desenha()
+  if (a === 'solar') $('kwh').focus()
+  else if (a) {
+    const alvo = document.querySelector(`[data-a="${a}"][data-i="${i}"]${k ? `[data-k="${k}"]` : ''}${v ? `[data-v="${v}"]` : ''}`)
+    ;(alvo && !alvo.disabled ? alvo : $('entradas').children[i].querySelector('.btn:not(:disabled)')).focus({ preventScroll: true })
+  }
+})
+document.addEventListener('submit', ev => {
+  ev.preventDefault()
+  solar = Math.round(+$('kwh').value * 100) || null
+  solarAberto = false
+  desenha()
+})
+desenha()
+</script>
+</body>
+</html>
