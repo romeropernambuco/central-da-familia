@@ -39,10 +39,12 @@ export function FilaDesejos({
   lista,
   entrada,
   noMotor,
+  acimaDoLimite = 0,
 }: {
   lista: DesejoTela[]
   entrada: FuturoEntrada
   noMotor: (d: DesejoTela) => Desejo
+  /** desejos do salário que passam do limite: fora da fila, mas já descontados nos meses dela */ acimaDoLimite?: number
 }) {
   const { oculto } = useOlhoApp()
   const [guardada, salvar, falha, lido] = useConfig<unknown>('desejos_ordem', NENHUMA)
@@ -85,6 +87,13 @@ export function FilaDesejos({
         Quem está na frente usa o dinheiro primeiro. Aqui, cada mês conta só os desejos da frente; na lista abaixo,
         conta todos juntos.
       </p>
+      {acimaDoLimite > 0 && !oculto && (
+        <p className="sub">
+          {acimaDoLimite === 1
+            ? 'Estes meses já descontam 1 desejo do salário que passa do limite.'
+            : `Estes meses já descontam ${acimaDoLimite} desejos do salário que passam do limite.`}
+        </p>
+      )}
       {falha ? (
         <p role="alert">Não foi possível buscar a ordem da fila. {falha}</p>
       ) : !lido ? (

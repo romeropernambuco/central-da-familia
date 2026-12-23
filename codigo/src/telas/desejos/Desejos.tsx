@@ -27,6 +27,16 @@ import { mesMais } from '../../lib/plano'
 import { folgaNoMes } from '../../lib/gordura'
 import { ViagensPlanejadas } from '../../componentes/ViagensPlanejadas'
 import { FilaDesejos } from '../../componentes/FilaDesejos'
+import { QuemPagaDesejo, QuemPagaNaLista } from '../../componentes/QuemPagaDesejo'
+import { useConfig } from '../../app/useConfig'
+import {
+  cabemNoLimite,
+  doSalario,
+  fraseDoSalario,
+  lerQuemPaga,
+  type DesejoDoMes,
+  type QuemPaga,
+} from '../../lib/desejosDoSalario'
 
 const VOLTA: { v: VoltaDe; nome: string; ajuda: string }[] = [
   { v: 'nada', nome: 'Não volta', ajuda: 'O dinheiro sai e pronto (viagem, presente, reforma).' },
@@ -222,7 +232,22 @@ export function fraseDaFilha(valor: number, livre: number, limite: number, mesQu
   return `Passa do ${mesQueVem ? 'seu limite do mês' : `que sobra no seu mês (${reais(Math.max(0, livre))})`}. Com o seu limite de ${reais(limite)}, são ${plural(n, 'mês', 'meses')} juntando tudo. Converse com os pais.`
 }
 
+/** O limite cheio do mês, em centavos: o mesmo da conta de 2029. O limite_mes pode vir já reduzido pelo que faltou. */
+const limiteCheio = (e: { limite_base?: number; limite_mes: number }) =>
+  Math.round((e.limite_base ?? e.limite_mes) * 100)
+const NINGUEM = {}
+/** O desejo da tela no formato da regra do salário (centavos). */
+const noMes = (d: NovoDesejo & { situacao?: SituacaoDesejo }, id: string, dono: string): DesejoDoMes => ({
+  id,
+  dono,
+  centavos: Math.round(d.valor * 100),
+  mes: d.mes,
+  volta_de: d.volta_de,
+  situacao: d.situacao,
+})
+
 const VAZIO = {
+  quem: 'familia' as QuemPaga,
   nome: '',
   valor: '',
   mes: '',
@@ -253,6 +278,8 @@ export function Desejos() {
     return () => clearTimeout(t)
   }, [])
   const [gravando, setGravando] = useState(false)
+  const [guardadas, salvarQuem, falhaQuem, lidoQuem] = useConfig<unknown>('desejos_quem_paga', NINGUEM)
+  const quemPaga = useMemo(() => (casal ? lerQuemPaga(guardadas) : {}), [casal, guardadas])
   const meses = useMemo(() => mesesDaqui(), [])
   const {
     dado: lista,
@@ -268,15 +295,18 @@ export function Desejos() {
   // calculado antes dos retornos: os ganchos (useMemo, useEffect) abaixo precisam rodar sempre na mesma ordem
   const mes = f.mes || meses[1]
   const voltaMes = f.volta_mes || mesMais(mes, 12)
+  // pago com o salário: não há dinheiro de volta para o plano da família
+  const noSalario = casal && f.quem === 'salario'
+  const voltaDe = noSalario ? 'nada' : f.volta_de
   const novo: NovoDesejo = {
     nome: f.nome.trim(),
     valor: textoParaValor(f.valor),
     mes,
-    volta_de: f.volta_de,
+    volta_de: voltaDe,
     volta: textoParaValor(f.volta),
-    volta_mes: f.volta_de === 'nada' ? null : voltaMes,
-    antecipado: f.volta_de === 'contrato' ? textoParaValor(f.antecipado) : null,
-    volta_certa: f.volta_de === 'contrato' || f.volta_certa,
+    volta_mes: voltaDe === 'nada' ? null : voltaMes,
+    antecipado: voltaDe === 'contrato' ? textoParaValor(f.antecipado) : null,
+    volta_certa: voltaDe === 'contrato' || f.volta_certa,
   }
   // pra quem pega um contrato adiantado, o que entra agora é o "antecipado"; o que receberia depois é a "volta"
   const falta = !novo.nome
@@ -354,9 +384,31 @@ export function Desejos() {
     )
 
   const meuEnv = resumo?.envelopes.find(e => e.id === familia.envelopeId)
+  // o limite de cada pessoa (o mesmo que o plano já desconta) e a resposta do desejo pago com o salário
+  const eu = familia.membroId || ''
+  const limites: Record<string, number> = {}
+  for (const e of resumo?.envelopes || []) if (e.dono_id) limites[e.dono_id] = limiteCheio(e)
+  if (meuEnv) limites[eu] = limiteCheio(meuEnv)
+  const naLista = (lista || []).map(d => noMes(d, d.id, d.dono_membro))
+  const cabem = cabemNoLimite(naLista, quemPaga, limites)
+  const contas = new Map([...daLista].filter(([id]) => !cabem.has(id)))
+  const respostaDoSalario = (d: DesejoDoMes, cabe: boolean) =>
+    fraseDoSalario({
+      valor: d.centavos / 100,
+      limite: (limites[d.dono] ?? 0) / 100,
+      cabe,
+      ...(meuEnv && d.dono === eu && d.mes === hojeRecife().slice(0, 7) ? { sobra: meuEnv.livre } : {}),
+    })
+  const novoNoMes = noMes(novo, 'novo', eu)
+  const novoCabe = cabemNoLimite([...naLista, novoNoMes], { ...quemPaga, novo: 'salario' }, limites).has('novo')
 
   // o resultado: casal, do motor (cabeDesejo); filha, só o mês dela. QA E11 (E1): nunca fica parado em "Fazendo a conta…"
-  const resposta = oculto ? (
+  const respostaSalario = noSalario && (
+    <p className={'todo ' + (novoCabe ? 'ok' : 'warn') + ' desejo-res'} role="status">
+      <span>{textoPrivado(respostaDoSalario(novoNoMes, novoCabe))}</span>
+    </p>
+  )
+  const conta = oculto ? (
     <p className="todo desejo-res" role="status">
       Resultado escondido. Abra o olho para conferir se cabe.
     </p>
@@ -415,18 +467,35 @@ export function Desejos() {
       </span>
     </p>
   ) : null
+  // o que passa do limite continua em 2029: a frase do salário vem antes, e a conta completa segue à vista
+  const resposta =
+    respostaSalario && conta && !oculto ? (
+      <>
+        {respostaSalario}
+        {!novoCabe && conta}
+      </>
+    ) : (
+      conta
+    )
 
   async function guardar() {
     if (!familia || falta || gravando) return
     setGravando(true)
-    const ok = await tentar(() => api.desejoCriar!(familia.id, novo))
+    let id = ''
+    const ok = await tentar(async () => {
+      id = await api.desejoCriar!(familia.id, novo)
+    })
+    // o desejo já está guardado: se a escolha não gravar, ele fica como da família e a tela diz
+    const marcou = !ok || !noSalario || (!!id && (await salvarQuem({ ...quemPaga, [id]: 'salario' })))
     setGravando(false)
     if (ok) {
       setF(VAZIO)
       setN(x => x + 1)
-      toast(
-        `${novo.nome} guardado nos desejos.${casal && adultos !== 1 ? ' A outra pessoa do casal vê, com o seu nome.' : ''}`,
-      )
+      if (!marcou) toast(`${novo.nome} foi guardado como da família. Marque "Do meu salário" na lista.`)
+      else
+        toast(
+          `${novo.nome} guardado nos desejos.${casal && adultos !== 1 ? ' A outra pessoa do casal vê, com o seu nome.' : ''}`,
+        )
     }
   }
   async function mudar(d: DesejoTela, m: { situacao?: SituacaoDesejo; apagar?: boolean }) {
@@ -439,6 +508,10 @@ export function Desejos() {
           : `${d.nome}: ${SITUACAO.find(s => s.v === m.situacao)?.nome.toLowerCase()}.`,
       )
     }
+  }
+  const trocarQuem = async (d: DesejoTela, quem: QuemPaga) => {
+    if (await salvarQuem({ ...quemPaga, [d.id]: quem }))
+      toast(quem === 'salario' ? `${d.nome} saiu da fila do casal.` : `${d.nome} entrou na fila do casal.`)
   }
   const campo = (k: keyof typeof VAZIO) => (v: string) => setF({ ...f, [k]: v })
 
@@ -496,6 +569,17 @@ export function Desejos() {
             {/* QA E11 (E9): a resposta vem logo depois de "Quando", antes da pergunta da volta (a 130% fica acima da dobra) */}
             {resposta}
             {casal && (
+              <div className="campo">
+                <span>Quem paga?</span>
+                <QuemPagaDesejo valor={f.quem} mudar={quem => setF({ ...f, quem })} rotulo="Quem paga?" />
+                <small>
+                  {noSalario
+                    ? 'Sai do limite de quem pediu e fica fora da fila do casal.'
+                    : 'Entra na fila do casal e na conta de 2029.'}
+                </small>
+              </div>
+            )}
+            {casal && !noSalario && (
               <>
                 <div className="campo">
                   <span id="dVolta">O dinheiro volta?</span>
@@ -583,7 +667,7 @@ export function Desejos() {
           <Botao
             variante="primario"
             type="button"
-            disabled={!!falta || gravando}
+            disabled={!!falta || gravando || (noSalario && !lidoQuem)}
             onClick={guardar}
             style={{ marginTop: 12 }}
           >
@@ -621,8 +705,14 @@ export function Desejos() {
               </button>
             </p>
           )}
-          {casal && lista && ent?.entrada && saidaF?.modo !== 'renda' && (
-            <FilaDesejos lista={lista} entrada={ent.entrada} noMotor={daTelaProMotor} />
+          {casal && falhaQuem && <p role="alert">Não foi possível buscar quem paga cada desejo. {falhaQuem}</p>}
+          {casal && lista && ent?.entrada && saidaF?.modo !== 'renda' && (lidoQuem || falhaQuem) && (
+            <FilaDesejos
+              lista={lista.filter(d => !doSalario(d, quemPaga))}
+              acimaDoLimite={lista.filter(d => doSalario(d, quemPaga) && !cabem.has(d.id)).length}
+              entrada={ent.entrada}
+              noMotor={daTelaProMotor}
+            />
           )}
           {lista === null ? null : !lista.length ? (
             !falha &&
@@ -638,7 +728,7 @@ export function Desejos() {
           ) : (
             <ul className="list">
               {lista.map(d => {
-                const r = daLista.get(d.id) ?? null
+                const r = contas.get(d.id) ?? null
                 const volta =
                   d.volta_de === 'nada'
                     ? ''
@@ -701,6 +791,17 @@ export function Desejos() {
                         </small>
                       )}
                       {!casal && d.meu && <MetaDoDesejo desejo={d} />}
+                      {casal && (
+                        <QuemPagaNaLista
+                          desejo={d}
+                          salario={doSalario(d, quemPaga)}
+                          cabe={cabem.has(d.id)}
+                          frase={respostaDoSalario(noMes(d, d.id, d.dono_membro), cabem.has(d.id))}
+                          oculto={oculto}
+                          lido={lidoQuem}
+                          mudar={quem => trocarQuem(d, quem)}
+                        />
+                      )}
                       {d.meu ? (
                         <span
                           className="pills desejo-sit"
@@ -739,7 +840,8 @@ export function Desejos() {
           {casal && (
             <p className="sub" style={{ marginTop: 8 }}>
               Pensando e combinado entram na conta de 2029. Feito já saiu do dinheiro guardado e desisti não sai: os 2
-              ficam fora da conta.
+              ficam fora da conta. O desejo do salário que cabe no limite do mês também fica fora, porque o limite já é
+              descontado.
             </p>
           )}
         </section>

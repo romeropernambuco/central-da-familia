@@ -67,7 +67,8 @@ export function recursosDaMutacao(nome: string, args: unknown[]): string[] | und
   // o problema do aluguel ("não me pagou") muda a conta do plano: a projeção relê
   if (/^aluguel/.test(nome)) return ['aluguel', 'projecao', 'pendencias', 'escritorio']
   if (/^(cartao|criarCartao)/.test(nome)) return ['cartoes', 'faturas', 'faturasBanco', 'projecao', 'escritorio']
-  if (/^desejo/.test(nome)) return ['desejos', 'escritorio', 'pendencias']
+  // o desejo entra na conta de 2029: criar, mudar ou tirar um faz a projeção reler (23/12)
+  if (/^desejo/.test(nome)) return ['desejos', 'projecao', 'escritorio', 'pendencias']
   if (/^lembrete/.test(nome)) return ['escritorio', 'pendencias']
   // etiqueta não muda limite nem saldo: só a lista de gastos e os totais da viagem
   // o tipo do gasto (24/11) também: muda só onde a compra aparece em "Onde foi seu dinheiro"

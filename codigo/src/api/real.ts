@@ -26,6 +26,7 @@ import {
   imovelInvalido,
   type FuturoBanco,
 } from '../lib/futuroReceitas'
+import { semDesejosDoSalario } from '../lib/desejosDoSalario'
 import { lerCaderno } from '../lib/aluguel'
 import { comProblemasDoAluguel } from '../lib/futuroAluguel'
 import {
@@ -102,6 +103,16 @@ async function rpc<T>(nome: string, args?: Record<string, unknown>): Promise<T> 
 
 const num = (v: unknown) => Number(v) || 0
 /** id em membros de quem está logado nesta família (pra saber o que é dele). */
+/** O limite de cada pessoa: id do membro -> id do envelope. */
+async function envelopeDosMembros(familia: string): Promise<Record<string, string | null>> {
+  const { data, error } = await sb()
+    .from('membros')
+    .select('id, envelope_id')
+    .eq('familia_id', familia)
+    .eq('ativo', true)
+  if (error) erro(error)
+  return Object.fromEntries(lista(data).map(m => [String(m.id), m.envelope_id ? String(m.envelope_id) : null]))
+}
 async function meuMembro(familia: string): Promise<string | null> {
   const { data: s } = await sb().auth.getSession()
   const u = s.session?.user?.id
@@ -1031,7 +1042,7 @@ export const apiReal: Api = {
   },
 
   async futuroEntradas(familia) {
-    const [j, fontes_receita, receitas_controle, caderno, viagens] = await Promise.all([
+    const [j, fontes_receita, receitas_controle, caderno, viagens, quemPaga, envelopes] = await Promise.all([
       rpc<FuturoBanco>('futuro_entradas', { familia }),
       this.config(familia, 'fontes_receita', {}),
       this.config(familia, 'receitas_controle', {}),
@@ -1039,11 +1050,18 @@ export const apiReal: Api = {
       rpc('aluguel_da_familia', { familia }).catch(() => null),
       // viagens planejadas ficam na config da família; sem a leitura, o plano segue sem elas
       this.config<unknown>(familia, 'viagens', []).catch(() => []),
+      // desejo pago com o salário: sem uma destas leituras, todos os desejos continuam na conta
+      this.config<unknown>(familia, 'desejos_quem_paga', {}).catch(() => ({})),
+      envelopeDosMembros(familia).catch(() => ({})),
     ])
     const problemas = Object.fromEntries(Object.entries(lerCaderno(caderno)).map(([id, c]) => [id, c.problema]))
     return entradaDoBanco(
       comProblemasDoAluguel(
-        { ...j, config: { ...j.config, fontes_receita, receitas_controle, viagens } },
+        semDesejosDoSalario(
+          { ...j, config: { ...j.config, fontes_receita, receitas_controle, viagens } },
+          quemPaga,
+          envelopes,
+        ),
         problemas,
         hojeRecife().slice(0, 7),
       ),
@@ -1082,7 +1100,7 @@ export const apiReal: Api = {
     const eu = await meuMembro(familia)
     if (!eu) throw new Error('Não achei você nesta família. Saia e entre de novo.')
     const nada = d.volta_de === 'nada'
-    const { error } = await sb()
+    const { data, error } = await sb()
       .from('desejos')
       .insert({
         familia_id: familia,
@@ -1096,7 +1114,9 @@ export const apiReal: Api = {
         antecipado_centavos: d.volta_de === 'contrato' && d.antecipado != null ? Math.round(d.antecipado * 100) : null,
         volta_certa: !nada && d.volta_certa,
       })
+      .select('id')
     if (error) erro(error)
+    return String(data?.[0]?.id ?? '')
   },
   async desejoMudar(familia, id, m) {
     const campos: Record<string, unknown> = {}
