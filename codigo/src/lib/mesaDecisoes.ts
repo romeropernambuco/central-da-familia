@@ -54,8 +54,10 @@ const alvo = (d: Decisao) =>
 function problemaDoImovel(e: FuturoEntrada, d: Extract<Decisao, { imovel: string }>): string | null {
   const i = e.imoveis?.find(x => x.id === d.imovel)
   if (!i) return 'Este imóvel não está mais no cadastro.'
+  // Sair da casa custa outra moradia, e a Mesa não sabe esse valor: 2029 pareceria melhor do que é.
+  if (i.uso === 'mora') return 'A família mora neste imóvel, e a Mesa ainda não conta o custo de morar em outro lugar.'
   if (i.venda_contrato) return 'Este imóvel já tem venda com contrato.'
-  const alugado = i.uso !== 'mora' && i.tem_contrato && i.contrato_ate
+  const alugado = i.tem_contrato && i.contrato_ate
   if (d.tipo === 'alugar' && alugado && compararMes(alugado, contratoMinimo(e)) >= 0)
     return 'Este imóvel já tem contrato que conta em 2029.'
   return null

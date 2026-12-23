@@ -147,6 +147,20 @@ describe('mesa de decisões', () => {
     expect(m.agora.falta).toBe(falta(e, [alugarA]))
   })
 
+  it('a casa onde a família mora não entra como aluguel nem venda: faltaria o custo de morar em outro lugar', () => {
+    const venderA: Decisao = { id: 'venderA', tipo: 'vender', imovel: 'A', valor: 900_000_000, mes: '2027-06' }
+    const e = familia(1_700_000, { imoveis: [imovel('A', { uso: 'mora' }), imovel('B')] })
+    for (const d of [alugarA, venderA]) {
+      const m = montarMesa(e, [d], [d.id])
+      expect(m.agora, d.id).toEqual(m.oficial)
+      expect(m.decisoes[0], d.id).toMatchObject({ ligada: false, sozinha: null, junto: null })
+      expect(m.decisoes[0].erro, d.id).toMatch(/família mora/)
+    }
+    expect(menorConjunto(e, [venderA])).toBeNull()
+    // controle: o mesmo imóvel, se a família não mora nele, continua valendo
+    expect(menorConjunto(familia(1_700_000), [venderA])).toEqual(['venderA'])
+  })
+
   it.each<[string, Decisao]>([
     ['valor zero', { id: 'x', tipo: 'guardar', valor: 0 }],
     ['mês que já passou', { id: 'x', tipo: 'entrada', valor: 100, mes: '2026-12' }],
