@@ -4,22 +4,22 @@ import { ROTULO_TIPO, pct, rendeQuanto } from '../lib/guardado'
 import { textoPrivado } from '../lib/olho'
 import './planilha.css'
 
-/** A ficha de uma aplicaÃ§Ã£o em linhas curtas (taxa, imposto, vencimento, proteÃ§Ã£o); o porquÃª fica fechado. */
+/** A ficha de uma aplicação em linhas curtas (taxa, imposto, vencimento, proteção); o porquê fica fechado. */
 export function FichaAplicacao({ a, oculto }: { a: GuardadoAplicacao; oculto: boolean }) {
   const linhas: [string, string][] = [
     ['Rende', rendeQuanto(a, true)],
-    ['Imposto', a.ir_faixa > 0 ? `${pct(a.ir_faixa, 1).replace(',0%', '%')} do que rende` : 'nÃ£o paga'],
+    ['Imposto', a.ir_faixa > 0 ? `${pct(a.ir_faixa, 1).replace(',0%', '%')} do que rende` : 'não paga'],
     ['Tirar', a.liquidez === 'diaria' ? 'quando quiser' : a.vence_em ? `vence ${dataBr(a.vence_em)}` : 'no vencimento'],
     [
-      'ProteÃ§Ã£o',
-      // com o olho fechado nÃ£o diz se passou de R$ 250 mil (isso entregaria o tamanho do saldo)
+      'Proteção',
+      // com o olho fechado não diz se passou de R$ 250 mil (isso entregaria o tamanho do saldo)
       oculto
         ? 'aparece com o olho aberto'
         : !a.fgc_ok
           ? 'passou de R$ 250 mil neste banco: o que passa fica sem garantia'
           : a.tipo === 'tesouro_selic'
             ? 'garantido pelo governo federal'
-            : 'atÃ© R$ 250 mil por banco',
+            : 'até R$ 250 mil por banco',
     ],
   ]
   return (
@@ -36,10 +36,10 @@ export function FichaAplicacao({ a, oculto }: { a: GuardadoAplicacao; oculto: bo
         ))}
       </ul>
       <details className="salario-porque">
-        <summary>Por quÃª?</summary>
+        <summary>Por quê?</summary>
         <p className="sub">
           O imposto cai quanto mais tempo o dinheiro fica guardado. Se o banco quebrar, o fundo que protege quem guarda
-          (FGC) devolve atÃ© R$ 250 mil por pessoa em cada banco.
+          (FGC) devolve até R$ 250 mil por pessoa em cada banco.
         </p>
       </details>
     </>
