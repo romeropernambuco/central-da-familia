@@ -102,6 +102,16 @@ function taxaRealDoAno(e: FuturoEntrada, ano: number): { real: Dec; falta_taxa: 
   return { real: taxa(p.taxa_real_trabalho), falta_taxa: true }
 }
 
+/** O que as compras marcadas para a virada ou depois ainda vão tirar do guardado: saída menos volta certa, nunca negativo.
+ *  Não entra na linha: o caixa até 2028 não muda. Sem isto a compra sumia da conta e o número pulava na virada. */
+function comprasDepoisDaVirada(desejos: Desejo[], virada: Mes): Centavos {
+  const soma = (xs: { valor: Centavos }[]) => xs.reduce((t, x) => t + x.valor, 0)
+  return desejos
+    .filter(d => compararMes(d.mes, virada) >= 0)
+    .map(fluxosDoDesejo)
+    .reduce((s, f) => s + Math.max(0, soma(f.desvios) - soma(f.retornos)), 0)
+}
+
 /** Patrimônio real hoje no modo renda: caixa + aplicações − o que os desejos da lista tiram (saída menos volta certa). */
 function patrimonioHoje(e: FuturoEntrada): Centavos {
   let s = e.aplicacoes.reduce((t, a) => t + a.saldo, e.saldo_caixa)
@@ -216,6 +226,7 @@ export function mesesDevendo(linha: LinhaMes[]): Set<Mes> {
  *  - a linha vai do mês seguinte ao de hoje até o mês antes da virada;
  *  - compromissos, dívidas e desvios de meses anteriores à linha já estão no saldo e não entram;
  *  - desejo com mês já passado entra no 1º mês da linha (ainda é plano, não some);
+ *  - desejo marcado para a virada ou depois não entra na linha: sai do que fica para render (compras_depois);
  *  - teto reajusta no mês de reajuste pelo IPCA do ano anterior (F8, projeção);
  *  - piso do mês = piso_meses × teto do mês;
  *  - "guardar por mês" (F9a) usa os mesmos fatores mês a mês da linha, depósito no fim do mês (revisão do ECONOMISTA). */
@@ -295,7 +306,9 @@ export function futuro(entrada: FuturoEntrada): FuturoSaida {
     alugueis: somarPorMes(im.alugueis),
   })
   for (const l of linha) l.marcos = marcos.filter(x => x.mes === l.mes).map(({ mes: _m, ...x }) => x)
-  const saldo_final = linha.length ? linha[linha.length - 1].saldo_final : saldo_inicial
+  const compras_depois = comprasDepoisDaVirada(e.desejos, p.virada)
+  // O que fica para render da virada em diante.
+  const saldo_final = (linha.length ? linha[linha.length - 1].saldo_final : saldo_inicial) - compras_depois
 
   const gasto = gastoNaVirada(p.gasto_2029_hoje, p.mes_base, p.virada, p.ipca_ano)
   // Aluguel com contrato na virada abate o gasto (ECONOMISTA F3: a_cobrir = gasto − renda certa).
@@ -322,6 +335,7 @@ export function futuro(entrada: FuturoEntrada): FuturoSaida {
   return {
     modo: 'projecao',
     linha,
+    compras_depois,
     renda: null,
     patrimonio_necessario: necessario,
     renda_sustentavel: rendaSustentavel(saldo_final, p.taxa_real_trabalho),

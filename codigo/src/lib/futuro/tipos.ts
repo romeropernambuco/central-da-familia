@@ -109,6 +109,7 @@ export interface RendaDoMes {
 export interface FuturoSaida {
   modo?: 'projecao' | 'renda' /* renda = hoje já é a virada ou depois: sem linha, vale o bloco renda */
   linha: LinhaMes[]
+  compras_depois?: Centavos /* compras marcadas para a virada ou depois, já descontadas do que rende; fora da linha (só no modo projecao) */
   patrimonio_necessario: Centavos | null /* null = taxa real <= 0 */
   renda_sustentavel: Centavos
   folga: Centavos /* negativo = falta, a tela nunca mostra sinal */

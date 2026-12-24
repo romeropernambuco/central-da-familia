@@ -261,10 +261,10 @@ it('cadastro mudou: a resposta da busca some, e o caminho reaberto bate com o ca
   expect(a.texto()).toContain('Uma decisão deste caminho não vale mais')
 })
 
-it('avisa a compra que ficou fora da conta', async () => {
+it('avisa que a compra de 2029 em diante já está descontada', async () => {
   const e = entrada()
   const a = await montar(entrada({ desejos: [...e.desejos, { ...e.desejos[0], id: 'd2', mes: '2029-05' }] }))
-  expect(a.texto()).toContain('Uma compra marcada para 2029 ou depois está fora desta conta.')
+  expect(a.texto()).toContain('Uma compra marcada para 2029 ou depois já está descontada nesta conta.')
 })
 
 it('olho fechado esconde valores e nomes; ao abrir, as escolhas continuam', async () => {

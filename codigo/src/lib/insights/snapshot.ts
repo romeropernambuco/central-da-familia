@@ -175,7 +175,7 @@ export function montarSnapshot(
     if (f && f.modo !== 'renda' && f.linha.length && mesValido(d.mesObjetivo))
       s.objetivo = {
         mes: d.mesObjetivo,
-        projetado: f.linha[f.linha.length - 1].saldo_final,
+        projetado: f.linha[f.linha.length - 1].saldo_final - (f.compras_depois ?? 0),
         necessario: f.patrimonio_necessario,
       }
     if (s.objetivo && f && d.entradaObjetivo) {

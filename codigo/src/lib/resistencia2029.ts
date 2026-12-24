@@ -106,8 +106,8 @@ export function medir2029(entrada: FuturoEntrada, c: Choque = SEM_CHOQUE): Medid
   const n = numerosRumo2029(s, e)
   const inicio =
     s.renda?.patrimonio ??
-    s.linha[s.linha.length - 1]?.saldo_final ??
-    e.aplicacoes.reduce((t, a) => t + a.saldo, e.saldo_caixa)
+    (s.linha[s.linha.length - 1]?.saldo_final ?? e.aplicacoes.reduce((t, a) => t + a.saldo, e.saldo_caixa)) -
+      (s.compras_depois ?? 0)
   const mensal = taxaRealMensal(s.renda?.taxa_real_anual ?? e.parametros.taxa_real_trabalho).toNumber()
   const entra = (s.aluguel_liquido_2029 ?? 0) + e.parametros.renda_certa_2029 - n.gasto_necessario
   const patrimonio = [Math.max(0, inicio)]

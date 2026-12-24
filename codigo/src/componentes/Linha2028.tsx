@@ -1,5 +1,6 @@
 import { textoPrivado } from '../lib/olho'
 import './RumoA2029.css'
+import { ComprasDepois } from './ComprasDepois'
 import { Icone } from './Icone'
 // E7: a linha do caixa mês a mês até dez/2028 (F4), o "fica devendo até MM/AAAA" (F9) e a folga de 2029 (F5).
 // No Início: 1 linha. No Planejamento: a linha desenhada, mês a mês, com o piso tracejado.
@@ -161,6 +162,7 @@ export function Linha2028({ saida, entrada }: { saida: FuturoSaida; entrada: Fut
         {f.ajuste ? ` ${f.ajuste}` : ''}
       </p>
       {f.margem && <p className="sub linha-margem">{f.margem}</p>}
+      <ComprasDepois saida={saida} />
       {saida.folga < 0 &&
         frasesRenova(saida).map(t => (
           <p key={t} className="sub linha-renova">

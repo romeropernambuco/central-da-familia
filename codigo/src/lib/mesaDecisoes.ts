@@ -37,7 +37,7 @@ export interface Mesa {
   oficial: Situacao
   agora: Situacao
   decisoes: DecisaoNaMesa[]
-  /** desejos do plano marcados para a virada ou depois: o motor não os conta, a tela precisa avisar */
+  /** desejos do plano marcados para a virada ou depois: fora do caixa até 2028, já descontados do que rende */
   foraDaConta: string[]
 }
 /** 8 decisões = no máximo 256 combinações, leve para o celular. */

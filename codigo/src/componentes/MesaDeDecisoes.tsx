@@ -102,8 +102,8 @@ function Resposta({ m }: { m: MesaAberta }) {
       {foraDaConta.length > 0 && (
         <p className="sub">
           {foraDaConta.length === 1
-            ? 'Uma compra marcada para 2029 ou depois está fora desta conta.'
-            : `${foraDaConta.length} compras marcadas para 2029 ou depois estão fora desta conta.`}
+            ? 'Uma compra marcada para 2029 ou depois já está descontada nesta conta.'
+            : `${foraDaConta.length} compras marcadas para 2029 ou depois já estão descontadas nesta conta.`}
         </p>
       )}
     </div>

@@ -14,6 +14,7 @@ import { rumoDoCenario, type RumoCalculado } from '../lib/resumo/plano2029'
 import { acompanharConferencias, CHAVE_FONTES, useNumerosAtualizados } from '../app/useNumerosAtualizados'
 import { AtualizarNumeros, numerosParaConferir } from './AtualizarNumeros'
 import { Din } from './base'
+import { ComprasDepois } from './ComprasDepois'
 import { MesaDeDecisoes } from './MesaDeDecisoes'
 import { PlanoSemMargem } from './PlanoSemMargem'
 import { Resistencia2029 } from './Resistencia2029'
@@ -345,6 +346,7 @@ export function RumoHero({
           </div>
           {/* a gordura em valor de hoje (22/11): a mesma régua do Guardado e da viagem */}
           {!oculto && <FraseGordura linha={c.saida.linha} ipca={ipca} />}
+          <ComprasDepois saida={c.saida} />
           {teste}
           {/* regra do dono (22/11): o número e uma frase à vista; o "como" fica fechado */}
           <details className="salario-porque">
