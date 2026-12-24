@@ -30,6 +30,8 @@ export function FonteDaPrevisao({
       <Linha>
         <b>{fonteDaPrevisao(ent.daCaixa.geradoEm)}</b>
         {cenarios && <p>A previsão já traz as receitas: os três cenários dão o mesmo número.</p>}
+        {ent.daCaixa.gasto === 'limites' && <FaltaOGasto>Por enquanto a conta usa a soma dos limites.</FaltaOGasto>}
+        {ent.daCaixa.gasto === 'falta' && <FaltaOGasto />}
         {!curta && <Detalhes c={ent.daCaixa} />}
       </Linha>
     )
@@ -43,6 +45,39 @@ export function FonteDaPrevisao({
     )
   const texto = aviso ?? AVISOS[estado]
   return texto ? <Linha>{texto}</Linha> : null
+}
+
+/** Quem já está no Planejamento não troca de tela, e o app volta ao topo: depois disso, desce até o campo. */
+const descerAoCampo = () =>
+  void setTimeout(() => {
+    const campo = document.querySelector<HTMLDetailsElement>('details[data-secao="objetivo"]')
+    if (!campo) return
+    campo.open = true
+    campo.scrollIntoView()
+  }, 50)
+
+/** O que falta e o caminho para informar (abre "Os números da conta", no Objetivo de 2029). */
+function FaltaOGasto({ children }: { children?: ReactNode }) {
+  return (
+    <>
+      <p>
+        <b>Falta informar o gasto de 2029.</b> {children}
+      </p>
+      <a className="lnk fonte-informar" href="#/planejamento?secao=objetivo" onClick={descerAoCampo}>
+        Informar o gasto
+      </a>
+    </>
+  )
+}
+
+/** O lugar de um bloco que só faz conta com o gasto de 2029: fica o título e o que falta. */
+export function BlocoSemGasto({ titulo }: { titulo: string }) {
+  return (
+    <section className="card fonte-sem-gasto" data-bloco="sem-gasto-de-2029">
+      <h3>{titulo}</h3>
+      <FaltaOGasto />
+    </section>
+  )
 }
 
 function Linha({ children }: { children: ReactNode }) {
@@ -66,12 +101,6 @@ function Detalhes({ c }: { c: DaCaixa }) {
           {oculto ? '' : diferenca < 0 ? ' a menos' : ' a mais'}. A conta de 2029 usa o da Caixa.
         </p>
       )}
-      {c.gasto === 'falta' && (
-        <p>
-          <b>Falta informar o gasto por mês em 2029, no Objetivo.</b> Com ele, voltam o “Testar 2029” e o “Quais
-          decisões fecham 2029?”.
-        </p>
-      )}
       <details>
         <summary>O que a previsão já traz</summary>
         <p>
@@ -89,6 +118,7 @@ function Detalhes({ c }: { c: DaCaixa }) {
             {
               familia: 'O gasto de 2029 é o que a família informou no Objetivo.',
               caixa: 'O gasto de 2029 é a média do que a Caixa prevê sair por mês naquele ano, com dívidas e parcelas.',
+              limites: 'A Caixa ainda não traz o gasto por mês em 2029. Por ora, ele é a soma dos limites do mês.',
               falta: 'A Caixa ainda não traz o gasto por mês em 2029.',
             }[c.gasto]
           }

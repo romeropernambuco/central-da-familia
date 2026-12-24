@@ -16,7 +16,7 @@ import { acompanharConferencias, CHAVE_FONTES, useNumerosAtualizados } from '../
 import { AtualizarNumeros, numerosParaConferir } from './AtualizarNumeros'
 import { Din } from './base'
 import { ComprasDepois } from './ComprasDepois'
-import { FonteDaPrevisao } from './FonteDaPrevisao'
+import { BlocoSemGasto, FonteDaPrevisao } from './FonteDaPrevisao'
 import { MesaDeDecisoes } from './MesaDeDecisoes'
 import { PlanoSemMargem } from './PlanoSemMargem'
 import { Resistencia2029 } from './Resistencia2029'
@@ -71,7 +71,7 @@ function RumoDaFamilia({
   const { oculto } = useOlhoApp()
   const { ent: crua, estado, atualizar } = useFuturo()
   const previsao = useComPrevisao(crua)
-  const { ent } = previsao
+  const { ent, faltaGasto } = previsao
   const [fontes, , erroFontes, fontesLidas] = useConfig<unknown>(CHAVE_FONTES, {})
   const cenarios = useCenarioReceitas(ent)
   const cenario = oficial ? 'garantido' : cenarios.cenario
@@ -149,14 +149,14 @@ function RumoDaFamilia({
         semMeta={semMeta}
         ipca={entrada?.parametros.ipca_ano}
         fonte={<FonteDaPrevisao previsao={previsao} curta={compacto} />}
-        teste={resistencia && entradaDoTeste && <Resistencia2029 entrada={entradaDoTeste} />}
+        teste={resistencia && <TesteDoRumo entrada={entradaDoTeste} faltaGasto={faltaGasto} />}
         atualizar={() => {
           atualizar()
           void recarregarConfig()
         }}
         abrir={() => setFolha(true)}
       />
-      <MesaDoRumo ligada={mesa} falhou={falhou} entrada={entradaDoTeste} cenario={cenario} />
+      <MesaDoRumo ligada={mesa && !falhou} entrada={entradaDoTeste} faltaGasto={faltaGasto} cenario={cenario} />
       {folha && (
         <AtualizarNumeros
           itens={itens}
@@ -175,19 +175,25 @@ function RumoDaFamilia({
   }
 }
 
+function TesteDoRumo({ entrada, faltaGasto }: { entrada: FuturoEntrada | null; faltaGasto: boolean }) {
+  if (faltaGasto) return <BlocoSemGasto titulo="Testar 2029" />
+  return entrada && <Resistencia2029 entrada={entrada} />
+}
+
 /** A Mesa só aparece quando o Rumo tem número: as duas falam da mesma conta. */
 function MesaDoRumo({
   ligada,
-  falhou,
   entrada,
+  faltaGasto,
   cenario,
 }: {
   ligada: boolean
-  falhou: boolean
   entrada: FuturoEntrada | null
+  faltaGasto: boolean
   cenario: CenarioReceitas
 }) {
-  if (!ligada || falhou || !entrada) return null
+  if (!ligada || !entrada) return null
+  if (faltaGasto) return <BlocoSemGasto titulo="Quais decisões fecham 2029?" />
   return <MesaDeDecisoes entrada={entrada} cenario={cenario === 'garantido' ? undefined : CENARIOS_RECEITAS[cenario]} />
 }
 

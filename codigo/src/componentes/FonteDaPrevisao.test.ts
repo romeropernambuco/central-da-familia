@@ -30,11 +30,12 @@ const { ErroRede } = await import('../api/erros')
 const CONVITE = 'Entrar na Caixa para usar a previsão real'
 const FONTE = 'Previsão da Caixa da Família, de 09/11'
 const roots: Root[] = []
-let semGasto = false
+/** de onde sai o gasto de 2029: informado, só a soma dos limites ou nada */
+let gasto: 'informado' | 'limites' | 'nenhum' = 'informado'
 beforeEach(() => {
   falso.ler.mockReset()
   falso.ligada = true
-  semGasto = false
+  gasto = 'informado'
   esquecerPrevisao()
 })
 afterEach(async () => {
@@ -57,7 +58,7 @@ const entrada = (): FuturoEntrada => ({
   parametros: {
     mes_base: '2026-11',
     virada: '2029-01',
-    gasto_2029_hoje: 300_000,
+    gasto_2029_hoje: { informado: 300_000, limites: 100_000, nenhum: 0 }[gasto],
     renda_certa_2029: 0,
     margem: '0.1',
     taxa_real_trabalho: '0.04',
@@ -81,7 +82,10 @@ const projecao = () =>
       previsto_fica: 20000 * (ordem + 1) + 321,
     })),
   })
-const pronta = () => ({ entrada: entrada(), confirmar: semGasto ? ['gasto por mês em 2029 (por ora, o limite)'] : [] })
+const pronta = () => ({
+  entrada: entrada(),
+  confirmar: gasto === 'informado' ? [] : ['gasto por mês em 2029 (por ora, o limite)'],
+})
 function esperado(ligada: boolean) {
   const e = entradaDoCenario(ligarCaixa(pronta(), ligada ? projecao() : null).ent, 'garantido')!
   const p = partesDinheiro(Math.abs(numerosRumo2029(futuro(e), e).falta_com_margem!) / 100)
@@ -148,7 +152,8 @@ async function montar(papel = 'casal', oculto = false) {
   ].map((el, i) => createElement('div', { key: i, 'data-frente': String(i) }, el))
   await act(async () => root.render(createElement(ContextoApp.Provider, { value: ctx }, telas)))
   const frentes = () => telas.map((_, i) => box.buscar(x => x.getAttribute('data-frente') === String(i))[0].textContent)
-  return { frentes, tudo: () => box.textContent.replace(/\s/g, ' '), api, guardou, salvarConfig }
+  const caminhos = () => box.buscar(x => !!x.getAttribute('href')).map(x => x.getAttribute('href'))
+  return { frentes, caminhos, tudo: () => box.textContent.replace(/\s/g, ' '), api, guardou, salvarConfig }
 }
 
 it('com a Caixa: Planejamento, cenários e Início mostram o mesmo número, com fonte e data, numa leitura só', async () => {
@@ -236,11 +241,36 @@ it('a previsão não é gravada em lugar nenhum e some ao trocar de sessão ou d
   expect(t.frentes()[0]).toContain(CONVITE)
 })
 
-it('sem o gasto de 2029, a tela diz que falta informar e o que volta quando informar', async () => {
-  semGasto = true
+const AVISO = 'Falta informar o gasto de 2029. Por enquanto a conta usa a soma dos limites.'
+const BLOCOS = ['Testar 2029', 'Quais decisões fecham 2029?']
+
+it('sem o gasto de 2029: os blocos e o número do Início continuam, com o aviso e o caminho para informar', async () => {
+  gasto = 'limites'
   falso.ler.mockImplementation(async () => projecao())
-  const texto = (await montar()).frentes()[0]
-  expect(texto).toContain('Falta informar o gasto por mês em 2029, no Objetivo.')
-  expect(texto).toContain('Testar 2029')
-  expect(texto).toContain('Gasto necessário falta informar')
+  const t = await montar()
+  const [planejamento, cenarios, inicio] = t.frentes()
+  for (const texto of [planejamento, cenarios, inicio]) {
+    expect(texto).toContain(AVISO)
+    expect(texto).toContain('Informar o gasto')
+    expect(texto).toContain(esperado(true))
+  }
+  // a trilha do Início segue com a porcentagem da meta, e não com "Ainda sem dado"
+  expect(inicio).toMatch(/Você está aqui\d+,\d%/)
+  for (const bloco of BLOCOS) expect(planejamento).toContain(bloco)
+  expect(planejamento).not.toContain('Gasto necessário falta informar')
+  expect(t.caminhos()).toContain('#/planejamento?secao=objetivo')
+})
+
+it('sem gasto e sem limite nenhum: os blocos ficam no lugar, com o título e o que falta', async () => {
+  gasto = 'nenhum'
+  falso.ler.mockImplementation(async () => projecao())
+  const planejamento = (await montar()).frentes()[0]
+  for (const bloco of BLOCOS) expect(planejamento).toContain(bloco + 'Falta informar o gasto de 2029.')
+  expect(planejamento).toContain('Gasto necessário falta informar')
+  expect(planejamento).not.toContain('soma dos limites')
+})
+
+it('gasto informado: nenhum aviso de gasto', async () => {
+  falso.ler.mockImplementation(async () => projecao())
+  expect((await montar()).tudo()).not.toContain('Falta informar o gasto')
 })

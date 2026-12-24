@@ -32,7 +32,8 @@ export interface DaCaixa {
   /** mês de hoje: os dois guardados abaixo são dele, em centavos */ mes: Mes
   guardadoCentral: number
   /** como a Caixa prevê fechar o mês de hoje */ guardadoCaixa: number
-  /** de onde veio o gasto de 2029; 'falta' = ninguém informou */ gasto: 'familia' | 'caixa' | 'falta'
+  /** de onde veio o gasto de 2029, nesta ordem: Objetivo, média de 2029 na Caixa, soma dos limites; 'falta' = nenhum */
+  gasto: 'familia' | 'caixa' | 'limites' | 'falta'
   /** compras da lista da Central que ficaram fora desta conta */ comprasFora: number
 }
 
@@ -151,19 +152,19 @@ function ligar(ent: EntradaPronta, p: Projecao | null): { ent: EntradaPronta; av
 
   const informado = !ent.confirmar.some(t => t.startsWith(SEM_GASTO))
   const media = informado ? null : saidaDe2029(p)
-  const gasto = informado ? 'familia' : media ? 'caixa' : 'falta'
+  // sem o Objetivo, `gasto_2029_hoje` já é a soma dos limites (lib/futuroReceitas)
+  const daCentral = e.parametros.gasto_2029_hoje
+  const gasto = informado ? 'familia' : media ? 'caixa' : daCentral > 0 ? 'limites' : 'falta'
   const parametros = {
     ...e.parametros,
     taxa_individual_sem_vencimento: false,
     // o motor corrige o gasto pela inflação até a virada; a média já é de 2029, então volta para o valor de hoje
-    gasto_2029_hoje: informado
-      ? e.parametros.gasto_2029_hoje
-      : media
-        ? new Dec(media)
-            .div(fatorInflacao(mes_base, virada, ipca_ano))
-            .round()
-            .toNumber()
-        : 0,
+    gasto_2029_hoje: media
+      ? new Dec(media)
+          .div(fatorInflacao(mes_base, virada, ipca_ano))
+          .round()
+          .toNumber()
+      : daCentral,
   }
   const guardadoCaixa = guardado.get(mes)!
   const aplicado = e.aplicacoes.reduce((t, a) => t + a.saldo, 0)
@@ -183,6 +184,7 @@ function ligar(ent: EntradaPronta, p: Projecao | null): { ent: EntradaPronta; av
   const troca = { parametros, saldo_caixa, aplicacoes, dividas, desvios, desejos, ...fluxosAte(base, guardado, ate) }
   const textoDoGasto = {
     familia: null,
+    limites: null,
     caixa: 'gasto de 2029 (por ora, a média do que a Caixa prevê sair por mês em 2029, com dívidas e parcelas)',
     falta: `${SEM_GASTO} (falta informar)`,
   }[gasto]

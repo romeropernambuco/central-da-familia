@@ -225,13 +225,26 @@ describe('o que falta fica dito, nunca vira zero', () => {
     expect(ent.confirmar).toContain('outra coisa')
   })
 
-  it('sem gasto informado e sem 2029 completo na Caixa: falta informar, sem usar o limite de hoje', () => {
+  it('sem gasto informado e sem 2029 completo na Caixa: usa a soma dos limites, a regra de hoje, e avisa', () => {
     for (const meses of [tres(), ate2029().slice(0, -1), ate2029(null), ate2029(0)]) {
-      const { ent } = ligarCaixa(pronta(entrada(), [GASTO]), caixa(meses))
-      expect(ent.daCaixa!.gasto).toBe('falta')
-      expect(ent.confirmar[0]).toContain('falta informar')
-      expect(numerosRumo2029(futuro(oficial(ent)), oficial(ent)).cobre_pct).toBeNull()
+      const e = entrada()
+      e.parametros.gasto_2029_hoje = e.parametros.teto_mes
+      const { ent } = ligarCaixa(pronta(e, [GASTO]), caixa(meses))
+      expect(ent.daCaixa!.gasto).toBe('limites')
+      expect(ent.confirmar).toEqual([GASTO])
+      const n = numerosRumo2029(futuro(oficial(ent)), oficial(ent))
+      expect(n.gasto_necessario).toBe(e.parametros.teto_mes)
+      expect(n.cobre_pct).not.toBeNull()
     }
+  })
+
+  it('sem gasto informado, sem 2029 na Caixa e sem limite nenhum: falta informar, sem inventar', () => {
+    const e = entrada()
+    e.parametros.gasto_2029_hoje = 0
+    const { ent } = ligarCaixa(pronta(e, [GASTO]), caixa(tres()))
+    expect(ent.daCaixa!.gasto).toBe('falta')
+    expect(ent.confirmar[0]).toContain('falta informar')
+    expect(numerosRumo2029(futuro(oficial(ent)), oficial(ent)).cobre_pct).toBeNull()
   })
 
   it('quando cobre: só vai até onde a Caixa prevê', () => {

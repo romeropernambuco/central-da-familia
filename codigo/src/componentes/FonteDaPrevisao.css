@@ -40,3 +40,24 @@
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
+.fonte-sem-gasto {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.fonte-sem-gasto h3,
+.fonte-sem-gasto p {
+  margin: 0;
+}
+.fonte-informar.lnk {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fonte-informar.lnk:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
