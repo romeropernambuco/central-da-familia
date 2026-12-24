@@ -20,6 +20,7 @@ import { UltimosLancamentos } from './UltimosLancamentos'
 import { SobreHoje } from './SobreHoje'
 import { Linha2028Resumo } from '../../componentes/Linha2028'
 import { SetaDoMes } from '../../componentes/SetaDoMes'
+import { PulsoEPlano } from '../../componentes/PulsoEPlano'
 import '../../componentes/painel-inicio/painel.css'
 import './inicio-j.css'
 
@@ -351,6 +352,7 @@ function InicioFamilia() {
           jaMostrados={JA_NO_TOPO}
           informarSaldo={casal && api.salvarSaldoConta ? () => setSaldo(true) : undefined}
         />
+        <PulsoEPlano />
         <UltimosLancamentos />
       </div>
       {saldo && <InformarSaldo fechar={() => setSaldo(false)} />}
