@@ -25,15 +25,17 @@ export async function gerarCopia(api: Api, familia: string): Promise<Copia> {
     ? await api.backupLer(familia)
     : {
         ...exportado,
+        ...doBancoReal(exportado!),
         lancamentos: exportado!.lancamentos,
         cartoes: await api.cartoes(familia),
         aplicacoes: (await api.guardadoHoje(familia)).aplicacoes,
-        imoveis: await exigir(api.imoveis, 'imóveis')(familia),
-        receitas: await exigir(api.recebimentos, 'receitas')(familia),
-        desejos: await exigir(api.desejos, 'desejos')(familia),
+        // .bind: no banco real estas leituras usam a própria API por dentro (as pessoas da família)
+        imoveis: await exigir(api.imoveis?.bind(api), 'imóveis')(familia),
+        receitas: await exigir(api.recebimentos?.bind(api), 'receitas')(familia),
+        desejos: await exigir(api.desejos?.bind(api), 'desejos')(familia),
         pessoas: await api.membros(familia),
-        assessores: (await api.config<{ pessoas: unknown[] }>(familia, 'casa_folha', { pessoas: [] })).pessoas,
-        parametros: await exigir(api.objetivo, 'parâmetros')(familia),
+        assessores: (await api.config<{ pessoas?: unknown[] }>(familia, 'casa_folha', { pessoas: [] })).pessoas ?? [],
+        parametros: await exigir(api.objetivo?.bind(api), 'parâmetros')(familia),
       }
   return {
     formato: 'central-da-familia',
@@ -42,6 +44,30 @@ export async function gerarCopia(api: Api, familia: string): Promise<Copia> {
     data: new Date().toISOString(),
     dados,
   }
+}
+/** No caminho do banco real, quatro partes do que o banco exporta são trocadas pela forma que a tela usa:
+ *  configurações, cartões, imóveis e desejos. As linhas como o banco mandou seguem inteiras em do_banco,
+ *  para a cópia não perder nada (quem mudou, quando, e o que está na lixeira). */
+function doBancoReal(exportado: Record<string, unknown>): Record<string, unknown> {
+  const { config, cartoes, imoveis, desejos } = exportado
+  const comoVeio = { config, cartoes, imoveis, desejos }
+  return Array.isArray(config) ? { do_banco: comoVeio, config: configPorChave(config) } : { do_banco: comoVeio }
+}
+/** O banco real manda as configurações como lista de linhas (chave, valor, quem e quando). A conferência da cópia
+ *  espera uma chave por configuração, como nos dados de exemplo: sem isto, toda cópia do banco real era recusada
+ *  antes de baixar. Linha fora do esperado cancela a cópia com aviso, em vez de sumir calada. */
+function configPorChave(linhas: unknown[]): Record<string, unknown> {
+  const porChave: Record<string, unknown> = {}
+  const vistas = new Set<string>()
+  for (const linha of linhas as ({ chave?: unknown; valor?: unknown } | null)[]) {
+    const { chave, valor } = linha ?? {}
+    if (typeof chave !== 'string' || !chave || ['__proto__', 'constructor', 'prototype'].includes(chave))
+      throw new Error('O banco mandou uma configuração sem nome válido. Cópia cancelada.')
+    if (vistas.has(chave)) throw new Error('O banco mandou a mesma configuração duas vezes. Cópia cancelada.')
+    vistas.add(chave)
+    porChave[chave] = valor ?? null
+  }
+  return porChave
 }
 function exigir<T>(f: T | undefined, nome: string): T {
   if (!f) throw new Error('O banco ainda não exporta ' + nome + '. Cópia cancelada.')
