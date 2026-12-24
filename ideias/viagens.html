@@ -108,7 +108,7 @@
     <h1>Qual viagem cabe sem mexer em 2029?</h1>
     <span class="exemplo">Exemplo · dados inventados</span>
   </div>
-  <button class="olho" id="olho" aria-pressed="false">Esconder valores</button>
+  <button class="olho" id="olho" aria-pressed="false">Esconder tudo</button>
 </header>
 
 <main>
@@ -116,6 +116,7 @@
     <section class="cartao" aria-labelledby="t-montar">
       <h2 id="t-montar">Monte a viagem</h2>
       <p class="sub">Troque destino, mês e noites. Tudo ao lado muda na hora.</p>
+      <div class="escondido" id="montar-tampa" hidden>Destino, datas e valores escondidos. Abra o olho para montar a viagem.</div>
 
       <fieldset>
         <legend>Destino</legend>
@@ -139,7 +140,7 @@
         <legend>Pessoas</legend>
         <div class="passo">
           <button type="button" id="menos" aria-label="Uma pessoa a menos">−</button>
-          <output id="pessoas" aria-live="polite">4</output>
+          <output id="pessoas" aria-live="polite">7</output>
           <button type="button" id="mais" aria-label="Uma pessoa a mais">+</button>
         </div>
       </fieldset>
@@ -322,7 +323,7 @@ function quandoEnche(meta, ja, porMes) {
 }
 
 /* ---------- estado ---------- */
-const estado = { destino: 'porto', mes: 6, noites: 7, pessoas: 4, aporte: 3000, oculto: false, pergunta: null, cenarios: [],
+const estado = { destino: 'porto', mes: 6, noites: 7, pessoas: 7, aporte: 3000, oculto: false, pergunta: null, cenarios: [],
   dias: 0, parcelas: 10, meta: 30000, ja: 4000, porMes: 1500, antes: null }
 const destino = () => DESTINOS.find(d => d.id === estado.destino)
 
@@ -344,7 +345,12 @@ function desenharMeses() {
 function desenharCusto() {
   const d = destino(), c = custo(d, estado.mes, estado.noites, estado.pessoas)
   const e = efeito2029(c.total, estado.mes, estado.aporte)
-  $('resumo-viagem').textContent = `${d.nome}, ${MESES[estado.mes]}, ${estado.noites} noites, ${estado.pessoas} pessoas`
+  // olho fechado esconde tudo: destino, mês, noites, pessoas e cada valor
+  $('resumo-viagem').textContent = estado.oculto ? 'Destino, datas e valores escondidos. Abra o olho para ver o custo.'
+    : `${d.nome}, ${MESES[estado.mes]}, ${estado.noites} noites, ${estado.pessoas} pessoas`
+  for (const id of ['total', 'pordia', 'selo', 'efeito', 'partes', 'guardar']) $(id).hidden = estado.oculto
+  $('montar-tampa').hidden = !estado.oculto
+  document.querySelectorAll('section[aria-labelledby="t-montar"] fieldset').forEach(f => (f.hidden = estado.oculto))
   $('total').textContent = din(c.total)
   $('pordia').textContent = `${din(c.porPessoaDia)} por pessoa por dia`
   const selo = $('selo')
@@ -396,11 +402,11 @@ function desenharGrafico() {
   if (primeiro < 0) frase = `Com ${din(estado.aporte)} por mês, esta viagem não cabe em nenhum mês de ${ANO}.`
   else if (baratoQueCabe === barato) frase = `Melhor mês: ${MESES[barato]}. É o mais barato e o caixa já alcança.`
   else frase = `Mais barato é ${MESES[barato]}, mas o caixa só alcança em ${MESES[primeiro]}. O mais barato que já cabe é ${MESES[baratoQueCabe]}.`
-  $('resposta-grafico').textContent = frase
+  $('resposta-grafico').textContent = estado.oculto ? '' : frase
   $('legenda').hidden = estado.oculto
   $('dica-grafico').hidden = estado.oculto
   if (estado.oculto) {
-    $('area-grafico').innerHTML = '<div class="escondido">Valores escondidos. Abra o olho para ver o gráfico.</div>'
+    $('area-grafico').innerHTML = '<div class="escondido">Destino, datas e valores escondidos. Abra o olho para ver o gráfico.</div>'
     return
   }
   const maior = Math.max(...custos, ...caixas) * 1.08
@@ -461,7 +467,7 @@ function desenharGrafico() {
 function desenharTeto() {
   const { mes, aporte, dias, parcelas: n } = estado
   $('parcelas').textContent = `${n}x`
-  if (estado.oculto) return ($('teto').innerHTML = '<div class="escondido">Valores escondidos. Abra o olho para ver o teto.</div>')
+  if (estado.oculto) return ($('teto').innerHTML = '<div class="escondido">Destino, datas e valores escondidos. Abra o olho para ver o teto.</div>')
   const d = destino(), preco = custo(d, mes, estado.noites, estado.pessoas).total
   const vista = tetoDaViagem(mes, 1, aporte, dias), parcelado = tetoDaViagem(mes, n, aporte, dias)
   const g = daGordura(dias), fim = mes + n - 1
@@ -488,7 +494,7 @@ function desenharCofrinho() {
   $('antecipar').hidden = oculto
   if (oculto) {
     $('grafico-cofrinho').innerHTML = $('antes').innerHTML = $('opcoes-antes').innerHTML = ''
-    $('cheio').innerHTML = '<div class="escondido">Valores escondidos. Abra o olho para ver o cofrinho.</div>'
+    $('cheio').innerHTML = '<div class="escondido">Destino, datas e valores escondidos. Abra o olho para ver o cofrinho.</div>'
     return
   }
   const cheio = quandoEnche(meta, ja, porMes)
@@ -567,8 +573,9 @@ function desenharPerguntas() {
     `<button type="button" data-p="${p.id}" aria-pressed="${estado.pergunta === p.id}">${p.texto}</button>`).join('')
   const caixa = $('resposta')
   if (!estado.pergunta) return (caixa.hidden = true)
-  const [a, b] = responder(estado.pergunta)
   caixa.hidden = false
+  if (estado.oculto) return (caixa.innerHTML = '<p>Destino, datas e valores escondidos. Abra o olho para ver a resposta.</p>')
+  const [a, b] = responder(estado.pergunta)
   caixa.innerHTML = `<p><b>${a}</b></p><p>${b}</p>
     <p class="tipo">Fato: caixa de hoje e quanto entra por mês. Estimativa: custo da viagem (guia do exemplo).</p>`
 }
@@ -584,6 +591,10 @@ function desenharCenarios() {
     $('cenarios').innerHTML = '<p class="vazio">Monte uma viagem e toque em "Guardar para comparar".</p>'
     return
   }
+  if (estado.oculto) {
+    $('cenarios').innerHTML = `<p class="vazio">${lista.length === 1 ? '1 versão guardada' : `${lista.length} versões guardadas`}. Destino, datas e valores escondidos.</p>`
+    return
+  }
   const melhor = lista.reduce((a, b) => (b.c.porPessoaDia < a.c.porPessoaDia ? b : a))
   $('cenarios').innerHTML = lista.map((x, i) => `<article class="cenario">
       <h3>${x.d.nome} · ${CURTO[x.s.mes]} · ${x.s.noites} noites</h3>
@@ -596,7 +607,7 @@ function desenharCenarios() {
 
 function desenhar() {
   desenharDestinos(); desenharCusto(); desenharGrafico(); desenharTeto(); desenharCofrinho(); desenharPerguntas(); desenharCenarios()
-  $('olho').textContent = estado.oculto ? 'Mostrar valores' : 'Esconder valores'
+  $('olho').textContent = estado.oculto ? 'Mostrar tudo' : 'Esconder tudo'
   $('olho').setAttribute('aria-pressed', String(estado.oculto))
 }
 

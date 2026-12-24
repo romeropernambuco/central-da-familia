@@ -102,7 +102,7 @@
     <h1>Viagens em três tempos</h1>
     <span class="exemplo">Exemplo · dados inventados</span>
   </div>
-  <button class="olho" id="olho" aria-pressed="false">Esconder valores</button>
+  <button class="olho" id="olho" aria-pressed="false">Esconder tudo</button>
 </header>
 
 <main>
@@ -121,7 +121,7 @@
       <p class="sub">Folga da escola, feriado, viagem marcada e quanto cada mês pede do caixa de viagem. Toque num mês.</p>
       <div class="ano" id="ano"></div>
       <div id="detalhe-mes"></div>
-      <h3>O que o ano mostra</h3>
+      <h3 id="t-mostra">O que o ano mostra</h3>
       <ul class="ideias" id="janelas"></ul>
       <div id="ideias-ano"></div>
     </section>
@@ -135,7 +135,7 @@
 
       <section class="cartao" aria-labelledby="t-mala">
         <h2 id="t-mala">Mala de cada um</h2>
-        <p class="sub">Uma lista por pessoa. Esta parte não mostra dinheiro: quem ajuda na casa pode ver e marcar.</p>
+        <p class="sub">Uma lista por pessoa. Esta parte não mostra dinheiro, destino nem data: quem ajuda na casa pode ver e marcar, mesmo com o olho fechado.</p>
         <div id="mala"></div>
       </section>
     </div>
@@ -209,16 +209,20 @@ const PAGAR = [
   { mes: 8, o: 'Hospedagem de Vale Quimera', v: 1900 }, { mes: 9, o: 'Gasto de lá em Vale Quimera', v: 3600 },
 ]
 const GUARDA_MES = 3000, SALDO_INICIAL = 4000
-const PASSAGEM = { rota: 'Ida e volta para Porto Lume', pessoas: 6, media: 1450, ida: '2027-07-03', prazoDias: 45,
+const PASSAGEM = { rota: 'Ida e volta para Porto Lume', media: 1450, ida: '2027-07-03', prazoDias: 45,
   semanas: [1520, 1480, 1390, 1450, 1610, 1340, 1310] }
-const PESSOAS = ['Pai', 'Mãe', 'Filha, 12', 'Filho, 4', 'Filha, 3', 'Babá']
+// quantos viajam: a babá vai quase sempre, então a conta abre em 7
+const GRUPOS = [[7, 'Família de 7', 'com a babá'], [6, 'Família de 6', 'sem a babá']]
+// idades inventadas, só para a lista ter cara de casa com criança
+const PESSOAS = ['Pai', 'Mãe', 'Filha, 11', 'Filho, 8', 'Filho, 5', 'Filha, 2', 'Babá']
 const ULTIMA = {
-  'Pai': { itens: ['Documento', 'Carteira de motorista', 'Carregador', 'Remédios de uso', 'Roupa para 8 dias', 'Chinelo'], faltou: [] },
-  'Mãe': { itens: ['Documento', 'Carregador', 'Bolsa de remédios da família', 'Roupa para 8 dias', 'Chinelo'], faltou: ['Remédio de enjoo'] },
-  'Filha, 12': { itens: ['Documento', 'Roupa para 8 dias', 'Fone e carregador', 'Livro'], faltou: [] },
-  'Filho, 4': { itens: ['Documento', 'Roupa para 8 dias e 2 mudas a mais', 'Brinquedo de dormir', 'Copo com tampa'], faltou: ['Casaco para o avião'] },
-  'Filha, 3': { itens: ['Documento', 'Roupa para 8 dias e 3 mudas a mais', 'Fralda de noite', 'Paninho de dormir', 'Carrinho'], faltou: ['Lanche para o voo'] },
-  'Babá': { itens: ['Documento', 'Carregador', 'Roupa para 8 dias'], faltou: [] },
+  'Pai': { itens: ['Documento', 'Carteira de motorista', 'Carregador', 'Remédios de uso', 'Roupa para todos os dias', 'Chinelo'], faltou: [] },
+  'Mãe': { itens: ['Documento', 'Carregador', 'Bolsa de remédios da família', 'Roupa para todos os dias', 'Chinelo'], faltou: ['Remédio de enjoo'] },
+  'Filha, 11': { itens: ['Documento', 'Roupa para todos os dias', 'Fone e carregador', 'Livro'], faltou: [] },
+  'Filho, 8': { itens: ['Documento', 'Roupa para todos os dias', 'Tênis', 'Jogo de viagem'], faltou: [] },
+  'Filho, 5': { itens: ['Documento', 'Roupa para todos os dias e 2 mudas a mais', 'Brinquedo de dormir', 'Copo com tampa'], faltou: ['Casaco para o avião'] },
+  'Filha, 2': { itens: ['Documento', 'Roupa para todos os dias e 3 mudas a mais', 'Fralda de noite', 'Paninho de dormir', 'Carrinho'], faltou: ['Lanche para o voo'] },
+  'Babá': { itens: ['Documento', 'Carregador', 'Roupa para todos os dias'], faltou: [] },
 }
 const CLIMAS = { Calor: ['Protetor solar', 'Roupa de banho', 'Boné'], Frio: ['Casaco', 'Meia grossa'], Chuva: ['Capa de chuva'] }
 
@@ -237,13 +241,13 @@ const JANELAS = MESES.map((_, m) => m).filter(m => (FERIAS.includes(m) || FERIAD
 const ALVO = Math.round(PASSAGEM.media * 0.8)
 const LIMITE = somaDias(PASSAGEM.ida, -PASSAGEM.prazoDias)
 function veredito(v) {
-  const n = PASSAGEM.pessoas, pct = Math.round(Math.abs(PASSAGEM.media - v) / PASSAGEM.media * 100)
+  const n = estado.pessoas, pct = Math.round(Math.abs(PASSAGEM.media - v) / PASSAGEM.media * 100)
   if (v <= ALVO) return ['ok', 'Compre', `Está ${pct}% abaixo da média. Para ${n} pessoas, são ${R((PASSAGEM.media - v) * n)} a menos que o preço de costume.`]
   if (v <= PASSAGEM.media) return ['perto', 'Espere', `Está ${pct}% abaixo da média, mas ainda não é oportunidade. Falta cair ${R(v - ALVO)} por pessoa.`]
   return ['ruim', 'Caro', `Está ${pct}% acima da média. Para ${n} pessoas, seriam ${R((v - PASSAGEM.media) * n)} a mais que o preço de costume.`]
 }
 
-const estado = { tempo: 'antes', oculto: false, mes: null, visto: 1290, pessoa: PESSOAS[0], climas: [],
+const estado = { tempo: 'antes', oculto: false, mes: null, visto: 1290, pessoas: 7, pessoa: PESSOAS[0], climas: [],
   listas: Object.fromEntries(PESSOAS.map(p => [p, []])), naMala: new Set(), copiou: false }
 const itensDe = p => {
   const clima = estado.climas.flatMap(c => CLIMAS[c].map(t => ({ t, clima: c })))
@@ -257,7 +261,8 @@ const $ = id => document.getElementById(id)
 const R = v => estado.oculto ? 'R$ •••' : 'R$ ' + Math.round(v).toLocaleString('pt-BR')
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const lista = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1]
-const tampa = o => `<div class="escondido">Valores escondidos. Abra o olho para ver ${o}.</div>`
+// olho fechado esconde tudo: valor, destino, datas e nome da viagem
+const tampa = o => `<div class="escondido" style="grid-column:1/-1">Destino, datas e valores escondidos. Abra o olho para ver ${o}.</div>`
 
 /* ---------- desenho ---------- */
 function desenharTempos() {
@@ -274,6 +279,12 @@ function desenharTempos() {
 }
 
 function desenharAno() {
+  // olho fechado: o mês de cada viagem e as janelas livres também contam quando a família viaja
+  $('t-mostra').hidden = estado.oculto
+  if (estado.oculto) {
+    $('detalhe-mes').innerHTML = $('janelas').innerHTML = $('ideias-ano').innerHTML = ''
+    return ($('ano').innerHTML = tampa('o ano de viagens'))
+  }
   $('ano').innerHTML = MESES.map((nome, m) => {
     const paga = pagaNoMes(m), v = VIAGENS.filter(x => x.mes === m)
     const selos = [FERIAS.includes(m) ? '<span class="selo perto">Férias da escola</span>' : '',
@@ -322,7 +333,9 @@ function desenharAlvo() {
   const min = 900, max = Math.max(1700, ...todos) + 50, alt = v => Math.max(2, (v - min) / (max - min) * 100)
   const faltam = diasEntre(HOJE, LIMITE)
   $('alvo').innerHTML = `<p class="grande">Alvo: ${R(ALVO)} por pessoa</p>
-    <p class="sub">${p.rota}, ${p.pessoas} pessoas. Preço de costume: ${R(p.media)} por pessoa.</p>
+    <div class="pilulas" role="group" aria-label="Quantos viajam">${GRUPOS.map(([n, nome, det]) =>
+      `<button type="button" data-grupo="${n}" aria-pressed="${estado.pessoas === n}">${nome} · ${det}</button>`).join('')}</div>
+    <p class="sub" style="margin-top:10px">${p.rota}, ${estado.pessoas} pessoas. Preço de costume: ${R(p.media)} por pessoa.</p>
     <div class="campo"><label for="visto">Preço que você viu hoje, por pessoa</label>
       <input id="visto" type="number" inputmode="numeric" min="1" step="10" value="${esc(estado.visto)}"></div>
     <div id="alvo-veredito" role="status"></div>
@@ -364,7 +377,7 @@ function desenharMala() {
 }
 
 function desenhar() {
-  $('olho').textContent = estado.oculto ? 'Mostrar valores' : 'Esconder valores'
+  $('olho').textContent = estado.oculto ? 'Mostrar tudo' : 'Esconder tudo'
   $('olho').setAttribute('aria-pressed', String(estado.oculto))
   desenharTempos(); desenharAno(); desenharAlvo(); desenharMala()
 }
@@ -379,6 +392,7 @@ document.addEventListener('click', e => {
   if (d.tempo) estado.tempo = d.tempo
   else if (d.mes) estado.mes = estado.mes === Number(d.mes) ? null : Number(d.mes)
   else if (d.pessoa) estado.pessoa = d.pessoa
+  else if (d.grupo) estado.pessoas = Number(d.grupo)
   else if (d.clima) estado.climas = estado.climas.includes(d.clima) ? estado.climas.filter(c => c !== d.clima) : [...estado.climas, d.clima]
   else if (b.id === 'olho') estado.oculto = !estado.oculto
   else if (b.id === 'copiar') {

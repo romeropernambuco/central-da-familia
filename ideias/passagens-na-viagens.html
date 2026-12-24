@@ -88,7 +88,7 @@
     <h1>Passagens na aba Viagens</h1>
     <span class="exemplo">Exemplo · dados inventados</span>
   </div>
-  <button class="olho" id="olho" data-acao="olho" aria-pressed="false">Esconder valores</button>
+  <button class="olho" id="olho" data-acao="olho" aria-pressed="false">Esconder tudo</button>
 </header>
 
 <main>
@@ -254,7 +254,8 @@ function desenharQuem() {
 }
 function desenharMarcado() {
   $('marcado').innerHTML = marcadosAgora().map(m => {
-    if (m.comprada && estado.oculto) return '<li><b>Passagem comprada</b><span class="selo azul">Comprada aqui</span><small>Destino, datas e valor escondidos.</small></li>'
+    // olho fechado: nem o nome nem a data de viagem nenhuma, comprada aqui ou já marcada
+    if (estado.oculto) return `<li><b>${m.comprada ? 'Passagem comprada' : 'Viagem marcada'}</b>${m.comprada ? '<span class="selo azul">Comprada aqui</span>' : ''}<small>Destino, datas e valor escondidos.</small></li>`
     const dinheiro = m.custo ? `${R(m.custo)} do caixa de viagem, em ${MESES[mesDe(m.ida)]}.` : m.nota
     return `<li><b>${m.nome}</b><span>${curta(m.ida)} a ${curta(m.volta)}</span>${m.comprada ? '<span class="selo azul">Comprada aqui</span>' : ''}<small>${dinheiro}</small></li>`
   }).join('')
@@ -311,7 +312,7 @@ function desenharOferta(o, i) {
 function desenharOfertas() {
   const cs = OFERTAS.map(conta), g = grupo(estado.grupo)
   const boas = cs.filter(c => c.faixa.tipo === 'ok').length, batem = cs.filter(c => c.choques.length).length
-  $('ofertas-conta').textContent = estado.oculto ? `${plural(OFERTAS.length, 'oferta', 'ofertas')} hoje. Valores escondidos.`
+  $('ofertas-conta').textContent = estado.oculto ? `${plural(OFERTAS.length, 'oferta', 'ofertas')} hoje. Destino, datas e valores escondidos.`
     : `${plural(OFERTAS.length, 'oferta', 'ofertas')} hoje, ${g.frase}: ${boas ? plural(boas, 'é oportunidade', 'são oportunidade') : 'nenhuma é oportunidade'}, ${batem ? plural(batem, 'bate', 'batem') : 'nenhuma bate'} com data já marcada.`
   $('ofertas').innerHTML = OFERTAS.map(desenharOferta).join('')
 }
@@ -327,7 +328,7 @@ function desenharRespostas() {
   }).join('')
 }
 function desenhar() {
-  $('olho').textContent = estado.oculto ? 'Mostrar valores' : 'Esconder valores'
+  $('olho').textContent = estado.oculto ? 'Mostrar tudo' : 'Esconder tudo'
   $('olho').setAttribute('aria-pressed', String(estado.oculto))
   desenharQuem(); desenharMarcado(); desenharOfertas(); desenharRespostas()
 }
