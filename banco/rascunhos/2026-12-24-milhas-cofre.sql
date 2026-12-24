@@ -1,21 +1,18 @@
 -- RASCUNHO. NÃO APLICADO. Só aplicar com o "pode" do Romero.
--- Para que serve: o cofre de milhas grava em docs, painel = 'milhas', colecao = 'cofre', doc_id = 'saldos'.
--- Nenhuma tabela nova. O acesso é o mesmo do milheiro: Romero e Andreza (pode_mexer, de 27/11/2026).
---
--- Dúvida que este arquivo resolve: a criação da tabela docs (07/11/2026) só aceitava os painéis
--- 'parcelas', 'andreza', 'feira' e 'caixa'. O repositório não mostra quando 'milhas' entrou na lista.
--- Se o milheiro já salva na conta da família, a lista já foi aberta e NADA aqui precisa ser aplicado.
---
--- PASSO 1 (só leitura, não muda nada): ver a regra que vale hoje.
---   select conname, pg_get_constraintdef(oid) from pg_constraint
---   where conrelid = 'public.docs'::regclass and contype = 'c';
--- Se a linha do painel já tiver 'milhas', pare aqui.
---
--- PASSO 2 (só se faltar 'milhas'): abrir a lista. Confira o nome da regra no passo 1 antes de rodar.
+-- Conferido no banco real em 24/12/2026, só leitura:
+--   a regra docs_painel_check aceita 'parcelas', 'andreza', 'feira', 'caixa', 'financas', 'areceber', 'assistentes'.
+--   'milhas' NÃO está na lista, e não existe nenhuma linha com painel = 'milhas'.
+--   Ou seja: hoje nem o milheiro salva na conta da família. Fica só em cada aparelho.
+-- O que muda: 'milhas' entra na lista. Com isso salvam o milheiro (config/milheiros) e o cofre (cofre/saldos).
+-- O que não muda: nenhuma tabela nova, nenhum painel sai da lista, e o acesso continua o de 27/11/2026
+--   (pode_mexer: Romero tudo, Andreza 'andreza' e 'milhas', Jobson 'feira').
+-- Antes de aplicar, rode de novo a leitura abaixo: se a lista tiver mudado, acrescente os painéis novos aqui.
+--   select pg_get_constraintdef(oid) from pg_constraint
+--   where conrelid = 'public.docs'::regclass and conname = 'docs_painel_check';
 -- Para voltar atrás: 2026-12-24-milhas-cofre-desfazer.sql
 
 begin;
-alter table public.docs drop constraint if exists docs_painel_check;
+alter table public.docs drop constraint docs_painel_check;
 alter table public.docs add constraint docs_painel_check
-  check (painel in ('parcelas', 'andreza', 'feira', 'caixa', 'milhas'));
+  check (painel in ('parcelas', 'andreza', 'feira', 'caixa', 'financas', 'areceber', 'assistentes', 'milhas'));
 commit;
