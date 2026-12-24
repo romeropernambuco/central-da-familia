@@ -6,11 +6,14 @@ import { centavos, diasEntre, mesAnterior } from './formato'
 import type { FuturoEntrada } from './futuro'
 import { grupoDoGasto } from './iconeDoGasto'
 import { montarMesa } from './mesaDecisoes'
+import { mesMais } from './plano'
 
 /** Aviso de aumento só acima de R$ 100 por mês (decisão do dono, 23/12/2026). */
 export const AUMENTO_MINIMO = 100
 const MESES_DO_COSTUME = 3
 const DIAS_DO_DOBRO = 3
+/** Mês que começou a ser anotado depois deste dia pode estar pela metade. */
+const DIA_DO_COMECO = 7
 
 export interface SaiTodoMes {
   nome: string
@@ -36,6 +39,15 @@ export interface DinheiroQueEscapa {
   subiu: Subiu[] | null
   /** pares com cara de ser a mesma conta: é suspeita, quem diz é a pessoa */
   emDobro: [Lancamento, Lancamento][]
+  /** o que falta para as duas listas de cima; ausente = não falta nada */
+  falta?: MesesQueFaltam
+}
+export interface MesesQueFaltam {
+  /** meses completos seguidos, contando do último mês fechado para trás */ completos: number
+  /** mês (AAAA-MM) em que cada lista passa a dar, se a família anotar todos até lá */
+  chega: { todoMes: string; subiu: string }
+  /** o mês fechado mais novo que ficou de fora porque começou a ser anotado tarde */
+  pelaMetade: { mes: string; dia: number } | null
 }
 
 const chave = (d: string | null) =>
@@ -148,6 +160,34 @@ const queValem = (lista: Lancamento[], hoje: string) =>
 const aVista = (l: Lancamento) => (l.parcelas ?? 1) <= 1
 
 /**
+ * Quais meses fechados estão completos (23/12/2026). Quem começou a anotar no dia 20 tem um mês pequeno, e o mês seguinte
+ * pareceria um aumento. Vale o costume da casa: começar tarde só conta como pela metade se outro mês começou cedo, ou se
+ * ainda há poucos meses para saber.
+ */
+function mesesCompletos(vivos: Lancamento[], hoje: string) {
+  const mes = hoje.slice(0, 7)
+  const janela = fechados(mes, MESES_DO_COSTUME + 1)
+  const comeco = (m: string) => noMes(vivos, m).reduce((d, l) => Math.min(d, Number(l.data.slice(8, 10))), Infinity)
+  const dias = janela.map(comeco).filter(Number.isFinite)
+  const cedo = Math.min(...dias)
+  const tarde = (dia: number) =>
+    dia > DIA_DO_COMECO && (dias.length < MESES_DO_COSTUME || cedo <= DIA_DO_COMECO || dia - cedo > DIA_DO_COMECO)
+  const completo = (m: string) => Number.isFinite(comeco(m)) && !tarde(comeco(m))
+  const falha = janela.findIndex(m => !completo(m))
+  const completos = falha < 0 ? janela.length : falha
+  // o mês de hoje também precisa ter começado cedo; sem nada anotado ainda, vale o dia de hoje
+  const desteMes = Math.min(comeco(mes), Number(hoje.slice(8, 10)))
+  const chega = (n: number) => mesMais(mes, tarde(desteMes) ? n + 1 : n - completos)
+  const metade = janela.find(m => Number.isFinite(comeco(m)) && !completo(m))
+  const falta: MesesQueFaltam = {
+    completos,
+    chega: { todoMes: chega(MESES_DO_COSTUME), subiu: chega(MESES_DO_COSTUME + 1) },
+    pelaMetade: metade ? { mes: metade, dia: comeco(metade) } : null,
+  }
+  return falta
+}
+
+/**
  * `lancamentos`: o mês de `hoje` e os 4 anteriores. O mês em andamento só entra na busca de conta em dobro: comparar
  * meio mês com mês inteiro esconderia o aumento. Compra parcelada fica fora do que volta todo mês: ela acaba.
  */
@@ -159,13 +199,14 @@ export function dinheiroQueEscapa(
   const mes = hoje.slice(0, 7)
   const vivos = queValem(lancamentos, hoje)
   const semParcela = vivos.filter(aVista)
-  const temGasto = (meses: string[]) => meses.every(m => noMes(vivos, m).length > 0)
+  const falta = mesesCompletos(vivos, hoje)
   const costume = fechados(mes, MESES_DO_COSTUME)
   const comparar = fechados(mes, MESES_DO_COSTUME + 1)
   return {
-    todoMes: temGasto(costume) ? saiTodoMes(semParcela, costume) : null,
-    subiu: temGasto(comparar) ? oQueSubiu(semParcela, comparar, limite) : null,
+    todoMes: falta.completos >= costume.length ? saiTodoMes(semParcela, costume) : null,
+    subiu: falta.completos >= comparar.length ? oQueSubiu(semParcela, comparar, limite) : null,
     emDobro: pareceEmDobro(vivos.filter(l => l.data.slice(0, 7) >= costume[0])),
+    ...(falta.completos < comparar.length && { falta }),
   }
 }
 

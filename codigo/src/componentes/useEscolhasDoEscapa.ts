@@ -35,5 +35,5 @@ export function useEscolhas(mes: string) {
         if (!(await atual.current.gravar(agora))) throw new Error('A resposta não foi desfeita.')
       })
   }
-  return { escolhas: guardadas, escolher, falha, parado: gravando || !lido }
+  return { escolhas: guardadas, escolher, falha, lido, parado: gravando || !lido }
 }
