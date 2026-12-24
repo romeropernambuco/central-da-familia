@@ -5,9 +5,12 @@ import { ArrowDown, ArrowUp } from 'lucide-react'
 import type { DesejoTela } from '../api/tipos'
 import { useOlhoApp } from '../app/contexto'
 import { useConfig } from '../app/useConfig'
+import { Efeito2029 } from './Efeito2029'
 import { Icone } from './Icone'
 import { mesAno } from './Linha2028'
+import { UsarOMes } from './UsarOMes'
 import { calcularFila, moverNaFila, ordenarFila, type LugarNaFila } from '../lib/filaDesejos'
+import type { ContaDosDesejos } from '../lib/contaDosDesejos'
 import { reais } from '../lib/formato'
 import type { Desejo, FuturoEntrada } from '../lib/futuro'
 import { textoPrivado } from '../lib/olho'
@@ -15,15 +18,17 @@ import { textoPrivado } from '../lib/olho'
 const NENHUMA: string[] = []
 
 /** As frases de um lugar na fila, sempre dizendo o mês e o efeito em 2029. */
-export function frasesDaFila(l: LugarNaFila, queria: string): { mes: string; efeito: string } {
+export function frasesDaFila(l: LugarNaFila, queria: string, virada?: string): { mes: string; efeito: string } {
   const mes =
     l.mes === null
       ? 'Não cabe até 12/2028 com os que estão na frente.'
-      : l.apertado
-        ? `O caixa já está apertado, mesmo sem ele. Marcado para ${mesAno(l.mes)}.`
-        : l.depois
-          ? `Cabe em ${mesAno(l.mes)}. Você queria em ${mesAno(queria)}.`
-          : `Cabe em ${mesAno(l.mes)}, no mês que você queria.`
+      : virada && l.mes >= virada && !l.apertado
+        ? `Marcado para ${mesAno(l.mes)}. Sai do dinheiro que vai render em 2029.`
+        : l.apertado
+          ? `O caixa já está apertado, mesmo sem ele. Marcado para ${mesAno(l.mes)}.`
+          : l.depois
+            ? `Cabe em ${mesAno(l.mes)}. Você queria em ${mesAno(queria)}.`
+            : `Cabe em ${mesAno(l.mes)}, no mês que você queria.`
   const efeito =
     l.tira === null
       ? 'Hoje o rendimento não repõe a inflação.'
@@ -40,11 +45,17 @@ export function FilaDesejos({
   entrada,
   noMotor,
   acimaDoLimite = 0,
+  conta,
+  usarMes,
 }: {
   lista: DesejoTela[]
   entrada: FuturoEntrada
   noMotor: (d: DesejoTela) => Desejo
   /** desejos do salário que passam do limite: fora da fila, mas já descontados nos meses dela */ acimaDoLimite?: number
+  /** 2029 antes e depois, com o número do Planejamento; sem ela, a fila só mostra os meses */
+  conta?: ContaDosDesejos | null
+  /** leva o mês em que o desejo cabe para o plano; só o dono do desejo pode */
+  usarMes?: (d: DesejoTela, mes: string) => Promise<void>
 }) {
   const { oculto } = useOlhoApp()
   const [guardada, salvar, falha, lido] = useConfig<unknown>('desejos_ordem', NENHUMA)
@@ -101,7 +112,7 @@ export function FilaDesejos({
       ) : (
         <ol>
           {fila.map((d, i) => {
-            const f = lugares && frasesDaFila(lugares[i], d.mes)
+            const f = lugares && frasesDaFila(lugares[i], d.mes, entrada.parametros.virada)
             const botao = (passo: -1 | 1) => {
               const ponta = passo < 0 ? i === 0 : i === fila.length - 1
               return (
@@ -126,6 +137,9 @@ export function FilaDesejos({
                     <>
                       <small>{textoPrivado(f.mes)}</small>
                       <small>{textoPrivado(f.efeito)}</small>
+                      {usarMes && conta && lugares[i].depois && !lugares[i].apertado && lugares[i].mes && (
+                        <UsarOMes d={d} mes={lugares[i].mes} conta={conta} usar={usarMes} />
+                      )}
                     </>
                   ) : (
                     <small>Não foi possível fazer a conta com esses números.</small>
@@ -140,9 +154,24 @@ export function FilaDesejos({
           })}
         </ol>
       )}
+      {lido && !oculto && conta && <TotalDaFila fila={fila} conta={conta} />}
       <p className="desejo-fila-aviso" role="status">
         {textoPrivado(aviso)}
       </p>
     </div>
   )
+}
+
+/** Quanto a fila inteira pesa em 2029, nos meses que estão no plano. */
+function TotalDaFila({ fila, conta }: { fila: DesejoTela[]; conta: ContaDosDesejos }) {
+  const efeito = useMemo(() => {
+    const naFila = new Set(fila.map(d => d.id))
+    return conta.comparar(
+      conta.lista.filter(d => !naFila.has(d.id)),
+      conta.lista,
+    )
+  }, [fila, conta])
+  if (!efeito) return null
+  const n = fila.length
+  return <Efeito2029 efeito={efeito} antes={`Sem os ${n}`} depois={`Com os ${n} da fila`} aviso={conta?.aviso} />
 }
