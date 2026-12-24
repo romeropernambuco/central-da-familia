@@ -862,7 +862,12 @@ export interface Api {
   desejos?(familia: string): Promise<DesejoTela[]>
   /** Devolve o id do desejo criado. */
   desejoCriar?(familia: string, d: NovoDesejo): Promise<string>
-  desejoMudar?(familia: string, id: string, m: { situacao?: SituacaoDesejo; apagar?: boolean }): Promise<void>
+  /** Muda a situação, tira da lista ou edita. Quem muda "o dinheiro volta?" manda todos os campos da volta. */
+  desejoMudar?(
+    familia: string,
+    id: string,
+    m: Partial<NovoDesejo> & { situacao?: SituacaoDesejo; apagar?: boolean },
+  ): Promise<void>
   /* RODADA_PATRIMONIO: imóveis. Só o casal lê (com o dono); só o dono grava e tira da lista (ninguém apaga linha: fica marcada) */
   imoveis?(familia: string): Promise<ImovelTela[]>
   imovelSalvar?(familia: string, id: string | null, d: NovoImovel): Promise<void>
