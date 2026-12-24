@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { Target } from 'lucide-react'
 import { useAcoes, useOlhoApp, useSessaoAtual } from '../app/contexto'
 import { useFuturo } from '../app/useDados2'
+import { useComPrevisao } from '../app/usePrevisaoDaCaixa'
 import { CENARIOS_RECEITAS, useCenarioReceitas } from '../app/useCenarioReceitas'
 import { entradaDoCenario } from '../lib/futuroReceitas'
 import type { FuturoEntrada } from '../lib/futuro'
@@ -15,10 +16,12 @@ import { acompanharConferencias, CHAVE_FONTES, useNumerosAtualizados } from '../
 import { AtualizarNumeros, numerosParaConferir } from './AtualizarNumeros'
 import { Din } from './base'
 import { ComprasDepois } from './ComprasDepois'
+import { FonteDaPrevisao } from './FonteDaPrevisao'
 import { MesaDeDecisoes } from './MesaDeDecisoes'
 import { PlanoSemMargem } from './PlanoSemMargem'
 import { Resistencia2029 } from './Resistencia2029'
 import { analisarGordura, fraseDaGordura, type IpcaPorAno } from '../lib/gordura'
+import { previsaoNoRumo } from '../lib/previsaoDaCaixa'
 import { fraseViverDeRenda, quandoViveDeRenda } from '../lib/viverDeRenda'
 import './RumoA2029.css'
 
@@ -66,7 +69,9 @@ function RumoDaFamilia({
   const { api, familia } = useSessaoAtual()
   const { recarregar } = useAcoes()
   const { oculto } = useOlhoApp()
-  const { ent, estado, atualizar } = useFuturo()
+  const { ent: crua, estado, atualizar } = useFuturo()
+  const previsao = useComPrevisao(crua)
+  const { ent } = previsao
   const [fontes, , erroFontes, fontesLidas] = useConfig<unknown>(CHAVE_FONTES, {})
   const cenarios = useCenarioReceitas(ent)
   const cenario = oficial ? 'garantido' : cenarios.cenario
@@ -79,7 +84,7 @@ function RumoDaFamilia({
       const s = cenarios.resultados?.[cenario]
       const e = ent && entradaDoCenario(ent, cenario)
       if (!s || !e) return null
-      const c = rumoDoCenario(e, s, ent.fontesReceita ?? fontes, !compacto)
+      const c = rumoDoCenario(e, s, ent.fontesReceita ?? fontes, !compacto, previsaoNoRumo(ent))
       if (ent.confirmar.length) c.premissas.push(`A confirmar: ${ent.confirmar.join('; ')}.`)
       return c
     } catch {
@@ -143,6 +148,7 @@ function RumoDaFamilia({
         erro={falhou}
         semMeta={semMeta}
         ipca={entrada?.parametros.ipca_ano}
+        fonte={<FonteDaPrevisao previsao={previsao} curta={compacto} />}
         teste={resistencia && entradaDoTeste && <Resistencia2029 entrada={entradaDoTeste} />}
         atualizar={() => {
           atualizar()
@@ -207,6 +213,7 @@ export function RumoHero({
   erro = false,
   semMeta = null,
   ipca,
+  fonte,
   teste,
   abrir,
   atualizar,
@@ -223,6 +230,8 @@ export function RumoHero({
   semMeta?: string | null
   /** a inflação de cada ano do plano: a gordura é medida em valor de hoje */
   ipca?: IpcaPorAno
+  /** de onde vem a previsão (Caixa da Família), ou o convite para ligar */
+  fonte?: ReactNode
   /** o bloco do teste de resistência, quando a tela liga */
   teste?: ReactNode
   abrir: () => void
@@ -247,6 +256,7 @@ export function RumoHero({
           Rumo a 2029
         </h2>
         <p>Gráfico e valores escondidos.</p>
+        {fonte}
         <div className="rumo-barra" role="img" aria-label="Cobertura escondida">
           <i style={{ width: '0%' }} />
         </div>
@@ -296,6 +306,7 @@ export function RumoHero({
       </div>
       <span className="chip">{CENARIOS_RECEITAS[cenario]}</span>
       {cenario !== 'garantido' && <p className="sub">Número oficial: Garantido</p>}
+      {fonte}
       <p className="rumo-pergunta">Já dá para viver só de rendimentos?</p>
       {exemplo && <p className="sub">Simulação de exemplo. Não decide alertas nem grava na família real.</p>}
       {resposta ? (
@@ -341,7 +352,7 @@ export function RumoHero({
               Renda mensal <Din v={c.total / 100} />
             </span>
             <span>
-              Gasto necessário <Din v={c.gasto / 100} />
+              Gasto necessário {c.previstoAte && c.gasto <= 0 ? <b>falta informar</b> : <Din v={c.gasto / 100} />}
             </span>
           </div>
           {/* a gordura em valor de hoje (22/11): a mesma régua do Guardado e da viagem */}
@@ -439,7 +450,9 @@ export function RumoHero({
                       ? `Cobertura projetada em ${mesNome(c.cobreEm)}.`
                       : c.referencia > '2031-12'
                         ? 'A data atual já passou da janela até dez/2031. A cobertura acima é a do mês atual.'
-                        : 'Não cobre até dez/2031 com os números de hoje.',
+                        : c.previstoAte && c.previstoAte < '2031-12'
+                          ? `Não cobre até ${mesNome(c.linha[c.linha.length - 1].mes)}. A previsão da Caixa vai só até ${mesNome(c.previstoAte)}: depois disso, falta informar.`
+                          : 'Não cobre até dez/2031 com os números de hoje.',
                 )}
           </p>
           <p className="sub">Cada ponto: e se a família começasse a viver do que rende naquele mês.</p>

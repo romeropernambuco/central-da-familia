@@ -2,10 +2,14 @@ import { useCallback, useMemo } from 'react'
 import { useDadosDoDia, useSessaoAtual } from './contexto'
 import { invalidarDados } from '../lib/invalidacao'
 import { useLeituraRemota } from './useLeituraRemota'
+import { usePrevisaoDaCaixa } from './usePrevisaoDaCaixa'
 import { useNumerosAtualizados, type NumerosAtualizados } from './useNumerosAtualizados'
 import { FUSO, fimDoMes, somaDias } from '../lib/formato'
 import * as leitura from '../lib/resumo/leituras'
 import { recebimentosDoMes } from '../lib/resumo/recebimentos'
+import type { EntradaPronta } from '../lib/futuroReceitas'
+import { ligarCaixa } from '../lib/previsaoDaCaixa'
+import type { Projecao } from '../lib/projecao'
 import type { CampoResumo, FonteResumo, ResumoFamilia } from '../lib/resumo/tipos'
 import { planoComConferenciaAntiga } from '../lib/resumo/conferencia'
 import { comporResumoFamilia } from '../lib/resumo/familia'
@@ -35,11 +39,18 @@ const natureza: Record<keyof ResumoFamilia, FonteResumo['natureza']> = {
   desejos: 'cadastrado',
   pendencias: 'cadastrado',
 }
+type PlanoLido = ReturnType<typeof leitura.planoDaEntrada> & { pronta: EntradaPronta }
+/** O plano da Central; com a previsão da Caixa em mãos, o mesmo plano refeito com ela, sem ler de novo. */
+function planoComPrevisao({ pronta, ...plano }: PlanoLido, projecao: Projecao | null) {
+  const { ent } = ligarCaixa(pronta, projecao)
+  return ent.daCaixa ? leitura.planoDaEntrada(ent) : plano
+}
 /** Uma fonte de apresentação por campo. Leituras da API continuam deduplicadas na borda f34. */
 function useCampo<K extends keyof ResumoFamilia>(
   chave: K,
   hoje: string,
   conferir: NumerosAtualizados,
+  projecao: Projecao | null = null,
 ): { campo: ResumoFamilia[K]; repetir: () => void } {
   const { api, familia } = useSessaoAtual()
   const { versao } = useDadosDoDia()
@@ -62,8 +73,10 @@ function useCampo<K extends keyof ResumoFamilia>(
           idsConferencia: r.lista.map(x => x.id),
         }
       }
-      case 'plano2029':
-        return leitura.lerPlano(api, id)
+      case 'plano2029': {
+        const pronta = await leitura.lerEntradaDoPlano(api, id)
+        return { ...leitura.planoDaEntrada(pronta), pronta }
+      }
       case 'casa':
         return leitura.lerCasa(api, id, hoje)
       case 'imoveis':
@@ -114,7 +127,10 @@ function useCampo<K extends keyof ResumoFamilia>(
     [grupo, ids],
   )
   const temSaldo = !!api.saldosConta
-  const plano = chave === 'plano2029' ? (r.dado as Awaited<ReturnType<typeof leitura.lerPlano>> | null) : null
+  const plano = useMemo(
+    () => (chave === 'plano2029' && r.dado ? planoComPrevisao(r.dado as PlanoLido, projecao) : null),
+    [chave, r.dado, projecao],
+  )
   // As datas da conferência podem chegar depois do plano. Só o resultado afeta a apresentação.
   const conferenciaAntiga =
     !!plano && api.modo !== 'exemplo' && planoComConferenciaAntiga(plano.conferenciasPlano, conferir, hoje)
@@ -173,12 +189,13 @@ export function useResumoFamilia() {
   // O hook só é montado pela superfície autorizada; a barreira do Assessor antecede qualquer config.
   const conferencia = useNumerosAtualizados()
   const hoje = leitura.relogioResumo()
+  const { projecao } = usePrevisaoDaCaixa()
   const saldoConta = useCampo('saldoConta', hoje, conferencia.dados),
     podeGastarHoje = useCampo('podeGastarHoje', hoje, conferencia.dados)
   const faturas = useCampo('faturas', hoje, conferencia.dados),
     aplicacoes = useCampo('aplicacoes', hoje, conferencia.dados)
   const recebimentos = useCampo('recebimentos', hoje, conferencia.dados),
-    plano2029 = useCampo('plano2029', hoje, conferencia.dados)
+    plano2029 = useCampo('plano2029', hoje, conferencia.dados, projecao)
   const casa = useCampo('casa', hoje, conferencia.dados),
     imoveis = useCampo('imoveis', hoje, conferencia.dados)
   const movimentacaoMes = useCampo('movimentacaoMes', hoje, conferencia.dados),

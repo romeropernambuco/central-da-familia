@@ -125,6 +125,7 @@ const cartoes: { [K in keyof Resumo]: (campo: Resumo[K], hoje: string, oculto: b
         : '',
       frase: [
         'Para viver de rendimentos em 2029, com margem de segurança e só com o que é garantido.',
+        plano?.fonteDaCaixa ? `${plano.fonteDaCaixa}.` : '',
         plano?.confirmar?.length ? `A confirmar: ${privado(plano.confirmar.join(';\n'))}.` : '',
         plano?.conferenciaAntiga ? 'Há números com mais de 60 dias.' : '',
       ]
@@ -480,7 +481,13 @@ export function ResumoApresentacao({
       </header>
       <div className="resumo-grade">{principais.map(bloco)}</div>
       <div className="resumo-complemento">{complementares.map(bloco)}</div>
-      {resumo.plano2029.estado !== 'restrito' && <p className="sub">Dívidas ainda não entram neste resumo.</p>}
+      {resumo.plano2029.estado !== 'restrito' && (
+        <p className="sub">
+          {resumo.plano2029.valor?.fonteDaCaixa
+            ? 'No Plano 2029, as dívidas já estão na previsão da Caixa. No resto deste resumo, ainda não entram.'
+            : 'Dívidas ainda não entram neste resumo.'}
+        </p>
+      )}
       <OrcamentoResumo campo={resumo.podeGastarHoje} hoje={hoje} repetir={repetirOrcamento} {...orcamento} />
     </section>
   )

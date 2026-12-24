@@ -3,9 +3,11 @@ import { Icone } from './Icone'
 import { useDadosDoDia, useOlhoApp, useSessaoAtual } from '../app/contexto'
 import { useLeituraRemota } from '../app/useLeituraRemota'
 import { CENARIOS_RECEITAS, useCenarioReceitas } from '../app/useCenarioReceitas'
+import { useComPrevisao } from '../app/usePrevisaoDaCaixa'
 import { textoDaTaxa } from '../lib/futuroReceitas'
 import type { CenarioReceitas, ControleReceitas, FontesReceita } from '../api/tipos'
 import { Din } from './base'
+import { FonteDaPrevisao } from './FonteDaPrevisao'
 import { dataBr } from '../lib/formato'
 import { numerosRumo2029 } from '../lib/rumo2029'
 
@@ -26,8 +28,10 @@ export function CenariosReceitas({
     api.futuroEntradas ? () => api.futuroEntradas!(familia!.id) : null,
     [api, versao, revisao],
   )
-  const { cenario, escolher, resultados, resultado, erro } = useCenarioReceitas(leitura.dado, fontes, controle)
-  const e = leitura.dado?.entrada
+  const previsao = useComPrevisao(leitura.dado)
+  const { ent } = previsao
+  const { cenario, escolher, resultados, resultado, erro } = useCenarioReceitas(ent, fontes, controle)
+  const { entrada: e, faltaGasto } = previsao
   return (
     <div className="card f30-cenarios" style={{ marginBlock: 12 }}>
       <h3>
@@ -50,6 +54,7 @@ export function CenariosReceitas({
       <p className="sub">
         Garantido é o número oficial. Com previstos soma o provável; Com tudo, também o incerto. Vale só neste aparelho.
       </p>
+      <FonteDaPrevisao previsao={previsao} curta cenarios />
       {leitura.erro && (
         <p role="alert">
           Não foi possível atualizar os cenários.{' '}
@@ -95,7 +100,9 @@ export function CenariosReceitas({
             <Din v={(resultado.aluguel_liquido_2029 ?? 0) / 100} /> por mês.
           </p>
           <p>
-            {resultado.patrimonio_necessario === null ? (
+            {faltaGasto ? (
+              'Gasto por mês em 2029: falta informar no Objetivo.'
+            ) : resultado.patrimonio_necessario === null ? (
               'Com esta taxa não dá para calcular quanto falta.'
             ) : resultado.folga < 0 ? (
               <>
@@ -130,9 +137,7 @@ export function CenariosReceitas({
       {!leitura.carregando && !leitura.erro && !e && (
         <p>A comparação precisa dos dados do Objetivo. {leitura.dado?.motivo}</p>
       )}
-      {!!leitura.dado?.confirmar.length && (
-        <p className="sub">A confirmar: {textoPrivado(leitura.dado.confirmar.join('; '), oculto)}.</p>
-      )}
+      {!!ent?.confirmar.length && <p className="sub">A confirmar: {textoPrivado(ent.confirmar.join('; '), oculto)}.</p>}
     </div>
   )
 }

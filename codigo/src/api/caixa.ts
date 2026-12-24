@@ -58,6 +58,10 @@ function caixa() {
   return cliente
 }
 
+/** Este build tem o endereço do Caixa (ou é o de exemplo)? Sem ele nenhuma tela tenta ler nem convida a entrar. */
+export const caixaLigada = () =>
+  modoExemplo || !!(import.meta.env.VITE_CAIXA_URL && import.meta.env.VITE_CAIXA_ANON_KEY)
+
 /** Erro do Caixa com o tipo certo. A mensagem do servidor é o contrato da função; aqui ela vira tipo. */
 function erroDoCaixa(e: { message?: string; code?: string; status?: number } | null | undefined): Error {
   const m = e?.message || ''

@@ -1,13 +1,14 @@
 import { textoPrivado } from '../lib/olho'
 import './RumoA2029.css'
 import { ComprasDepois } from './ComprasDepois'
+import { FonteDaPrevisao } from './FonteDaPrevisao'
 import { Icone } from './Icone'
 // E7: a linha do caixa mês a mês até dez/2028 (F4), o "fica devendo até MM/AAAA" (F9) e a folga de 2029 (F5).
 // No Início: 1 linha. No Planejamento: a linha desenhada, mês a mês, com o piso tracejado.
 // A tela NUNCA calcula 2029: recebe a saída de futuro() (lib/futuro) e só escreve e desenha.
 import { ChevronRight, Target } from 'lucide-react'
-import { useFuturo } from '../app/useDados2'
-import { useOlhoApp, useSessaoAtual } from '../app/contexto'
+import { useOlhoApp } from '../app/contexto'
+import { useFuturoComPrevisao } from '../app/usePrevisaoDaCaixa'
 import type { FuturoEntrada, FuturoSaida, RendaDoMes } from '../lib/futuro'
 import { mesCurto, reais } from '../lib/formato'
 import { GraficoCaixa, mesMaisApertado } from './Graficos'
@@ -322,9 +323,11 @@ export function Renda2029({ saida }: { saida: FuturoSaida }) {
 
 /** Início: 1 linha que leva ao Planejamento. Só o casal (a filha não vê 2029). */
 export function Linha2028Resumo() {
-  const { familia } = useSessaoAtual()
-  const { saida } = useFuturo()
-  if (familia?.papel !== 'casal' || !saida) return null
+  const { previsao, saida } = useFuturoComPrevisao()
+  if (!saida) return null
+  return [<FonteDaPrevisao key="fonte" previsao={previsao} curta />, <LinhaDoResumo key="linha" saida={saida} />]
+}
+function LinhaDoResumo({ saida }: { saida: FuturoSaida }) {
   // modo renda (depois da virada): 1 linha com a renda do mês
   if (saida.modo === 'renda' && saida.renda) {
     const f = frasesRenda(saida.renda)

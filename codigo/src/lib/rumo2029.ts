@@ -33,18 +33,43 @@ export function numerosRumo2029(s: FuturoSaida, e: FuturoEntrada) {
   }
 }
 
+/** Com a previsão da Caixa ligada: até que mês ela vai e as receitas do cadastro, só para listar. */
+export interface PrevisaoNoRumo {
+  ate: string
+  receitas: FuturoEntrada['recebimentos']
+}
+
+/** As receitas do cadastro na lista do Rumo: aparecem, mas nunca somam na renda de 2029. */
+function receitasSoNaLista(e: FuturoEntrada, config: unknown, mes: string, caixa?: PrevisaoNoRumo): FonteMensal[] {
+  const cadastro = caixa ? { ...e, recebimentos: caixa.receitas } : e
+  const nota = caixa
+    ? 'Não soma: até 12/2028 vale a previsão da Caixa.'
+    : 'Até 12/2028 já está nas aplicações; não soma na renda de 2029.'
+  return receitasNoMes(cadastro, lerFontes(config), mes).map(r => ({ ...r, entra: false, nota }))
+}
+const PREMISSA_DA_CAIXA =
+  'Até dez/2028, o guardado de cada mês é o da previsão da Caixa. Nada do cadastro da Central soma por cima.'
+const asTresMelhores = (alavancas: Alavanca[]) =>
+  alavancas
+    .filter(a => a.efeito > 0)
+    .sort((a, b) => b.efeito - a.efeito)
+    .slice(0, 3)
+
 /** Usa a saída do mesmo cenário do seletor; receitas acumuladas já estão nas aplicações. */
-export function rumoDoCenario(e: FuturoEntrada, s: FuturoSaida, config: unknown, detalhes = true): RumoCalculado {
+export function rumoDoCenario(
+  e: FuturoEntrada,
+  s: FuturoSaida,
+  config: unknown,
+  detalhes = true,
+  caixa?: PrevisaoNoRumo,
+): RumoCalculado {
   const n = numerosRumo2029(s, e)
   const referencia = s.renda?.mes ?? e.parametros.virada
-  const recorrentes = receitasNoMes(e, lerFontes(config), referencia).map(r => ({
-    ...r,
-    entra: false,
-    nota: 'Até 12/2028 já está nas aplicações; não soma na renda de 2029.',
-  }))
+  // sem o mês na Caixa não há guardado para medir: a linha para ali
+  const fim = caixa && proximoMes(caixa.ate) < '2031-12' ? proximoMes(caixa.ate) : '2031-12'
   const linha =
-    detalhes && referencia <= '2031-12'
-      ? listaMeses(referencia, '2031-12').map(mes => {
+    detalhes && referencia <= fim
+      ? listaMeses(referencia, fim).map(mes => {
           const entrada = preparar(e, {}, mes)
           // Preserva as receitas do adaptador, sem criar uma segunda regra de recorrência.
           entrada.recebimentos = e.recebimentos
@@ -139,14 +164,13 @@ export function rumoDoCenario(e: FuturoEntrada, s: FuturoSaida, config: unknown,
     aplicacoes: s.renda_sustentavel,
     alugueis: s.aluguel_liquido_2029 ?? 0,
     rendaCerta: e.parametros.renda_certa_2029,
-    recorrentes,
+    recorrentes: receitasSoNaLista(e, config, referencia, caixa),
     linha,
     cobreEm: linha.find(m => m.cobertura !== null && m.cobertura >= 100)?.mes ?? null,
-    alavancas: alavancas
-      .filter(a => a.efeito > 0)
-      .sort((a, b) => b.efeito - a.efeito)
-      .slice(0, 3),
+    ...(caixa ? { previstoAte: caixa.ate } : {}),
+    alavancas: asTresMelhores(alavancas),
     premissas: [
+      ...(caixa ? [PREMISSA_DA_CAIXA] : []),
       'A decisão usa a margem de segurança do motor, aplicada ao gasto após descontar renda certa e aluguéis elegíveis.',
       'Receitas recorrentes não são renda permanente no motor: entradas até dez/2028 compõem o patrimônio das aplicações. Previsto e incerto só entram no cenário escolhido.',
       'Garantido descreve o cadastro, não uma promessa. Rendimentos são estimativas. Renda certa do Objetivo mantém a origem cadastrada a confirmar.',
@@ -214,6 +238,8 @@ export interface RumoCalculado {
   recorrentes: FonteMensal[]
   linha: CoberturaMes[]
   cobreEm: string | null
+  /** com a previsão da Caixa ligada: o último mês que ela traz */
+  previstoAte?: string
   alavancas: Alavanca[]
   premissas: string[]
 }
@@ -255,6 +281,17 @@ function receitasNoMes(e: FuturoEntrada, fontes: FontesReceita, mes: string): Fo
   })
 }
 
+/** Mantém as taxas existentes. Só estende para anos sem taxa, explicitamente nas premissas. */
+export function estenderTaxas(taxas: Record<number, string>) {
+  const copia = { ...taxas },
+    anos = Object.keys(taxas)
+      .map(Number)
+      .sort((a, b) => a - b)
+  const ultima = anos[anos.length - 1]
+  if (ultima) for (let a = ultima + 1; a <= 2031; a++) copia[a] = taxas[ultima]
+  return copia
+}
+
 /** Adaptação local, sem alterar o motor: recorrência identificada vira fluxo com data, nunca aporte e renda em duplicidade. */
 function preparar(e: FuturoEntrada, fontes: FontesReceita, mes: string): FuturoEntrada {
   const recebimentos = e.recebimentos.flatMap(r => {
@@ -269,16 +306,6 @@ function preparar(e: FuturoEntrada, fontes: FontesReceita, mes: string): FuturoE
       .filter(m => m < mes && (!f.fim || m <= f.fim) && (f.recorrencia === 'mensal' || m.slice(5) === inicio.slice(5)))
       .map(m => ({ ...r, id: `${r.id}:${m}`, mes_previsto: m, mes_novo: null, recebido: m <= e.hoje.slice(0, 7) }))
   })
-  // Mantém as taxas existentes. Só estende para anos sem taxa, explicitamente nas premissas.
-  const estender = (taxas: Record<number, string>) => {
-    const copia = { ...taxas },
-      anos = Object.keys(taxas)
-        .map(Number)
-        .sort((a, b) => a - b)
-    const ultima = anos[anos.length - 1]
-    if (ultima) for (let a = ultima + 1; a <= 2031; a++) copia[a] = taxas[ultima]
-    return copia
-  }
   return {
     ...e,
     recebimentos,
@@ -286,8 +313,8 @@ function preparar(e: FuturoEntrada, fontes: FontesReceita, mes: string): FuturoE
       ...e.parametros,
       virada: mes,
       renda_certa_2029: 0,
-      taxa_bruta_ano: estender(e.parametros.taxa_bruta_ano),
-      ipca_ano: estender(e.parametros.ipca_ano),
+      taxa_bruta_ano: estenderTaxas(e.parametros.taxa_bruta_ano),
+      ipca_ano: estenderTaxas(e.parametros.ipca_ano),
     },
   }
 }
@@ -416,10 +443,7 @@ export function calcularRumo(e: FuturoEntrada, config: unknown, detalhes = true)
     referencia,
     linha,
     cobreEm: linha.find(m => m.cobertura !== null && m.cobertura >= 100)?.mes ?? null,
-    alavancas: alavancas
-      .filter(a => a.efeito > 0)
-      .sort((a, b) => b.efeito - a.efeito)
-      .slice(0, 3),
+    alavancas: asTresMelhores(alavancas),
     premissas: [
       `Base: ${e.hoje}. Fonte: saldos, imóveis, recebimentos e parâmetros da família. Rendimento real estimado: ${(Number(e.parametros.taxa_real_trabalho) * 100).toLocaleString('pt-BR')}% ao ano, acima da inflação.`,
       `Taxas anuais usadas pelo motor (parâmetros da família/Focus): Selic ${
