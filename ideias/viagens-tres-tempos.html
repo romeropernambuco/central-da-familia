@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viagens: a aba em três tempos (exemplo)</title>
+<style>
+  :root {
+    --papel: #f7f5f0; --cartao: #ffffff; --tinta: #1d1d1b; --suave: #6b675f; --linha: #e3dfd6;
+    --verde: #2f7d4f; --verde-claro: #dcefe2; --amarelo: #b7860b; --amarelo-claro: #fbf1d6;
+    --vermelho: #b3261e; --vermelho-claro: #f8e1df; --azul-claro: #e1ebf7; --azul: #1f4f8a;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--papel); color: var(--tinta);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .topo { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 16px; border-bottom: 1px solid var(--linha); background: var(--cartao); position: sticky; top: 0; z-index: 2; }
+  .topo h1 { margin: 0; font-size: 18px; }
+  .exemplo { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    background: var(--amarelo-claro); color: #6d5104; border: 1px solid #e8d49a; padding: 3px 8px; border-radius: 999px; }
+  .olho { min-height: 44px; min-width: 44px; border: 1px solid var(--linha); background: var(--cartao);
+    border-radius: 10px; font: inherit; cursor: pointer; padding: 0 12px; }
+  main { max-width: 1120px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 16px; min-width: 0; }
+  .cartao h2 { margin: 0 0 4px; font-size: 17px; }
+  .cartao h3 { margin: 16px 0 6px; font-size: 15px; }
+  .sub { margin: 0; color: var(--suave); font-size: 14px; }
+  .tempos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tempos button { min-height: 56px; border: 1px solid var(--linha); background: var(--cartao); border-radius: 12px;
+    font: inherit; font-weight: 700; cursor: pointer; padding: 6px; line-height: 1.2; }
+  .tempos button small { display: block; font-weight: 400; font-size: 12px; color: var(--suave); }
+  .tempos button[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+  .tempos button[aria-pressed="true"] small { color: #d8d4cc; }
+  .pilulas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pilulas button { min-height: 44px; border: 1px solid var(--linha); background: var(--papel); border-radius: 10px;
+    font: inherit; font-size: 14px; cursor: pointer; padding: 6px 10px; line-height: 1.2; }
+  .pilulas button[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+  .duas { display: grid; gap: 16px; }
+  @media (min-width: 900px) { .duas { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .selo { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .selo.ok { background: var(--verde-claro); color: #1e5a37; }
+  .selo.perto { background: var(--amarelo-claro); color: #6d5104; }
+  .selo.ruim { background: var(--vermelho-claro); color: #8a1d17; }
+  .selo.neutro { background: #ece9e2; color: var(--suave); }
+  .selo.azul { background: var(--azul-claro); color: var(--azul); }
+  ol.mora { margin: 10px 0 0; padding: 0; list-style: none; }
+  ol.mora li { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--linha); font-size: 15px; }
+  ol.mora .n { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 22px; }
+  ol.mora small { color: var(--suave); font-size: 14px; flex-basis: 100%; padding-left: 30px; }
+  .ano { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+  @media (min-width: 700px) { .ano { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 1000px) { .ano { grid-template-columns: repeat(6, 1fr); } }
+  .mes { text-align: left; min-height: 96px; border: 1px solid var(--linha); background: var(--papel); border-radius: 12px;
+    padding: 8px 10px; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .mes b { font-size: 15px; }
+  .mes[aria-pressed="true"] { border: 2px solid var(--tinta); padding: 7px 9px; }
+  .mes.pesado { background: var(--vermelho-claro); border-color: #e7b9b5; }
+  .mes .paga { margin-top: auto; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .detalhe { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--papel); }
+  .detalhe p { margin: 0 0 4px; }
+  ul.ideias { margin: 8px 0 0; padding-left: 20px; }
+  ul.ideias li { margin-bottom: 6px; }
+  .escondido { padding: 26px 12px; text-align: center; color: var(--suave); background: var(--papel); border-radius: 10px; margin-top: 10px; }
+  .grande { font-size: 28px; font-weight: 750; margin: 8px 0 0; line-height: 1.15; }
+  .campo label { display: block; font-size: 14px; font-weight: 600; margin-top: 12px; }
+  .campo input { font: inherit; font-size: 16px; min-height: 44px; width: 100%; border: 1px solid var(--linha);
+    border-radius: 10px; padding: 0 10px; background: var(--cartao); margin-top: 4px; }
+  .veredito { margin-top: 12px; padding: 12px; border-radius: 10px; }
+  .veredito.ok { background: var(--verde-claro); } .veredito.perto { background: var(--amarelo-claro); } .veredito.ruim { background: var(--vermelho-claro); }
+  .veredito b { font-size: 20px; display: block; }
+  .veredito p { margin: 4px 0 0; }
+  .precos { position: relative; height: 150px; display: flex; align-items: flex-end; gap: 6px; margin-top: 14px;
+    border-bottom: 1px solid var(--linha); padding-right: 64px; }
+  .precos .b { flex: 1; background: #cfcac0; border-radius: 5px 5px 0 0; min-width: 0; }
+  .precos .b.bom { background: var(--verde); } .precos .b.hoje { outline: 2px solid var(--tinta); outline-offset: 1px; }
+  .precos .risco { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--tinta); }
+  .precos .risco.alvo { border-color: var(--verde); }
+  .precos .risco span { position: absolute; right: 0; top: -19px; font-size: 12px; font-weight: 700; background: var(--cartao); padding: 0 3px; }
+  .eixo { display: flex; gap: 6px; padding-right: 64px; font-size: 11px; color: var(--suave); }
+  .eixo span { flex: 1; text-align: center; min-width: 0; }
+  .item { display: grid; grid-template-columns: 44px 1fr; align-items: start; border-top: 1px solid var(--linha); }
+  .item input { width: 24px; height: 24px; margin: 10px; accent-color: var(--tinta); }
+  .item label { padding: 10px 0; cursor: pointer; display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline; }
+  .item.na-mala label span.t { text-decoration: line-through; color: var(--suave); }
+  .por { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; align-items: end; }
+  .botao { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--tinta); background: var(--tinta);
+    color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .botao.leve { background: var(--cartao); color: var(--tinta); }
+  a.botao { display: inline-flex; align-items: center; text-decoration: none; margin-top: 12px; }
+  .tres { display: grid; gap: 10px; margin-top: 12px; }
+  @media (min-width: 700px) { .tres { grid-template-columns: repeat(3, 1fr); } }
+  .caixa { border: 1px solid var(--linha); border-radius: 12px; padding: 12px; background: var(--papel); }
+  .caixa h4 { margin: 0 0 4px; font-size: 15px; }
+  .caixa p { margin: 0; font-size: 14px; color: var(--suave); }
+  .rodape { color: var(--suave); font-size: 13px; text-align: center; padding: 4px 16px 24px; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div>
+    <h1>Viagens em três tempos</h1>
+    <span class="exemplo">Exemplo · dados inventados</span>
+  </div>
+  <button class="olho" id="olho" aria-pressed="false">Esconder valores</button>
+</header>
+
+<main>
+  <section class="cartao" aria-labelledby="t-tempos">
+    <h2 id="t-tempos">Em que tempo a viagem está?</h2>
+    <p class="sub">No app, a aba abriria sozinha no tempo certo, pela data. Aqui você escolhe.</p>
+    <div class="tempos" id="tempos" role="group" aria-label="Tempo da viagem" style="margin-top:10px"></div>
+    <h3 id="mora-titulo"></h3>
+    <p class="sub" id="mora-conta"></p>
+    <ol class="mora" id="mora"></ol>
+  </section>
+
+  <div id="antes" style="display:grid;gap:16px">
+    <section class="cartao" aria-labelledby="t-ano">
+      <h2 id="t-ano">O ano de viagens</h2>
+      <p class="sub">Folga da escola, feriado, viagem marcada e quanto cada mês pede do caixa de viagem. Toque num mês.</p>
+      <div class="ano" id="ano"></div>
+      <div id="detalhe-mes"></div>
+      <h3>O que o ano mostra</h3>
+      <ul class="ideias" id="janelas"></ul>
+      <div id="ideias-ano"></div>
+    </section>
+
+    <div class="duas">
+      <section class="cartao" aria-labelledby="t-alvo">
+        <h2 id="t-alvo">Preço-alvo da passagem</h2>
+        <p class="sub">A regra da casa: passagem só se for oportunidade, 20% abaixo da média.</p>
+        <div id="alvo"></div>
+      </section>
+
+      <section class="cartao" aria-labelledby="t-mala">
+        <h2 id="t-mala">Mala de cada um</h2>
+        <p class="sub">Uma lista por pessoa. Esta parte não mostra dinheiro: quem ajuda na casa pode ver e marcar.</p>
+        <div id="mala"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="cartao" id="durante" aria-labelledby="t-dur">
+    <h2 id="t-dur">Na viagem, a aba abre aqui</h2>
+    <p class="sub">O que é de planejar sai da frente. Fica só o que se usa no dia.</p>
+    <div class="tres">
+      <div class="caixa"><h4>Hoje</h4><p>Dia 3 de 8, a agenda de hoje e a de amanhã.</p></div>
+      <div class="caixa"><h4>Pasta da viagem</h4><p>Cada reserva com hora, código, endereço e telefone.</p></div>
+      <div class="caixa"><h4>Gasto do dia</h4><p>Quanto ainda cabe hoje e onde anotar um gasto.</p></div>
+    </div>
+    <a class="botao leve" href="viagem-na-mao.html">Abrir o protótipo "A viagem na mão"</a>
+  </section>
+
+  <section class="cartao" id="depois" aria-labelledby="t-dep">
+    <h2 id="t-dep">Depois da volta</h2>
+    <p class="sub">A aba fecha a conta e guarda o que aprendeu para a próxima viagem.</p>
+    <div class="tres">
+      <div class="caixa"><h4>Fechamento</h4><p>O combinado contra o que saiu, parte por parte.</p></div>
+      <div class="caixa"><h4>Régua</h4><p>Quanto custou por pessoa, por dia. Vira a base da próxima.</p></div>
+      <div class="caixa"><h4>O que ainda volta</h4><p>Dinheiro a receber por causa da viagem.</p></div>
+    </div>
+    <h3>O que a mala ensinou</h3>
+    <p class="sub">O que faltou nesta viagem já entra marcado na lista da próxima.</p>
+    <ul class="ideias" id="ensinou"></ul>
+  </section>
+</main>
+<p class="rodape">Protótipo: nada aqui é salvo, lido do app ou enviado para fora. Nomes, datas, feriados, preços e valores são inventados.</p>
+
+<script>
+'use strict'
+/* ---------- os três tempos: onde mora cada bloco ---------- */
+// tipo: 'hoje' = já existe na aba do app; 'proto' = já tem protótipo; 'nova' = está nesta página
+const BLOCOS = [
+  { t: 'antes', tipo: 'hoje', nome: 'Próxima viagem', nota: 'Continua no alto.' },
+  { t: 'antes', tipo: 'hoje', nome: 'Sem compras / Com compras' },
+  { t: 'antes', tipo: 'hoje', nome: 'Cartão da viagem: Antes de ir', nota: 'Ganha dono em cada tarefa.' },
+  { t: 'antes', tipo: 'hoje', nome: 'Cartão da viagem: Quanto custa' },
+  { t: 'antes', tipo: 'hoje', nome: 'Marcar outra viagem' },
+  { t: 'antes', tipo: 'hoje', nome: 'Viagens planejadas', nota: 'O plano de dinheiro das viagens.' },
+  { t: 'antes', tipo: 'proto', nome: 'Teto da viagem e cofrinho do cruzeiro' },
+  { t: 'antes', tipo: 'proto', nome: 'Quem resolve o quê e documento de cada um' },
+  { t: 'antes', tipo: 'nova', nome: 'O ano de viagens' },
+  { t: 'antes', tipo: 'nova', nome: 'Preço-alvo da passagem' },
+  { t: 'antes', tipo: 'nova', nome: 'Mala de cada um' },
+  { t: 'durante', tipo: 'hoje', nome: 'Cartão da viagem: Compras e o que volta', nota: 'O teto de compras é usado lá.' },
+  { t: 'durante', tipo: 'proto', nome: 'Hoje: agenda do dia' },
+  { t: 'durante', tipo: 'proto', nome: 'Pasta da viagem' },
+  { t: 'durante', tipo: 'proto', nome: 'Gasto do dia' },
+  { t: 'depois', tipo: 'hoje', nome: 'Régua das viagens feitas' },
+  { t: 'depois', tipo: 'hoje', nome: 'Viagens nos lançamentos' },
+  { t: 'depois', tipo: 'hoje', nome: 'Mapa da família' },
+  { t: 'depois', tipo: 'proto', nome: 'Fechamento da viagem' },
+  { t: 'depois', tipo: 'nova', nome: 'O que a mala ensinou' },
+]
+const TEMPOS = [['antes', 'Antes', 'planejar e resolver'], ['durante', 'Durante', 'usar no dia'], ['depois', 'Depois', 'fechar e aprender']]
+const TIPOS = { hoje: ['neutro', 'Já existe no app'], proto: ['azul', 'Já tem protótipo'], nova: ['ok', 'Ideia nova'] }
+
+/* ---------- dados inventados ---------- */
+const HOJE = '2027-01-15'
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
+const FERIAS = [0, 6, 11], FERIADO = [3, 8, 10]
+const VIAGENS = [{ mes: 6, nome: 'Porto Lume', quando: '03 a 10/07' }, { mes: 9, nome: 'Vale Quimera', quando: '14 a 18/10' }]
+const PAGAR = [
+  { mes: 1, o: 'Passagens de Porto Lume, 1ª parte', v: 3200 }, { mes: 2, o: 'Passagens de Porto Lume, 2ª parte', v: 3200 },
+  { mes: 3, o: 'Sinal da hospedagem de Porto Lume', v: 2400 }, { mes: 4, o: 'Passagens de Porto Lume, 3ª parte', v: 3200 },
+  { mes: 5, o: 'Segunda parte da hospedagem de Porto Lume', v: 2400 }, { mes: 6, o: 'Carro alugado em Porto Lume', v: 1150 },
+  { mes: 6, o: 'Gasto de lá em Porto Lume', v: 9600 }, { mes: 7, o: 'Passagens de Vale Quimera', v: 2800 },
+  { mes: 8, o: 'Hospedagem de Vale Quimera', v: 1900 }, { mes: 9, o: 'Gasto de lá em Vale Quimera', v: 3600 },
+]
+const GUARDA_MES = 3000, SALDO_INICIAL = 4000
+const PASSAGEM = { rota: 'Ida e volta para Porto Lume', pessoas: 6, media: 1450, ida: '2027-07-03', prazoDias: 45,
+  semanas: [1520, 1480, 1390, 1450, 1610, 1340, 1310] }
+const PESSOAS = ['Pai', 'Mãe', 'Filha, 12', 'Filho, 4', 'Filha, 3', 'Babá']
+const ULTIMA = {
+  'Pai': { itens: ['Documento', 'Carteira de motorista', 'Carregador', 'Remédios de uso', 'Roupa para 8 dias', 'Chinelo'], faltou: [] },
+  'Mãe': { itens: ['Documento', 'Carregador', 'Bolsa de remédios da família', 'Roupa para 8 dias', 'Chinelo'], faltou: ['Remédio de enjoo'] },
+  'Filha, 12': { itens: ['Documento', 'Roupa para 8 dias', 'Fone e carregador', 'Livro'], faltou: [] },
+  'Filho, 4': { itens: ['Documento', 'Roupa para 8 dias e 2 mudas a mais', 'Brinquedo de dormir', 'Copo com tampa'], faltou: ['Casaco para o avião'] },
+  'Filha, 3': { itens: ['Documento', 'Roupa para 8 dias e 3 mudas a mais', 'Fralda de noite', 'Paninho de dormir', 'Carrinho'], faltou: ['Lanche para o voo'] },
+  'Babá': { itens: ['Documento', 'Carregador', 'Roupa para 8 dias'], faltou: [] },
+}
+const CLIMAS = { Calor: ['Protetor solar', 'Roupa de banho', 'Boné'], Frio: ['Casaco', 'Meia grossa'], Chuva: ['Capa de chuva'] }
+
+/* ---------- contas ---------- */
+const UM_DIA = 86400000
+const data = s => { const [a, m, d] = s.split('-').map(Number); return Date.UTC(a, m - 1, d) }
+const diasEntre = (a, b) => Math.round((data(b) - data(a)) / UM_DIA)
+const somaDias = (s, n) => new Date(data(s) + n * UM_DIA).toISOString().slice(0, 10)
+const curta = s => `${s.slice(8)}/${s.slice(5, 7)}`
+const pagaNoMes = m => PAGAR.filter(p => p.mes === m).reduce((t, p) => t + p.v, 0)
+/** saldo do caixa de viagem ao fim de cada mês: o que havia, mais o que o mês guarda, menos o que o mês paga */
+const SALDOS = (() => { let s = SALDO_INICIAL; return MESES.map((_, m) => (s += GUARDA_MES - pagaNoMes(m))) })()
+const MES_HOJE = Number(HOJE.slice(5, 7)) - 1
+const temViagem = m => VIAGENS.some(v => v.mes === m)
+const JANELAS = MESES.map((_, m) => m).filter(m => (FERIAS.includes(m) || FERIADO.includes(m)) && !temViagem(m))
+const ALVO = Math.round(PASSAGEM.media * 0.8)
+const LIMITE = somaDias(PASSAGEM.ida, -PASSAGEM.prazoDias)
+function veredito(v) {
+  const n = PASSAGEM.pessoas, pct = Math.round(Math.abs(PASSAGEM.media - v) / PASSAGEM.media * 100)
+  if (v <= ALVO) return ['ok', 'Compre', `Está ${pct}% abaixo da média. Para ${n} pessoas, são ${R((PASSAGEM.media - v) * n)} a menos que o preço de costume.`]
+  if (v <= PASSAGEM.media) return ['perto', 'Espere', `Está ${pct}% abaixo da média, mas ainda não é oportunidade. Falta cair ${R(v - ALVO)} por pessoa.`]
+  return ['ruim', 'Caro', `Está ${pct}% acima da média. Para ${n} pessoas, seriam ${R((v - PASSAGEM.media) * n)} a mais que o preço de costume.`]
+}
+
+const estado = { tempo: 'antes', oculto: false, mes: null, visto: 1290, pessoa: PESSOAS[0], climas: [],
+  listas: Object.fromEntries(PESSOAS.map(p => [p, []])), naMala: new Set(), copiou: false }
+const itensDe = p => {
+  const clima = estado.climas.flatMap(c => CLIMAS[c].map(t => ({ t, clima: c })))
+  return [...estado.listas[p], ...clima.filter(c => !estado.listas[p].some(i => i.t === c.t))]
+}
+const chave = (p, t) => p + '|' + t
+const contagem = p => { const l = itensDe(p); return [l.filter(i => estado.naMala.has(chave(p, i.t))).length, l.length] }
+
+/* ---------- formatação e olho ---------- */
+const $ = id => document.getElementById(id)
+const R = v => estado.oculto ? 'R$ •••' : 'R$ ' + Math.round(v).toLocaleString('pt-BR')
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const lista = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1]
+const tampa = o => `<div class="escondido">Valores escondidos. Abra o olho para ver ${o}.</div>`
+
+/* ---------- desenho ---------- */
+function desenharTempos() {
+  $('tempos').innerHTML = TEMPOS.map(([id, nome, sub]) =>
+    `<button type="button" data-tempo="${id}" aria-pressed="${estado.tempo === id}">${nome}<small>${sub}</small></button>`).join('')
+  const nome = TEMPOS.find(t => t[0] === estado.tempo)[1]
+  const deHoje = BLOCOS.filter(b => b.tipo === 'hoje')
+  const partes = TEMPOS.map(([id, n]) => `${deHoje.filter(b => b.t === id).length} no ${n}`)
+  $('mora-titulo').textContent = `O que mora no ${nome}`
+  $('mora-conta').textContent = `Os ${deHoje.length} blocos que a aba tem hoje continuam na tela: ${lista(partes)}. Nada some, só muda de lugar.`
+  $('mora').innerHTML = BLOCOS.filter(b => b.t === estado.tempo).map((b, i) =>
+    `<li><span class="n">${i + 1}.</span><span>${b.nome}</span><span class="selo ${TIPOS[b.tipo][0]}">${TIPOS[b.tipo][1]}</span>${b.nota ? `<small>${b.nota}</small>` : ''}</li>`).join('')
+  for (const [id] of TEMPOS) $(id).hidden = estado.tempo !== id
+}
+
+function desenharAno() {
+  $('ano').innerHTML = MESES.map((nome, m) => {
+    const paga = pagaNoMes(m), v = VIAGENS.filter(x => x.mes === m)
+    const selos = [FERIAS.includes(m) ? '<span class="selo perto">Férias da escola</span>' : '',
+      FERIADO.includes(m) ? '<span class="selo neutro">Feriado longo</span>' : '',
+      ...v.map(x => `<span class="selo azul">${x.nome}</span>`)].join('')
+    return `<button type="button" class="mes${!estado.oculto && paga > GUARDA_MES ? ' pesado' : ''}" data-mes="${m}" aria-pressed="${estado.mes === m}">
+      <b>${nome}</b>${selos}${paga ? `<span class="paga">Paga ${R(paga)}</span>` : ''}</button>`
+  }).join('')
+  const m = estado.mes
+  if (m === null) $('detalhe-mes').innerHTML = ''
+  else {
+    const ps = PAGAR.filter(p => p.mes === m), v = VIAGENS.filter(x => x.mes === m)
+    $('detalhe-mes').innerHTML = `<div class="detalhe" role="status"><p><b>${MESES[m]}</b></p>
+      ${v.map(x => `<p>Viagem: ${x.nome}, de ${x.quando}.</p>`).join('')}
+      ${FERIAS.includes(m) ? '<p>As crianças estão de férias.</p>' : ''}${FERIADO.includes(m) ? '<p>Tem feriado longo.</p>' : ''}
+      ${JANELAS.includes(m) ? '<p><span class="selo ok">Janela livre</span> Dá para viajar sem faltar aula e não há viagem marcada.</p>' : ''}
+      ${ps.length ? ps.map(p => `<p>Paga: ${p.o}, ${R(p.v)}.</p>`).join('') : '<p>Nenhum pagamento de viagem neste mês.</p>'}
+      <p>${estado.oculto ? 'Caixa de viagem ao fim do mês: R$ •••.' : SALDOS[m] < 0 ? `Ao fim do mês faltam ${R(-SALDOS[m])} no caixa de viagem.` : `Ao fim do mês sobram ${R(SALDOS[m])} no caixa de viagem.`}</p></div>`
+  }
+  $('janelas').innerHTML = `<li>Janelas livres: ${lista(JANELAS.map(j => MESES[j].toLowerCase()))}. Têm folga da escola ou feriado e nenhuma viagem marcada.</li>`
+  if (estado.oculto) return ($('ideias-ano').innerHTML = tampa('o peso de cada mês'))
+  const pesado = MESES.map((_, i) => i).sort((a, b) => pagaNoMes(b) - pagaNoMes(a))[0]
+  const fundo = SALDOS.indexOf(Math.min(...SALDOS))
+  // o cruzeiro não pode cair antes do mês mais apertado: tiraria dinheiro de uma viagem já marcada
+  const depoisDoAperto = JANELAS.filter(j => j > Math.max(MES_HOJE, fundo))
+  const melhor = (depoisDoAperto.length ? depoisDoAperto : JANELAS.filter(j => j > MES_HOJE)).sort((a, b) => SALDOS[b] - SALDOS[a])[0]
+  const aMais = Math.ceil(-SALDOS[fundo] / (fundo - MES_HOJE + 1) / 10) * 10
+  $('ideias-ano').innerHTML = `<ul class="ideias" style="margin-top:0">
+    <li>Mês em vermelho pede mais do que guarda.</li>
+    <li>O mês mais pesado é ${MESES[pesado].toLowerCase()}: pede ${R(pagaNoMes(pesado))}, e cada mês guarda ${R(GUARDA_MES)}. A diferença tem que estar guardada antes.</li>
+    <li>${SALDOS[fundo] < 0
+      ? `Em ${MESES[fundo].toLowerCase()} faltam ${R(-SALDOS[fundo])} no caixa de viagem. Guardar ${R(aMais)} a mais por mês, de ${MESES[MES_HOJE].toLowerCase()} a ${MESES[fundo].toLowerCase()}, resolve.`
+      : `O caixa de viagem não falta em nenhum mês. O ponto mais baixo é ${MESES[fundo].toLowerCase()}, com ${R(SALDOS[fundo])}.`}</li>
+    <li>O cruzeiro ainda não tem mês. Das janelas livres depois do mês mais apertado, ${MESES[melhor].toLowerCase()} é quando o caixa de viagem está mais cheio: ${R(SALDOS[melhor])}.</li></ul>`
+}
+
+function desenharVeredito() {
+  const v = Math.round(Number(estado.visto))
+  if (!(v > 0)) return ($('alvo-veredito').innerHTML = '<p class="sub" style="margin-top:12px">Escreva o preço que você viu, por pessoa.</p>')
+  const [c, t, f] = veredito(v)
+  $('alvo-veredito').innerHTML = `<div class="veredito ${c}"><b>${t}</b><p>${f}</p></div>`
+}
+function desenharAlvo() {
+  if (estado.oculto) return ($('alvo').innerHTML = tampa('os preços'))
+  const p = PASSAGEM, todos = [...p.semanas, Math.round(Number(estado.visto)) || 0].filter(Boolean)
+  const min = 900, max = Math.max(1700, ...todos) + 50, alt = v => Math.max(2, (v - min) / (max - min) * 100)
+  const faltam = diasEntre(HOJE, LIMITE)
+  $('alvo').innerHTML = `<p class="grande">Alvo: ${R(ALVO)} por pessoa</p>
+    <p class="sub">${p.rota}, ${p.pessoas} pessoas. Preço de costume: ${R(p.media)} por pessoa.</p>
+    <div class="campo"><label for="visto">Preço que você viu hoje, por pessoa</label>
+      <input id="visto" type="number" inputmode="numeric" min="1" step="10" value="${esc(estado.visto)}"></div>
+    <div id="alvo-veredito" role="status"></div>
+    <div class="precos" role="img" aria-label="Preço das últimas semanas contra a média e o alvo">
+      ${p.semanas.map(v => `<div class="b${v <= ALVO ? ' bom' : ''}" style="height:${alt(v)}%"></div>`).join('')}
+      <div class="b hoje${Number(estado.visto) <= ALVO ? ' bom' : ''}" id="barra-hoje" style="height:${alt(Number(estado.visto) || min)}%"></div>
+      <div class="risco" style="bottom:${alt(p.media)}%"><span>Média</span></div>
+      <div class="risco alvo" style="bottom:${alt(ALVO)}%"><span>Alvo</span></div>
+    </div>
+    <div class="eixo">${p.semanas.map((_, i) => `<span>${p.semanas.length - i} sem.</span>`).join('')}<span>Hoje</span></div>
+    <p class="sub" style="margin-top:10px">${faltam > 0
+      ? `Dá para esperar até ${curta(LIMITE)}, daqui a ${faltam} dias. Depois disso, compre o menor preço que aparecer.`
+      : 'O prazo de esperar acabou: compre o menor preço que aparecer.'}</p>
+    <p class="sub" style="margin-top:6px">No app, o preço de costume viria da pesquisa de passagens. Aqui o preço visto é digitado.</p>`
+  desenharVeredito()
+}
+
+function desenharMala() {
+  const p = estado.pessoa, l = itensDe(p), [ok, tot] = contagem(p)
+  const geral = PESSOAS.map(x => ({ x, c: contagem(x) }))
+  const faltam = geral.reduce((t, g) => t + g.c[1] - g.c[0], 0)
+  const pior = geral.filter(g => g.c[1] > g.c[0]).sort((a, b) => (b.c[1] - b.c[0]) - (a.c[1] - a.c[0]))[0]
+  let h = `<div class="pilulas" role="group" aria-label="De quem é a mala">${PESSOAS.map(x => { const c = contagem(x)
+    return `<button type="button" data-pessoa="${x}" aria-pressed="${x === p}">${x} · ${c[0]}/${c[1]}</button>` }).join('')}</div>
+    <p class="sub" style="margin-top:10px">${!estado.copiou && !faltam ? 'As listas desta viagem ainda estão vazias.'
+      : faltam ? `Faltam ${faltam} ${faltam === 1 ? 'item' : 'itens'} na casa toda. Quem mais falta: ${pior.x}.` : 'Todas as malas estão prontas.'}</p>
+    <h3>Como é o tempo lá?</h3>
+    <div class="pilulas" role="group" aria-label="Tempo no destino" style="margin-top:0">${Object.keys(CLIMAS).map(c =>
+      `<button type="button" data-clima="${c}" aria-pressed="${estado.climas.includes(c)}">${c}</button>`).join('')}</div>
+    <h3>Mala de ${p}${tot ? ` · ${ok} de ${tot}` : ''}</h3>`
+  if (!estado.copiou) h += `<button class="botao" type="button" id="copiar">Copiar da última viagem</button>`
+  h += l.length ? l.map((i, n) => { const id = `m${n}`, m = estado.naMala.has(chave(p, i.t))
+    return `<div class="item${m ? ' na-mala' : ''}"><input type="checkbox" id="${id}" data-item="${esc(i.t)}"${m ? ' checked' : ''}>
+      <label for="${id}"><span class="t">${esc(i.t)}</span>${i.faltou ? '<span class="selo ruim">Faltou da outra vez</span>' : ''}${i.clima ? `<span class="selo neutro">${i.clima}</span>` : ''}</label></div>` }).join('')
+    : '<p class="sub" style="margin-top:10px">Nada na lista ainda.</p>'
+  h += `<div class="por campo"><div><label for="novo-item" style="margin-top:0">Mais um item para ${p}</label>
+    <input id="novo-item" type="text" maxlength="60" autocomplete="off"></div><button class="botao leve" type="button" id="por-item">Pôr</button></div>`
+  $('mala').innerHTML = h
+}
+
+function desenhar() {
+  $('olho').textContent = estado.oculto ? 'Mostrar valores' : 'Esconder valores'
+  $('olho').setAttribute('aria-pressed', String(estado.oculto))
+  desenharTempos(); desenharAno(); desenharAlvo(); desenharMala()
+}
+$('ensinou').innerHTML = PESSOAS.filter(p => ULTIMA[p].faltou.length)
+  .map(p => `<li>${p}: faltou ${lista(ULTIMA[p].faltou.map(f => f.toLowerCase()))}.</li>`).join('')
+
+/* ---------- toques ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button')
+  if (!b) return
+  const d = b.dataset
+  if (d.tempo) estado.tempo = d.tempo
+  else if (d.mes) estado.mes = estado.mes === Number(d.mes) ? null : Number(d.mes)
+  else if (d.pessoa) estado.pessoa = d.pessoa
+  else if (d.clima) estado.climas = estado.climas.includes(d.clima) ? estado.climas.filter(c => c !== d.clima) : [...estado.climas, d.clima]
+  else if (b.id === 'olho') estado.oculto = !estado.oculto
+  else if (b.id === 'copiar') {
+    for (const p of PESSOAS) estado.listas[p] = [...ULTIMA[p].faltou.map(t => ({ t, faltou: true })), ...ULTIMA[p].itens.map(t => ({ t })),
+      ...estado.listas[p].filter(i => !ULTIMA[p].itens.includes(i.t) && !ULTIMA[p].faltou.includes(i.t))]
+    estado.copiou = true
+  } else if (b.id === 'por-item') {
+    const t = $('novo-item').value.trim().replace(/\s+/g, ' ')
+    if (!t || itensDe(estado.pessoa).some(i => i.t.toLowerCase() === t.toLowerCase())) { $('novo-item').focus(); return }
+    estado.listas[estado.pessoa].push({ t })
+  } else return
+  desenhar()
+})
+document.addEventListener('change', e => {
+  const t = e.target.dataset && e.target.dataset.item
+  if (t === undefined) return
+  const k = chave(estado.pessoa, t)
+  e.target.checked ? estado.naMala.add(k) : estado.naMala.delete(k)
+  const id = e.target.id
+  desenharMala()
+  const c = $(id); if (c) c.focus()
+})
+document.addEventListener('input', e => {
+  if (e.target.id !== 'visto') return
+  estado.visto = e.target.value
+  desenharVeredito()
+  const v = Number(estado.visto), barra = $('barra-hoje')
+  barra.style.height = Math.max(2, Math.min(100, ((v || 900) - 900) / (1750 - 900) * 100)) + '%'
+  barra.classList.toggle('bom', v > 0 && v <= ALVO)
+})
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'novo-item') $('por-item').click() })
+desenhar()
+</script>
+</body>
+</html>
