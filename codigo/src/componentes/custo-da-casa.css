@@ -1,0 +1,45 @@
+/* Custo da casa, na aba Casa. Só as cores e medidas que o app já usa. */
+.custo-tela{display:grid;gap:16px;min-width:0}
+.custo{display:grid;gap:12px;align-content:start;min-width:0;overflow-wrap:anywhere}
+.custo :is(p,h2){margin:0}
+.custo-recado{font-size:22px;line-height:1.35;font-weight:700}
+.custo [role="status"]:empty{display:none}
+.custo ul{list-style:none;margin:0;padding:0}
+.custo li{display:flex;justify-content:space-between;gap:4px 12px;padding-block:10px;border-top:1px solid var(--rule)}
+.custo li>:first-child{min-width:0}
+.custo li>b,.custo-dir{text-align:right;white-space:nowrap}
+.custo-dir,.custo-linha{display:grid}
+.custo-dir{align-content:start;font-size:14px}
+.custo-dir b{font-size:16px}
+.custo-mais{color:var(--warn-ink)}
+.custo-bom{color:var(--accent-ink)}
+.custo-par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.custo-par p{display:grid;gap:2px;align-content:start;padding:12px;border-radius:12px;background:var(--sunken)}
+.custo-par b{font-size:18px}
+.custo-pilha{display:grid;gap:12px}
+.custo-pilha:empty{display:none}
+.custo-grupo{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--rule)}
+.custo>.btn,.custo-grupo>.btn{justify-self:start;min-height:44px}
+.custo-resposta{display:grid;gap:4px;padding:12px 14px;border-radius:12px;background:var(--sunken)}
+.custo-resposta.bom{background:var(--accent-soft);color:var(--accent-ink)}
+.custo-resposta b{font-size:18px;line-height:1.35}
+.custo-escolha{display:flex;flex-wrap:wrap;gap:8px}
+.custo-escolha .btn{flex:1 1 0;min-width:88px;min-height:44px;padding-inline:8px;white-space:normal}
+.custo-escolha .btn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
+.custo-meses{max-width:420px}
+.custo-perguntas{flex-direction:column}
+.custo-perguntas .btn{flex:none}
+.custo-barras{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.custo-barras button{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;height:186px;padding:8px 0;border:1px solid transparent;border-radius:12px;background:none;color:inherit;font:inherit;font-size:13px;text-align:center;cursor:pointer}
+.custo-barras button:hover{background:var(--sunken)}
+.custo-barras button[aria-pressed="true"]{background:var(--sunken);border-color:var(--border)}
+.custo-barras i{display:block;margin-inline:6px;border-radius:6px 6px 0 0;background:var(--muted)}
+.custo-barras .aperta i{background:var(--warn)}
+.custo-barras .aperta b{color:var(--warn-ink)}
+.custo-tela button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.custo-partes{display:grid;gap:16px;min-width:0}
+.custo-partes>div{display:grid;gap:16px;align-content:start;min-width:0}
+/* No celular, o teste vem logo depois das semanas, como no desenho aprovado. */
+@media(max-width:1099px){.custo-partes>div{display:contents}.custo-depois{order:1}}
+@media(min-width:1100px){.custo-partes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.custo-recado{font-size:20px}.custo-barras button{font-size:12px}}

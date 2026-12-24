@@ -3,6 +3,7 @@ import { falhaDeLeitura } from '../../app/falhasDeLeitura'
 import { disponivelHojeCasa, livreDaSemana } from '../../lib/resumo/orcamento'
 import { CasaDisponivelHoje } from '../../componentes/CasaDisponivelHoje'
 import { useDestino } from '../../app/destinos'
+import { CustoDaCasa } from '../../componentes/CustoDaCasa'
 import { ConferenciaCasa } from '../../componentes/ConferenciasResumo'
 import { EstadoVazio } from '../../componentes/EstadoVazio'
 import './casa.css'
@@ -33,6 +34,7 @@ import {
   Camera,
   LogOut,
   Copy,
+  Calculator,
 } from 'lucide-react'
 import { LerCupom } from '../../componentes/LerCupom'
 import { useAcoes, useDadosDoDia, useOlhoApp, useSessaoAtual } from '../../app/contexto'
@@ -62,7 +64,7 @@ import {
   todoDia,
 } from '../../lib/formato'
 
-type Aba = 'feira' | 'prestadores' | 'gas' | 'folha'
+type Aba = 'feira' | 'prestadores' | 'gas' | 'folha' | 'custo'
 interface Item {
   id: string
   nome: string
@@ -87,7 +89,7 @@ export function Casa() {
   const soCasal = familia?.papel === 'casal'
   const destino = useDestino()
   const permitida = (s: string): Aba =>
-    s === 'gas' || (soCasal && ['prestadores', 'folha'].includes(s)) ? (s as Aba) : 'feira'
+    s === 'gas' || (soCasal && ['prestadores', 'folha', 'custo'].includes(s)) ? (s as Aba) : 'feira'
   const [aba, setAba] = useState<Aba>(() => permitida(destino.secao))
   useEffect(() => {
     if (destino.rota === 'casa') setAba(permitida(destino.secao))
@@ -98,6 +100,7 @@ export function Casa() {
     ...(soCasal ? [['prestadores', 'Serviços', <Icone desenho={Wrench} />] as [Aba, string, JSX.Element]] : []),
     ['gas', 'Gás', <Icone desenho={Flame} />],
     ...(soCasal ? [['folha', 'Folha', <Icone desenho={FileText} />] as [Aba, string, JSX.Element]] : []),
+    ...(soCasal ? [['custo', 'Custo', <Icone desenho={Calculator} />] as [Aba, string, JSX.Element]] : []),
   ]
   return (
     <div className="view casa-visual" data-secao={aba}>
@@ -126,6 +129,7 @@ export function Casa() {
       {aba === 'prestadores' && soCasal && <Prestadores />}
       {aba === 'gas' && <Gas />}
       {aba === 'folha' && soCasal && <FolhaCasa />}
+      {aba === 'custo' && soCasal && <CustoDaCasa abrir={setAba} />}
     </div>
   )
 }
@@ -592,6 +596,7 @@ function Prestadores() {
           const prox = proxDia(hoje, p.dia)
           const amanha = prox === somaDias(hoje, 1)
           const ehHoje = prox === hoje
+          const veioHoje = p.ultimaVez === hoje
           const msg = `Oi, ${p.nome}! Confirmando ${ehHoje ? 'hoje' : amanhã(prox, hoje)} aqui em casa. Tudo certo?`
           return (
             <section className="card env" key={p.id} aria-label={textoPrivado(p.servico + ' ' + p.nome)}>
@@ -610,8 +615,13 @@ function Prestadores() {
                 Próxima visita <b>{ehHoje ? 'hoje' : dataCurta(prox)}</b>
                 {p.ultimaVez ? ` · veio por último ${dataCurta(p.ultimaVez)}` : ''}
               </p>
-              {(amanha || ehHoje) && (
+              {(amanha || (ehHoje && !veioHoje)) && (
                 <p className="todo warn">{ehHoje ? 'É hoje.' : 'É amanhã.'} Mande a confirmação.</p>
+              )}
+              {veioHoje && (
+                <p className="todo ok">
+                  Visita de hoje marcada. Antes de pagar, veja em Gastos e entradas se o pagamento já foi anotado.
+                </p>
               )}
               <div className="row-btns">
                 <AcaoConvite classe="btn sm line" oculto={oculto} url={() => linkWhatsApp(msg)}>
@@ -622,12 +632,12 @@ function Prestadores() {
                   className="btn sm primary"
                   type="button"
                   onClick={() => {
-                    setPs(ps.map(x => (x.id === p.id ? { ...x, ultimaVez: hoje } : x)))
+                    if (!veioHoje) setPs(ps.map(x => (x.id === p.id ? { ...x, ultimaVez: hoje } : x)))
                     abrirLancar({ envelope: casaMensal?.id, valor: p.valor, descricao: `${p.servico} ${p.nome}` })
                   }}
                 >
                   <Icone desenho={Check} />
-                  Veio hoje
+                  {veioHoje ? 'Anotar pagamento' : 'Veio hoje'}
                 </button>
               </div>
             </section>
@@ -660,28 +670,52 @@ function NovoPrestador({ fechar, salvar }: { fechar: () => void; salvar: (p: Pre
     [serv, setServ] = useRascunho('cadastro:prestador:serv', ''),
     [dia, setDia] = useRascunho('cadastro:prestador:dia', 6),
     [valor, setValor] = useRascunho('cadastro:prestador:valor', '')
+  const [vazio, setVazio] = useState<'serv' | 'nome' | null>(null)
+  const servRef = useRef<HTMLInputElement>(null),
+    nomeRef = useRef<HTMLInputElement>(null)
   return (
     <Sheet titulo="Novo serviço da casa" fechar={fechar}>
       <form
         style={{ display: 'grid', gap: 12 }}
         onSubmit={async e => {
           e.preventDefault()
-          if (nome && serv && (await salvar({ id: novoId(), nome, servico: serv, dia, valor: textoParaValor(valor) })))
+          const falta = !serv.trim() ? 'serv' : !nome.trim() ? 'nome' : null
+          setVazio(falta)
+          if (falta) return (falta === 'serv' ? servRef : nomeRef).current?.focus()
+          if (await salvar({ id: novoId(), nome, servico: serv, dia, valor: textoParaValor(valor) }))
             [setNome, setServ, setDia, setValor].forEach(s => s.limpar())
         }}
       >
         <label className="campo">
           <span>Serviço</span>
           <CampoPrivado
+            ref={servRef}
             className="inp"
             placeholder="Ex.: Jardineiro"
+            aria-required="true"
+            aria-invalid={vazio === 'serv'}
+            aria-describedby={vazio === 'serv' ? 'aviso-novo-servico' : undefined}
             value={serv}
-            onChange={e => setServ(e.target.value)}
+            onChange={e => {
+              setServ(e.target.value)
+              if (vazio === 'serv' && e.target.value.trim()) setVazio(null)
+            }}
           />
         </label>
         <label className="campo">
           <span>Nome da pessoa</span>
-          <CampoPrivado className="inp" value={nome} onChange={e => setNome(e.target.value)} />
+          <CampoPrivado
+            ref={nomeRef}
+            className="inp"
+            aria-required="true"
+            aria-invalid={vazio === 'nome'}
+            aria-describedby={vazio === 'nome' ? 'aviso-novo-servico' : undefined}
+            value={nome}
+            onChange={e => {
+              setNome(e.target.value)
+              if (vazio === 'nome' && e.target.value.trim()) setVazio(null)
+            }}
+          />
         </label>
         <div className="campo">
           <span>Dia que vem</span>
@@ -697,6 +731,11 @@ function NovoPrestador({ fechar, salvar }: { fechar: () => void; salvar: (p: Pre
           <span>Valor por visita</span>
           <CampoValor valor={valor} mudar={v => setValor(v.replace(/[^\d,]/g, ''))} />
         </label>
+        {vazio && (
+          <p id="aviso-novo-servico" role="alert" className="erro">
+            {vazio === 'serv' ? 'Informe o serviço, por exemplo Jardineiro.' : 'Informe o nome da pessoa.'}
+          </p>
+        )}
         <button className="btn primary full" type="submit">
           Salvar
         </button>
@@ -922,23 +961,36 @@ function NovaPessoa({ fechar, salvar }: { fechar: () => void; salvar: (p: Pessoa
   const [nome, setNome] = useRascunho('cadastro:assessor:nome', ''),
     [funcao, setFuncao] = useRascunho('cadastro:assessor:funcao', ''),
     [sal, setSal] = useRascunho('cadastro:assessor:sal', '')
+  const [vazio, setVazio] = useState<'nome' | 'sal' | null>(null)
+  const nomeRef = useRef<HTMLInputElement>(null)
   return (
     <Sheet titulo="Assessores da Casa" fechar={fechar}>
       <form
         style={{ display: 'grid', gap: 12 }}
         onSubmit={async e => {
           e.preventDefault()
-          if (
-            nome &&
-            sal &&
-            (await salvar({ id: novoId(), nome, funcao: funcao || 'Assessor da Casa', salario: textoParaValor(sal) }))
-          )
+          const falta = !nome.trim() ? 'nome' : !sal ? 'sal' : null
+          setVazio(falta)
+          if (falta === 'nome') return nomeRef.current?.focus()
+          if (falta === 'sal') return document.getElementById('sal-nova-pessoa')?.focus()
+          if (await salvar({ id: novoId(), nome, funcao: funcao || 'Assessor da Casa', salario: textoParaValor(sal) }))
             [setNome, setFuncao, setSal].forEach(s => s.limpar())
         }}
       >
         <label className="campo">
           <span>Nome</span>
-          <CampoPrivado className="inp" value={nome} onChange={e => setNome(e.target.value)} />
+          <CampoPrivado
+            ref={nomeRef}
+            className="inp"
+            aria-required="true"
+            aria-invalid={vazio === 'nome'}
+            aria-describedby={vazio === 'nome' ? 'aviso-nova-pessoa' : undefined}
+            value={nome}
+            onChange={e => {
+              setNome(e.target.value)
+              if (vazio === 'nome' && e.target.value.trim()) setVazio(null)
+            }}
+          />
         </label>
         <label className="campo">
           <span>Função</span>
@@ -951,9 +1003,22 @@ function NovaPessoa({ fechar, salvar }: { fechar: () => void; salvar: (p: Pessoa
         </label>
         <label className="campo">
           <span>Salário na carteira</span>
-          <CampoValor valor={sal} mudar={v => setSal(v.replace(/[^\d,]/g, ''))} />
+          <CampoValor
+            id="sal-nova-pessoa"
+            valor={sal}
+            mudar={v => {
+              const limpo = v.replace(/[^\d,]/g, '')
+              setSal(limpo)
+              if (vazio === 'sal' && limpo) setVazio(null)
+            }}
+          />
           <small>Fica só com o casal. Os Assessores da Casa nunca veem valor de dinheiro.</small>
         </label>
+        {vazio && (
+          <p id="aviso-nova-pessoa" role="alert" className="erro">
+            {vazio === 'nome' ? 'Informe o nome da pessoa.' : 'Informe o salário na carteira.'}
+          </p>
+        )}
         <button className="btn primary full" type="submit">
           Salvar
         </button>
