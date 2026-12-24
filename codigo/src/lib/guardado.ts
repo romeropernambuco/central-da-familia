@@ -110,8 +110,10 @@ export function pct(v: number, casas = 2): string {
 /** "110% do CDI", "100% do CDI"; poupança não tem percentual. */
 export function rendeQuanto(a: { tipo: TipoAplicacao; pct_cdi: number }, curto = false): string {
   if (a.tipo === 'poupanca') return 'regra da poupança'
+  // o cadastro transforma taxa vazia em 0: isso é "falta informar", nunca "rende 0%"
+  if (!(a.pct_cdi > 0) && a.tipo !== 'tesouro_selic') return 'falta a taxa no cadastro'
   // sigla sozinha não entra em tela: na lista vai "da taxa dos bancos"; na conta, vai explicada
-  return `${String(Math.round(a.pct_cdi * 100) / 100).replace('.', ',')}% ${curto ? 'da taxa dos bancos' : 'do CDI (a taxa dos bancos)'}`
+  return `${String(Math.round((a.pct_cdi || 100) * 100) / 100).replace('.', ',')}% ${curto ? 'da taxa dos bancos' : 'do CDI (a taxa dos bancos)'}`
 }
 
 export interface MovimentoBase {

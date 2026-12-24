@@ -646,6 +646,10 @@ export type ChaveConfig =
   | 'desejos_quem_paga'
   /** O que o casal decidiu no Dinheiro que escapa: { pergunta: resposta } (componentes/DinheiroQueEscapa.tsx, 23/12/2026). */
   | 'gastos_escolhas'
+  /** Para onde vai cada dinheiro que entrou no mês: { id da entrada: decisão } (lib/sugestaoCarteira.ts, 23/12/2026). */
+  | 'carteira_decisoes'
+  /** Quanto rende o que está sem taxa no cadastro e quem leu a regra da casa (lib/dinheiroAplicado.ts, 23/12/2026). */
+  | 'dinheiro_aplicado'
   /** O salário da gordura: % ao ano do guardado, fixo por 12 meses (lib/salarioDaGordura.ts, 22/11/2026). */
   | 'salario_gordura'
   /** Contas do ano (IPTU, IPVA, matrícula...): valor, mês e dia; o Contador lembra (lib/contasDoAno.ts, 22/11/2026). */
