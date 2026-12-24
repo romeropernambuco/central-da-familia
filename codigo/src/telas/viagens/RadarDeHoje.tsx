@@ -21,6 +21,7 @@ import {
   radarParado,
   type LinhaDoRadar,
   type Resposta,
+  type ResumoDoRadar,
 } from '../../lib/radarPassagens'
 import { caberiaEm, estudarViagem, tetosDaViagem } from '../../lib/viagemDaFamilia'
 
@@ -51,15 +52,27 @@ function julgar(e: FuturoEntrada, passagens: Centavos, custoDeLa: Centavos, limi
   }
 }
 
-export function RadarDeHoje({ hoje }: { hoje: string }) {
-  const { familia } = useSessaoAtual()
+export interface RadarLido {
+  resumo: ResumoDoRadar | null
+  linhas: LinhaDoRadar[]
+  falha: string
+  leu: boolean
+  parado: boolean
+}
+/** O resumo do dia do radar, lido uma vez para a aba inteira. */
+export function useRadarDoDia(hoje: string): RadarLido {
   const [cru, , falha, leu] = useConfig<unknown>('radar_passagens', null)
   const resumo = useMemo(() => lerResumoDoRadar(cru), [cru])
   const linhas = useMemo(() => (resumo ? linhasDoRadar(resumo, hoje) : []), [resumo, hoje])
+  return { resumo, linhas, falha, leu, parado: resumo ? radarParado(resumo.vistoEm, hoje) : false }
+}
+
+export function RadarDeHoje({ radar }: { radar: RadarLido }) {
+  const { familia } = useSessaoAtual()
+  const { resumo, linhas, falha, leu, parado } = radar
   const { ent } = useFuturo()
   if (familia?.papel !== 'casal') return null
   const achados = linhas.filter(l => l.oportunidade)
-  const parado = resumo ? radarParado(resumo.vistoEm, hoje) : false
   return (
     <section className="card vj-radar" aria-labelledby="vjRadar">
       <div className="card-h">

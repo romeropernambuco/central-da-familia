@@ -135,6 +135,9 @@ const telas = [
   'FolhaMapa',
   // o bloco inteiro (RadarDeHoje) é exercitado dentro da AbaViagens; aqui entra o cartão, com dado privado
   'Achado',
+  'Radares',
+  'Vizinhos',
+  'Compradas',
 ]
 const segredo = 'NomeSentinelaPrivado'
 const dinheiro = 9876.54
@@ -178,6 +181,26 @@ const roteiroPrivado = {
   tarefas: [{ id: 't1', texto: segredo, ate: '2026-11-20', feita: false }],
 }
 const reguaPrivada = { viagens: 1, porNoite: dinheiro, porPessoaDia: dinheiro, imprevisto: 10 }
+// Linha do radar com destino, vizinho e preços privados: os blocos do radar seguem a regra do olho.
+const linhaPrivada = {
+  id: 'rad-privado',
+  destino: segredo,
+  rota: 'internacional',
+  pessoas: 7,
+  ida: '2027-05-29',
+  volta: '2027-06-06',
+  porPessoa: Math.round(dinheiro * 100),
+  meta: Math.round(dinheiro * 100) + 100,
+  tipico: Math.round(dinheiro * 200),
+  segundaFonte: Math.round(dinheiro * 100),
+  cotacoes: 12,
+  vizinho: { nome: segredo, porPessoa: Math.round(dinheiro * 100), terraPorPessoa: Math.round(dinheiro * 100) },
+  situacao: 'achado',
+  total: Math.round(dinheiro * 100),
+  abaixoDoTipico: 50,
+  contraVizinho: { perde: false, peloVizinho: Math.round(dinheiro * 200), diferenca: Math.round(dinheiro * 100) },
+  oportunidade: true,
+}
 const propsViagens: Record<string, object> = {
   Roteiro: {
     r: roteiroPrivado,
@@ -197,32 +220,16 @@ const propsViagens: Record<string, object> = {
     salvar: async () => true,
   },
   FolhaMapa: { link: 'https://exemplo.test/' + segredo, fechar() {}, salvar: async () => true },
-  // Achado do radar com destino e preços privados: o cartão segue a regra do olho, e a mensagem não é copiada fechada.
   Achado: {
-    l: {
-      id: 'rad-privado',
-      destino: segredo,
-      rota: 'internacional',
-      pessoas: 7,
-      ida: '2027-05-29',
-      volta: '2027-06-06',
-      porPessoa: Math.round(dinheiro * 100),
-      meta: Math.round(dinheiro * 100) + 100,
-      tipico: Math.round(dinheiro * 200),
-      segundaFonte: Math.round(dinheiro * 100),
-      cotacoes: 12,
-      vizinho: null,
-      situacao: 'achado',
-      total: Math.round(dinheiro * 100),
-      abaixoDoTipico: 50,
-      contraVizinho: null,
-      oportunidade: true,
-    },
+    l: linhaPrivada,
     e: null,
     limite: '9876,54',
     custo: '9876,54',
     mudarCusto() {},
   },
+  Radares: { linhas: [linhaPrivada] },
+  Vizinhos: { linhas: [linhaPrivada] },
+  Compradas: { roteiros: [roteiroPrivado] },
 }
 const negocioPrivado = {
   id: 'rua-privado',

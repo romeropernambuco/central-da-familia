@@ -21,7 +21,8 @@ import { Viagens } from '../lancamentos/Viagens'
 import { gente, Proxima, quando, Roteiro } from './CartaoRoteiro'
 import { FolhaMapa } from './FolhaMapa'
 import { FolhaRoteiro } from './FolhaRoteiro'
-import { RadarDeHoje } from './RadarDeHoje'
+import { Compradas, Radares, UltimaRodada, Vizinhos } from './BlocosDoRadar'
+import { RadarDeHoje, useRadarDoDia } from './RadarDeHoje'
 import './aba-viagens.css'
 
 type Folha = RoteiroViagem | 'nova' | 'feita' | 'mapa' | null
@@ -43,6 +44,7 @@ export function AbaViagens() {
   const linkMapa = useMemo(() => lerLinkDoMapa(cru), [cru])
   const regua = useMemo(() => reguaDasFeitas(roteiros), [roteiros])
   const hoje = hojeRecife()
+  const radar = useRadarDoDia(hoje)
   if (familia?.papel !== 'casal') return null
   const gravar = async (lista: RoteiroViagem[], msg: string, link = linkMapa) => {
     const ok = await salvar(paraGuardar(lista, link))
@@ -63,7 +65,7 @@ export function AbaViagens() {
       )}
       {proxima && <Proxima r={proxima} hoje={hoje} comCompras={comCompras} />}
       {!proxima && leu && <SemViagem marcar={() => setFolha('nova')} />}
-      <RadarDeHoje hoje={hoje} />
+      <RadarDeHoje radar={radar} />
       {abertas.some(r => r.compras.ligado || r.aReceber.length > 0) && (
         <div className="pills" role="group" aria-label="Como contar a viagem">
           <button type="button" className="pill" aria-pressed={!comCompras} onClick={() => setComCompras(false)}>
@@ -97,6 +99,10 @@ export function AbaViagens() {
         </Botao>
       )}
       <ReguaDasViagens regua={regua} feitas={feitas} oculto={oculto} comCompras={comCompras} abrir={setFolha} />
+      <Radares linhas={radar.linhas} />
+      <Vizinhos linhas={radar.linhas} />
+      <Compradas roteiros={roteiros} />
+      <UltimaRodada radar={radar} />
       <ViagensPlanejadas />
       <Viagens />
       <MapaDaFamilia link={linkMapa} mudar={() => setFolha('mapa')} />

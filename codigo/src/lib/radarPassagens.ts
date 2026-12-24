@@ -268,3 +268,70 @@ export function mensagemParaOAgente(l: LinhaDoRadar): string {
   partes.push('Consegue esse preço ou melhor, com mala e assentos juntos? Antes de emitir, me confirme o valor final.')
   return partes.join(' ')
 }
+
+export interface RotuloDoRadar {
+  texto: string
+  tom: 'ok' | 'warn' | ''
+}
+/** O que a tela diz de cada radar, em palavras de casa. Só o achado que vale de verdade ganha o tom bom. */
+export function rotuloDoRadar(l: LinhaDoRadar): RotuloDoRadar {
+  if (l.oportunidade) return { texto: 'Oportunidade', tom: 'ok' }
+  if (l.situacao === 'achado')
+    return l.contraVizinho?.perde
+      ? { texto: 'Mais barato pelo vizinho', tom: 'warn' }
+      : { texto: 'Preço velho, esperar o radar', tom: 'warn' }
+  if (l.situacao === 'falta conferir') return { texto: 'Falta conferir em outra fonte', tom: 'warn' }
+  if (l.situacao === 'quase la') return { texto: 'Quase lá', tom: '' }
+  if (l.situacao === 'preco bom') return { texto: 'Preço bom, ainda não é oportunidade', tom: '' }
+  return { texto: 'Acima do preço típico', tom: '' }
+}
+/** Quanto o preço ainda precisa cair, por pessoa, para chegar na meta. */
+export const faltaParaAMeta = (l: Pick<RadarDoDia, 'porPessoa' | 'meta'>): Centavos => Math.max(0, l.porPessoa - l.meta)
+
+export interface TarefaDaRodada {
+  /** O id do funcionário em lib/escritorio/equipe.ts. */
+  quem: string
+  fez: string
+}
+const tantos = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
+/**
+ * O que cada funcionário fez na última rodada, contado a partir do resumo do dia. Os funcionários são o jeito de a
+ * Central mostrar o trabalho: quem pesquisa preço é a rotina do radar, fora da Central.
+ */
+export function rodadaDaEquipe(linhas: LinhaDoRadar[]): TarefaDaRodada[] {
+  const achados = linhas.filter(l => l.oportunidade).length
+  const conferidos = linhas.filter(l => l.segundaFonte !== null).length
+  const faltam = linhas.filter(l => l.situacao === 'falta conferir').length
+  const comVizinho = linhas.filter(l => l.contraVizinho)
+  const perdem = comVizinho.filter(l => l.contraVizinho?.perde).length
+  return [
+    {
+      quem: 'sonhadora',
+      fez: `Vigiou ${tantos(linhas.length, 'radar', 'radares')}. ${
+        achados ? `${tantos(achados, 'está', 'estão')} no preço de oportunidade.` : 'Nenhum no preço de oportunidade.'
+      }`,
+    },
+    {
+      quem: 'cartao',
+      fez: `Conferiu ${tantos(conferidos, 'preço', 'preços')} em outra fonte.${
+        faltam ? ` ${tantos(faltam, 'ainda falta', 'ainda faltam')} conferir.` : ''
+      }`,
+    },
+    {
+      quem: 'contador',
+      fez: comVizinho.length
+        ? `Comparou ${tantos(comVizinho.length, 'destino', 'destinos')} com o vizinho por terra. ${
+            perdem ? `${tantos(perdem, 'sai', 'saem')} mais barato pelo vizinho.` : 'O voo direto ganhou em todos.'
+          }`
+        : 'Nenhum destino com vizinho para comparar nesta rodada.',
+    },
+    { quem: 'colchao', fez: 'Responde se a viagem inteira cabe no teto, quando vocês informam o custo de lá.' },
+    {
+      quem: 'comprador',
+      fez: achados
+        ? `Deixou ${tantos(achados, 'mensagem pronta', 'mensagens prontas')} para o agente de viagem. Quem envia é você.`
+        : 'Sem oportunidade, não há mensagem para o agente de viagem.',
+    },
+    { quem: 'secretaria', fez: 'Cuida desta aba e avisa quando o radar fica parado.' },
+  ]
+}

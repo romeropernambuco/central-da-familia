@@ -5,6 +5,7 @@ import {
   lerLinkDoMapa,
   lerRoteiros,
   paraGuardar,
+  passagensCompradas,
   proximaTarefa,
   proximaViagem,
   reguaDasFeitas,
@@ -242,5 +243,18 @@ describe('a próxima viagem e a régua das feitas', () => {
       taxas: 3200.03,
       total: 35200.31,
     })
+  })
+})
+
+describe('passagens já compradas', () => {
+  it('lista só viagem que ainda vai acontecer e já tem passagem paga, da mais próxima em diante', () => {
+    const lista = passagensCompradas([
+      base({ id: 'longe', ida: '2027-09-10', volta: '2027-09-15', pago: { passagens: 7000 } }),
+      base({ id: 'perto' }),
+      base({ id: 'sem', pago: { hospedagem: 900 } }),
+      base({ id: 'feita', situacao: 'feita' }),
+    ])
+    expect(lista.map(p => p.id)).toEqual(['perto', 'longe'])
+    expect(lista[0]).toMatchObject({ pago: 12000, pessoas: 7, porPessoa: 1714.29 })
   })
 })

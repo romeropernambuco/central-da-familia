@@ -324,3 +324,32 @@ export const paraGuardar = (roteiros: readonly RoteiroViagem[], linkMapa: string
   ...roteiros,
   ...(linkMapa ? [{ id: ID_MAPA, link: linkMapa }] : []),
 ]
+
+export interface PassagemComprada {
+  id: string
+  nome: string
+  ida: string
+  volta: string
+  pessoas: number
+  /** O que já foi pago em passagens, em reais. */
+  pago: number
+  porPessoa: number
+}
+/** As passagens já pagas das viagens que ainda vão acontecer, da mais próxima para a mais distante. */
+export function passagensCompradas(roteiros: RoteiroViagem[]): PassagemComprada[] {
+  return roteiros
+    .filter(r => r.situacao === 'planejando' && (r.pago.passagens || 0) > 0)
+    .sort((a, b) => (a.ida < b.ida ? -1 : a.ida > b.ida ? 1 : 0))
+    .map(r => {
+      const pago = r.pago.passagens || 0
+      return {
+        id: r.id,
+        nome: r.nome,
+        ida: r.ida,
+        volta: r.volta,
+        pessoas: r.pessoas,
+        pago,
+        porPessoa: c2(pago / Math.max(1, r.pessoas)),
+      }
+    })
+}

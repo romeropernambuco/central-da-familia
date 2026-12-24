@@ -6,6 +6,7 @@ import {
   contraOTeto,
   contraOVizinho,
   diasSemDado,
+  faltaParaAMeta,
   lerResumoDoRadar,
   linhasDoRadar,
   mensagemParaOAgente,
@@ -13,6 +14,8 @@ import {
   metaNacional,
   porPessoaETotal,
   radarParado,
+  rodadaDaEquipe,
+  rotuloDoRadar,
   situacaoDoPreco,
   type PrecoDoRadar,
 } from './radarPassagens'
@@ -265,5 +268,63 @@ describe('a mensagem para o agente de viagem', () => {
   it('sem datas e sem quem viaja, não inventa', () => {
     const m = mensagemParaOAgente(linha({ ida: null, volta: null, pessoas: null }))
     expect(m).not.toMatch(/Datas|Somos|no total/)
+  })
+})
+
+describe('o que a tela diz de cada radar', () => {
+  const linhas = (lista: Record<string, unknown>[], hoje = '2031-03-10') => {
+    const lido = lerResumoDoRadar({ vistoEm: '2031-03-10', radares: lista.map((x, i) => radar({ id: 'r' + i, ...x })) })
+    if (!lido) throw new Error('resumo de teste inválido')
+    return linhasDoRadar(lido, hoje)
+  }
+  it('só o achado que vale ganha o nome de oportunidade', () => {
+    expect(rotuloDoRadar(linhas([{}])[0])).toEqual({ texto: 'Oportunidade', tom: 'ok' })
+  })
+  it('achado que perde para o vizinho avisa, em vez de comemorar', () => {
+    const l = linhas([{ vizinho: { nome: 'Vizinho', porPessoa: 300000, terraPorPessoa: 20000 } }])[0]
+    expect(rotuloDoRadar(l)).toEqual({ texto: 'Mais barato pelo vizinho', tom: 'warn' })
+  })
+  it('achado com o radar parado é preço velho', () => {
+    expect(rotuloDoRadar(linhas([{}], '2031-03-20')[0]).texto).toBe('Preço velho, esperar o radar')
+  })
+  it('as outras situações têm nome de casa e não ganham o tom bom', () => {
+    const nomes = linhas([
+      { segundaFonte: null },
+      { porPessoa: 430000 },
+      { porPessoa: 470000 },
+      { porPessoa: 520000 },
+    ]).map(l => rotuloDoRadar(l))
+    expect(nomes.map(n => n.texto)).toEqual([
+      'Falta conferir em outra fonte',
+      'Quase lá',
+      'Preço bom, ainda não é oportunidade',
+      'Acima do preço típico',
+    ])
+    expect(nomes.some(n => n.tom === 'ok')).toBe(false)
+  })
+  it('quanto falta para a meta nunca fica negativo', () => {
+    expect(faltaParaAMeta({ porPessoa: 430000, meta: 400000 })).toBe(30000)
+    expect(faltaParaAMeta({ porPessoa: 390000, meta: 400000 })).toBe(0)
+  })
+  it('a rodada da equipe conta o que cada um fez', () => {
+    const rodada = rodadaDaEquipe(
+      linhas([
+        {},
+        { vizinho: { nome: 'Vizinho', porPessoa: 300000, terraPorPessoa: 20000 } },
+        { segundaFonte: null },
+        { porPessoa: 520000, segundaFonte: null },
+      ]),
+    )
+    expect(rodada.map(t => t.quem)).toEqual(['sonhadora', 'cartao', 'contador', 'colchao', 'comprador', 'secretaria'])
+    expect(rodada[0].fez).toBe('Vigiou 4 radares. 1 está no preço de oportunidade.')
+    expect(rodada[1].fez).toBe('Conferiu 2 preços em outra fonte. 1 ainda falta conferir.')
+    expect(rodada[2].fez).toBe('Comparou 1 destino com o vizinho por terra. 1 sai mais barato pelo vizinho.')
+    expect(rodada[4].fez).toBe('Deixou 1 mensagem pronta para o agente de viagem. Quem envia é você.')
+  })
+  it('rodada sem achado não promete mensagem', () => {
+    const rodada = rodadaDaEquipe(linhas([{ porPessoa: 520000 }]))
+    expect(rodada[0].fez).toBe('Vigiou 1 radar. Nenhum no preço de oportunidade.')
+    expect(rodada[2].fez).toBe('Nenhum destino com vizinho para comparar nesta rodada.')
+    expect(rodada[4].fez).toBe('Sem oportunidade, não há mensagem para o agente de viagem.')
   })
 })
