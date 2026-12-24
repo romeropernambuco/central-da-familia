@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viagens: a viagem na mão (exemplo)</title>
+<style>
+  :root {
+    --papel: #f7f5f0; --cartao: #ffffff; --tinta: #1d1d1b; --suave: #6b675f; --linha: #e3dfd6;
+    --verde: #2f7d4f; --verde-claro: #dcefe2; --amarelo: #b7860b; --amarelo-claro: #fbf1d6;
+    --vermelho: #b3261e; --vermelho-claro: #f8e1df; --cinza: #cfcac0;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--papel); color: var(--tinta);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .topo { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 16px; border-bottom: 1px solid var(--linha); background: var(--cartao); position: sticky; top: 0; z-index: 2; }
+  .topo h1 { margin: 0; font-size: 18px; }
+  .exemplo { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    background: var(--amarelo-claro); color: #6d5104; border: 1px solid #e8d49a; padding: 3px 8px; border-radius: 999px; }
+  .olho { min-height: 44px; min-width: 44px; border: 1px solid var(--linha); background: var(--cartao);
+    border-radius: 10px; font: inherit; cursor: pointer; padding: 0 12px; }
+  main { max-width: 1120px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 16px; min-width: 0; }
+  .cartao h2 { margin: 0 0 4px; font-size: 17px; }
+  .cartao h3 { margin: 16px 0 6px; font-size: 15px; }
+  .sub { margin: 0; color: var(--suave); font-size: 14px; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .seg button, .filtro button { min-height: 44px; border: 1px solid var(--linha); background: var(--papel); border-radius: 10px;
+    font: inherit; font-size: 14px; cursor: pointer; padding: 6px 10px; line-height: 1.2; }
+  .seg button[aria-pressed="true"], .filtro button[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+  .filtro { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .simular { border-style: dashed; background: transparent; }
+  .duas { display: grid; gap: 16px; }
+  @media (min-width: 900px) { .duas { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .grande { font-size: 30px; font-weight: 750; margin: 6px 0 0; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .tres { display: grid; gap: 10px; margin-top: 12px; }
+  @media (min-width: 700px) { .tres { grid-template-columns: repeat(3, 1fr); } }
+  .caixa { border: 1px solid var(--linha); border-radius: 12px; padding: 12px; background: var(--papel); }
+  .caixa h4 { margin: 0 0 4px; font-size: 13px; color: var(--suave); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .caixa p { margin: 0; font-size: 15px; }
+  .caixa p + p { margin-top: 4px; }
+  .selo { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .selo.ok { background: var(--verde-claro); color: #1e5a37; }
+  .selo.perto { background: var(--amarelo-claro); color: #6d5104; }
+  .selo.ruim { background: var(--vermelho-claro); color: #8a1d17; }
+  .selo.neutro { background: #ece9e2; color: var(--suave); }
+  ul.lista { list-style: none; padding: 0; margin: 8px 0 0; }
+  .dia { border-top: 1px solid var(--linha); padding: 10px 0 2px; }
+  .dia.hoje { border-top: 2px solid var(--tinta); }
+  .dia h3 { margin: 0 0 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .reserva { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 8px 0; }
+  .reserva .hora { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .reserva b { display: block; }
+  .reserva small { display: block; color: var(--suave); font-size: 14px; overflow-wrap: anywhere; }
+  .reserva code { font: 600 14px/1.4 ui-monospace, Consolas, monospace; background: var(--papel); border: 1px solid var(--linha);
+    border-radius: 6px; padding: 0 6px; }
+  .livre { color: var(--suave); font-size: 14px; margin: 0 0 8px; }
+  .tarefa { display: grid; grid-template-columns: 44px 1fr; gap: 4px; align-items: start; padding: 6px 0; border-top: 1px solid var(--linha); }
+  .tarefa input { width: 24px; height: 24px; margin: 10px; accent-color: var(--tinta); }
+  .tarefa label { padding: 8px 0; cursor: pointer; }
+  .tarefa.feita label span.txt { text-decoration: line-through; color: var(--suave); }
+  .tarefa .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; font-size: 13px; color: var(--suave); align-items: center; }
+  .doc { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--linha); font-size: 15px; flex-wrap: wrap; }
+  .aviso { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--amarelo-claro); color: #6d5104; font-size: 14px; }
+  .escondido { padding: 26px 12px; text-align: center; color: var(--suave); background: var(--papel); border-radius: 10px; margin-top: 10px; }
+  .gdia { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 0; border-top: 1px solid var(--linha); font-size: 15px; }
+  .gdia .trilho { grid-column: 1 / -1; height: 12px; background: #ece9e2; border-radius: 6px; position: relative; overflow: hidden; }
+  .gdia .trilho i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--verde); }
+  .gdia .trilho i.passou { background: var(--vermelho); }
+  .gdia .trilho u { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--tinta); }
+  .gdia .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .anotar { display: grid; gap: 8px; margin-top: 10px; }
+  @media (min-width: 560px) { .anotar { grid-template-columns: 1fr 1fr auto; align-items: end; } }
+  .anotar label { display: block; font-size: 14px; font-weight: 600; }
+  .anotar input, .anotar select { font: inherit; font-size: 16px; min-height: 44px; width: 100%; border: 1px solid var(--linha);
+    border-radius: 10px; padding: 0 10px; background: var(--cartao); margin-top: 4px; }
+  .botao { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--tinta); background: var(--tinta);
+    color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 15px; }
+  th, td { text-align: right; padding: 8px 4px; border-top: 1px solid var(--linha); font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font-size: 13px; color: var(--suave); font-weight: 600; border-top: 0; }
+  .rodape { color: var(--suave); font-size: 13px; text-align: center; padding: 4px 16px 24px; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div>
+    <h1>A viagem na mão</h1>
+    <span class="exemplo">Exemplo · dados inventados</span>
+  </div>
+  <button class="olho" id="olho" aria-pressed="false">Esconder valores</button>
+</header>
+
+<main>
+  <section class="cartao simular" aria-labelledby="t-sim">
+    <h2 id="t-sim">Que dia é hoje? (só no exemplo)</h2>
+    <p class="sub">No app, a tela muda sozinha conforme a data. Aqui você escolhe para ver cada fase.</p>
+    <div class="seg" id="fases" role="group" aria-label="Fase da viagem"></div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-hoje">
+    <h2 id="t-hoje">Hoje</h2>
+    <p class="sub" id="hoje-sub"></p>
+    <p class="grande" id="hoje-grande"></p>
+    <div class="tres" id="hoje-caixas"></div>
+  </section>
+
+  <div class="duas">
+    <section class="cartao" aria-labelledby="t-pasta">
+      <h2 id="t-pasta">Pasta da viagem</h2>
+      <p class="sub">Cada reserva com hora, código, endereço e telefone. Esta parte não mostra dinheiro: quem ajuda na casa pode ver.</p>
+      <div class="filtro" id="filtro-pasta" role="group" aria-label="Quais dias mostrar"></div>
+      <div id="pasta"></div>
+    </section>
+
+    <div style="display:grid;gap:16px;min-width:0">
+      <section class="cartao" aria-labelledby="t-quem">
+        <h2 id="t-quem">Quem resolve o quê</h2>
+        <p class="sub">Cada coisa tem um dono e um prazo. Marque quando resolver.</p>
+        <div class="filtro" id="filtro-dono" role="group" aria-label="De quem mostrar"></div>
+        <p class="sub" id="resumo-tarefas" style="margin-top:10px"></p>
+        <div id="tarefas"></div>
+      </section>
+
+      <section class="cartao" aria-labelledby="t-docs">
+        <h2 id="t-docs">Documento de cada um</h2>
+        <p class="sub">A validade é conferida contra a data da volta.</p>
+        <div id="docs"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="cartao" aria-labelledby="t-gasto">
+    <h2 id="t-gasto">Gasto do dia</h2>
+    <p class="sub">Só o que se gasta lá: comida, transporte e passeios. Passagem e hospedagem já estão pagas antes.</p>
+    <div id="gasto"></div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-fecha" id="sec-fecha">
+    <h2 id="t-fecha">Fechamento da viagem</h2>
+    <p class="sub">O combinado contra o que saiu de verdade, e o que fica de régua para a próxima.</p>
+    <div id="fecha"></div>
+  </section>
+</main>
+<p class="rodape">Protótipo: nada aqui é salvo, lido do app ou enviado para fora. Nomes, códigos, telefones e valores são inventados.</p>
+
+<script>
+'use strict'
+/* ---------- dados inventados ---------- */
+const VIAGEM = { nome: 'Porto Lume', ida: '2027-07-03', volta: '2027-07-10', pessoas: 6 }
+const FASES = [
+  { id: 'antes', nome: '20 dias antes', hoje: '2027-06-13' },
+  { id: 'durante', nome: 'Dia 3 da viagem', hoje: '2027-07-05' },
+  { id: 'depois', nome: 'Depois da volta', hoje: '2027-07-12' },
+]
+const RESERVAS = [
+  { dia: 1, hora: '05:10', o: 'Carro para o aeroporto', d: 'Dois carros: o grupo não cabe em um só', cod: 'CAR-0001', tel: '(00) 0000-0001', com: 'Pai' },
+  { dia: 1, hora: '08:40', o: 'Voo de ida', d: 'Chega às 14:05. Malas: 4 despachadas', cod: 'VOO-AB12CD', com: 'Mãe' },
+  { dia: 1, hora: '15:30', o: 'Retirar o carro alugado', d: 'Balcão no desembarque. Levar a carteira de motorista', cod: 'LOC-7781', tel: '(00) 0000-0002', com: 'Pai' },
+  { dia: 1, hora: '16:30', o: 'Entrada no apartamento', d: 'Rua das Marés, 100, Porto Lume. A chave fica na portaria', cod: 'APT-5530', tel: '(00) 0000-0003', com: 'Mãe' },
+  { dia: 2, hora: '10:00', o: 'Passeio de barco', d: 'Cais do Norte, portão 2. 6 ingressos. Levar colete das crianças', cod: 'ING-2040', com: 'Pai' },
+  { dia: 3, hora: '09:30', o: 'Parque das Águas', d: 'Avenida do Lago, 45. 6 ingressos, entrada até 10:00', cod: 'ING-2077', com: 'Pai' },
+  { dia: 3, hora: '19:30', o: 'Jantar reservado', d: 'Mesa para 6, com cadeirão. Rua do Farol, 12', cod: 'MESA-318', tel: '(00) 0000-0004', com: 'Mãe' },
+  { dia: 5, hora: '08:00', o: 'Trilha do Farol com guia', d: 'Encontro na praça central. Tênis e água', cod: 'GUIA-0912', tel: '(00) 0000-0005', com: 'Pai' },
+  { dia: 7, hora: '18:00', o: 'Devolver o carro alugado', d: 'Com o tanque cheio. Mesmo balcão da retirada', cod: 'LOC-7781', tel: '(00) 0000-0002', com: 'Pai' },
+  { dia: 8, hora: '10:00', o: 'Saída do apartamento', d: 'Deixar a chave na portaria', cod: 'APT-5530', tel: '(00) 0000-0003', com: 'Mãe' },
+  { dia: 8, hora: '13:20', o: 'Voo de volta', d: 'Chega às 18:45. Estar no aeroporto às 11:20', cod: 'VOO-EF34GH', com: 'Mãe' },
+  { dia: 8, hora: '19:00', o: 'Carro para casa', d: 'Dois carros, no desembarque', cod: 'CAR-0002', tel: '(00) 0000-0001', com: 'Pai' },
+]
+const TAREFAS = [
+  { id: 't1', txt: 'Conferir o documento de cada um', dono: 'Mãe', ate: '2027-02-03', feita: true },
+  { id: 't2', txt: 'Reservar a hospedagem com cancelamento grátis', dono: 'Pai', ate: '2027-04-04', feita: true },
+  { id: 't3', txt: 'Marcar os assentos juntos (criança ao lado de adulto)', dono: 'Mãe', ate: '2027-05-04', feita: true },
+  { id: 't4', txt: 'Comprar os ingressos que esgotam', dono: 'Pai', ate: '2027-05-19', feita: false },
+  { id: 't5', txt: 'Fazer o seguro viagem', dono: 'Mãe', ate: '2027-06-03', feita: true },
+  { id: 't6', txt: 'Reservar o carro do aeroporto: o grupo não cabe em um só', dono: 'Pai', ate: '2027-06-16', feita: false },
+  { id: 't7', txt: 'Resolver a internet e o cartão que vai usar lá', dono: 'Mãe', ate: '2027-06-19', feita: false },
+  { id: 't8', txt: 'Separar a roupa do clima de lá', dono: 'Mãe', ate: '2027-06-19', feita: false },
+  { id: 't9', txt: 'Guardar cópia dos documentos e das reservas no celular', dono: 'Pai', ate: '2027-06-30', feita: false },
+]
+const DOCS = [
+  { quem: 'Pai', vence: '2031-03-10' }, { quem: 'Mãe', vence: '2030-08-22' },
+  { quem: 'Filha, 12 anos', vence: '2027-09-15' }, { quem: 'Filho, 4 anos', vence: '2028-11-02' },
+  { quem: 'Filha, 3 anos', vence: '2029-01-20' }, { quem: 'Babá', vence: '2032-05-05' },
+]
+const PAGAMENTOS = [
+  { o: 'Segunda parte da hospedagem', ate: '2027-06-18', valor: 2400 },
+  { o: 'Resto do carro alugado, na retirada', ate: '2027-07-03', valor: 1150 },
+]
+const PARTES = [['comida', 'Comida'], ['transporte', 'Transporte lá'], ['passeios', 'Passeios e ingressos']]
+const COMBINADO = { comida: 4400, transporte: 1600, passeios: 3600 }
+// o que saiu em cada dia da viagem inteira; no "Dia 3" o terceiro dia ainda está pela metade
+const GASTOS_FINAIS = [
+  { comida: 500, transporte: 250, passeios: 200 }, { comida: 620, transporte: 160, passeios: 600 },
+  { comida: 560, transporte: 140, passeios: 400 }, { comida: 650, transporte: 200, passeios: 600 },
+  { comida: 600, transporte: 100, passeios: 200 }, { comida: 640, transporte: 160, passeios: 500 },
+  { comida: 700, transporte: 150, passeios: 400 }, { comida: 450, transporte: 250, passeios: 0 },
+]
+const DIA3_ATE_AGORA = { comida: 380, transporte: 60, passeios: 200 }
+
+/* ---------- contas ---------- */
+const UM_DIA = 86400000
+const data = s => { const [a, m, d] = s.split('-').map(Number); return Date.UTC(a, m - 1, d) }
+const diasEntre = (a, b) => Math.round((data(b) - data(a)) / UM_DIA)
+const somaDias = (s, n) => new Date(data(s) + n * UM_DIA).toISOString().slice(0, 10)
+const DIAS = diasEntre(VIAGEM.ida, VIAGEM.volta) + 1
+const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
+const curta = s => `${s.slice(8)}/${s.slice(5, 7)}`
+const comSemana = s => `${SEMANA[new Date(data(s)).getUTCDay()]} ${curta(s)}`
+const somaDia = g => PARTES.reduce((t, [k]) => t + (g[k] || 0), 0)
+const TOTAL_COMBINADO = somaDia(COMBINADO)
+const DIARIA = TOTAL_COMBINADO / DIAS
+
+const estado = { fase: 'antes', oculto: false, pasta: 'todos', dono: 'Todos', tarefas: TAREFAS.map(t => ({ ...t })), extra: [] }
+const faseAtual = () => FASES.find(f => f.id === estado.fase)
+const hoje = () => faseAtual().hoje
+/** número do dia da viagem (1 = ida); 0 antes, DIAS + 1 depois */
+const diaDaViagem = () => { const n = diasEntre(VIAGEM.ida, hoje()) + 1; return n < 1 ? 0 : n > DIAS ? DIAS + 1 : n }
+/** os gastos por dia até hoje, já com o que foi anotado no exemplo */
+function gastosAteHoje() {
+  const n = diaDaViagem()
+  if (n === 0) return []
+  if (n > DIAS) return GASTOS_FINAIS.map(g => ({ ...g }))
+  const l = GASTOS_FINAIS.slice(0, n - 1).map(g => ({ ...g }))
+  const h = { ...DIA3_ATE_AGORA }
+  for (const e of estado.extra) h[e.parte] += e.valor
+  return [...l, h]
+}
+/** hoje pode gastar: o que sobra do combinado, dividido pelos dias que faltam (hoje incluído) */
+function podeHoje() {
+  const n = diaDaViagem(), g = gastosAteHoje()
+  const antes = g.slice(0, n - 1).reduce((t, x) => t + somaDia(x), 0)
+  const pode = Math.max(0, Math.floor((TOTAL_COMBINADO - antes) / (DIAS - n + 1) / 10) * 10)
+  const ja = somaDia(g[n - 1])
+  return { pode, ja, resta: pode - ja }
+}
+function estadoTarefa(t) {
+  if (t.feita) return ['ok', 'Feita']
+  const f = diasEntre(hoje(), t.ate)
+  if (f < 0) return ['ruim', `Atrasada ${-f} ${-f === 1 ? 'dia' : 'dias'}`]
+  if (f <= 7) return ['perto', f === 0 ? 'Vence hoje' : `Vence em ${f} ${f === 1 ? 'dia' : 'dias'}`]
+  return ['neutro', `Até ${curta(t.ate)}`]
+}
+
+/* ---------- formatação e olho ---------- */
+const $ = id => document.getElementById(id)
+const R = v => estado.oculto ? 'R$ •••' : 'R$ ' + Math.round(v).toLocaleString('pt-BR')
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
+const tampa = o => `<div class="escondido">Valores escondidos. Abra o olho para ver ${o}.</div>`
+
+/* ---------- desenho ---------- */
+function desenharHoje() {
+  const n = diaDaViagem(), abertas = estado.tarefas.filter(t => !t.feita)
+  const urgentes = abertas.filter(t => diasEntre(hoje(), t.ate) <= 7).sort((a, b) => a.ate.localeCompare(b.ate))
+  const caixas = []
+  if (n === 0) {
+    const f = diasEntre(hoje(), VIAGEM.ida)
+    $('hoje-sub').textContent = `${VIAGEM.nome} · ${comSemana(VIAGEM.ida)} a ${comSemana(VIAGEM.volta)} · ${VIAGEM.pessoas} pessoas`
+    $('hoje-grande').textContent = `Faltam ${plural(f, 'dia', 'dias')}`
+    caixas.push(['Resolver esta semana', urgentes.length
+      ? urgentes.slice(0, 3).map(t => `<p><b>${t.dono}:</b> ${t.txt} <span class="selo ${estadoTarefa(t)[0]}">${estadoTarefa(t)[1]}</span></p>`).join('')
+      : '<p>Nada vence esta semana.</p>'])
+    const p = PAGAMENTOS.filter(x => x.ate >= hoje())[0]
+    caixas.push(['Próximo pagamento', p ? `<p>${p.o}</p><p><b>${R(p.valor)}</b> até ${comSemana(p.ate)}</p>` : '<p>Tudo pago.</p>'])
+    const d = DOCS.filter(x => diasEntre(VIAGEM.volta, x.vence) < 183)
+    caixas.push(['Documentos', d.length
+      ? d.map(x => `<p><b>${x.quem}:</b> vence em ${curta(x.vence)}/${x.vence.slice(0, 4)}, pouco depois da volta.</p>`).join('')
+      : '<p>Todos com folga.</p>'])
+  } else if (n <= DIAS) {
+    const dia = RESERVAS.filter(r => r.dia === n)
+    $('hoje-sub').textContent = `${VIAGEM.nome} · ${comSemana(hoje())}`
+    $('hoje-grande').textContent = `Dia ${n} de ${DIAS}`
+    caixas.push(['Agenda de hoje', dia.length
+      ? dia.map(r => `<p><b>${r.hora}</b> ${r.o}</p>`).join('') : '<p>Dia livre, sem horário marcado.</p>'])
+    const a = RESERVAS.filter(r => r.dia === n + 1)
+    caixas.push(['Amanhã', a.length ? a.map(r => `<p><b>${r.hora}</b> ${r.o}</p>`).join('') : '<p>Dia livre.</p>'])
+    const g = podeHoje()
+    caixas.push(['Hoje pode gastar', estado.oculto ? '<p>R$ •••</p>'
+      : `<p><b>${R(g.pode)}</b> no dia</p><p>${g.resta >= 0 ? `Ainda cabem ${R(g.resta)}` : `Passou ${R(-g.resta)}`}</p>`])
+  } else {
+    const real = GASTOS_FINAIS.reduce((t, x) => t + somaDia(x), 0), dif = TOTAL_COMBINADO - real
+    $('hoje-sub').textContent = `${VIAGEM.nome} · voltaram em ${comSemana(VIAGEM.volta)}`
+    $('hoje-grande').textContent = 'Viagem feita'
+    caixas.push(['O gasto de lá', estado.oculto ? '<p>R$ •••</p>'
+      : `<p><b>${R(real)}</b> de ${R(TOTAL_COMBINADO)}</p><p>${dif >= 0 ? `Sobraram ${R(dif)}` : `Passou ${R(-dif)}`}</p>`])
+    caixas.push(['Ficou sem resolver', abertas.length
+      ? `<p>${abertas.length === 1 ? '1 coisa da lista não foi marcada' : `${abertas.length} coisas da lista não foram marcadas`}.</p>` : '<p>Tudo da lista foi resolvido.</p>'])
+    caixas.push(['Próximo passo', '<p>Conferir o fechamento, no fim da página, e guardar a régua para a próxima viagem.</p>'])
+  }
+  $('hoje-caixas').innerHTML = caixas.map(([t, c]) => `<div class="caixa"><h4>${t}</h4>${c}</div>`).join('')
+}
+
+function desenharPasta() {
+  const n = diaDaViagem(), temHoje = n >= 1 && n <= DIAS
+  if (!temHoje && estado.pasta === 'hoje') estado.pasta = 'todos'
+  $('filtro-pasta').innerHTML = [['todos', 'Todos os dias'], ['hoje', 'Só hoje']]
+    .filter(([id]) => id === 'todos' || temHoje)
+    .map(([id, nome]) => `<button type="button" data-pasta="${id}" aria-pressed="${estado.pasta === id}">${nome}</button>`).join('')
+  let h = ''
+  for (let d = 1; d <= DIAS; d++) {
+    if (estado.pasta === 'hoje' && d !== n) continue
+    const rs = RESERVAS.filter(r => r.dia === d), dt = somaDias(VIAGEM.ida, d - 1)
+    h += `<div class="dia${d === n ? ' hoje' : ''}"><h3>Dia ${d} · ${comSemana(dt)}${d === n ? ' <span class="selo ok">Hoje</span>' : ''}</h3>`
+    h += rs.length ? rs.map(r => `<div class="reserva"><span class="hora">${r.hora}</span><div><b>${r.o}</b>
+      <small>${r.d}</small><small>Código <code>${r.cod}</code>${r.tel ? ` · Telefone ${r.tel}` : ''}</small>
+      <small>Quem tem o comprovante: ${r.com}</small></div></div>`).join('')
+      : '<p class="livre">Dia livre, sem horário marcado.</p>'
+    h += '</div>'
+  }
+  $('pasta').innerHTML = h
+}
+
+function desenharTarefas() {
+  $('filtro-dono').innerHTML = ['Todos', 'Pai', 'Mãe']
+    .map(d => `<button type="button" data-dono="${d}" aria-pressed="${estado.dono === d}">${d}</button>`).join('')
+  const l = estado.tarefas.filter(t => estado.dono === 'Todos' || t.dono === estado.dono)
+    .sort((a, b) => Number(a.feita) - Number(b.feita) || a.ate.localeCompare(b.ate))
+  const ab = l.filter(t => !t.feita), at = ab.filter(t => diasEntre(hoje(), t.ate) < 0)
+  $('resumo-tarefas').textContent = ab.length
+    ? `Faltam ${plural(ab.length, 'coisa', 'coisas')}${at.length ? `, ${at.length} com o prazo vencido` : ''}.`
+    : 'Tudo resolvido.'
+  $('tarefas').innerHTML = l.map(t => { const [c, r] = estadoTarefa(t); return `<div class="tarefa${t.feita ? ' feita' : ''}">
+    <input type="checkbox" id="${t.id}" data-tarefa="${t.id}"${t.feita ? ' checked' : ''}>
+    <label for="${t.id}"><span class="txt">${t.txt}</span>
+    <span class="meta"><span class="selo neutro">${t.dono}</span><span class="selo ${c}">${r}</span></span></label></div>` }).join('')
+}
+
+function desenharDocs() {
+  $('docs').innerHTML = DOCS.map(d => {
+    const f = diasEntre(VIAGEM.volta, d.vence), meses = Math.floor(f / 30.4)
+    const s = f < 0 ? ['ruim', 'Vence antes da volta'] : f < 183 ? ['perto', `Vence ${plural(meses, 'mês', 'meses')} depois da volta`] : ['ok', 'Com folga']
+    return `<div class="doc"><span>${d.quem}</span><span>${curta(d.vence)}/${d.vence.slice(0, 4)} <span class="selo ${s[0]}">${s[1]}</span></span></div>`
+  }).join('') + (DOCS.some(d => diasEntre(VIAGEM.volta, d.vence) < 183)
+    ? '<p class="aviso">Alguns países pedem documento com 6 meses de validade. Renovar leva semanas: melhor resolver agora.</p>' : '')
+}
+
+function linhaDia(i, g, limite, aberto) {
+  const v = somaDia(g), max = Math.max(limite, v) * 1.15, dif = limite - v
+  const dt = somaDias(VIAGEM.ida, i)
+  return `<div class="gdia"><span>Dia ${i + 1} · ${comSemana(dt)}${aberto ? ' <span class="selo ok">Hoje</span>' : ''}</span>
+    <span class="num">${R(v)} <span class="selo ${dif >= 0 ? 'ok' : 'ruim'}">${dif >= 0 ? (aberto ? 'cabem ' : 'sobrou ') + R(dif) : 'passou ' + R(-dif)}</span></span>
+    <div class="trilho" role="img" aria-label="Gasto do dia contra o combinado"><i class="${dif < 0 ? 'passou' : ''}" style="width:${v / max * 100}%"></i><u style="left:${limite / max * 100}%"></u></div></div>`
+}
+
+function desenharGasto() {
+  const n = diaDaViagem()
+  if (estado.oculto) return ($('gasto').innerHTML = tampa('o gasto do dia'))
+  if (n === 0) return ($('gasto').innerHTML = `<p class="grande">${R(DIARIA)} por dia</p>
+    <p class="sub">É o combinado de ${R(TOTAL_COMBINADO)} dividido pelos ${DIAS} dias. Começa a contar no dia da ida.</p>
+    <table><thead><tr><th>Parte</th><th>Combinado</th><th>Por dia</th></tr></thead><tbody>${PARTES.map(([k, nome]) =>
+      `<tr><td>${nome}</td><td>${R(COMBINADO[k])}</td><td>${R(COMBINADO[k] / DIAS)}</td></tr>`).join('')}</tbody></table>`)
+  const g = gastosAteHoje(), emCurso = n <= DIAS
+  let h = ''
+  if (emCurso) {
+    const p = podeHoje()
+    h += `<p class="grande">${p.resta >= 0 ? `Hoje ainda cabem ${R(p.resta)}` : `Hoje passou ${R(-p.resta)}`}</p>
+      <p class="sub">Hoje pode gastar ${R(p.pode)}: é o que sobra do combinado, dividido pelos ${plural(DIAS - n + 1, 'dia', 'dias')} que faltam. Já saíram ${R(p.ja)}.</p>
+      <div class="anotar"><div><label for="g-valor">Anotar um gasto de agora</label>
+        <input id="g-valor" type="number" inputmode="numeric" min="1" step="1" placeholder="Valor em reais"></div>
+        <div><label for="g-parte">Em quê</label><select id="g-parte">${PARTES.map(([k, nome]) => `<option value="${k}">${nome}</option>`).join('')}</select></div>
+        <button class="botao" type="button" id="g-por">Anotar</button></div>
+      <p class="sub" id="g-msg" role="status" style="margin-top:6px"></p>`
+  }
+  h += '<h3>Dia a dia</h3><p class="sub">O risco preto é o combinado do dia.</p>'
+  h += g.map((x, i) => linhaDia(i, x, emCurso && i === n - 1 ? podeHoje().pode : DIARIA, emCurso && i === n - 1)).join('')
+  $('gasto').innerHTML = h
+}
+
+function desenharFecha() {
+  const n = diaDaViagem()
+  $('sec-fecha').hidden = n <= DIAS
+  if (n <= DIAS) return
+  if (estado.oculto) return ($('fecha').innerHTML = tampa('o fechamento'))
+  const real = {}
+  for (const [k] of PARTES) real[k] = GASTOS_FINAIS.reduce((t, x) => t + x[k], 0)
+  const tr = somaDia(real), dif = TOTAL_COMBINADO - tr
+  const pior = PARTES.map(([k, nome]) => ({ nome, d: real[k] - COMBINADO[k] })).sort((a, b) => b.d - a.d)[0]
+  const caro = GASTOS_FINAIS.map((x, i) => ({ i, v: somaDia(x) })).sort((a, b) => b.v - a.v)[0]
+  $('fecha').innerHTML = `<table><thead><tr><th>Parte</th><th>Combinado</th><th>Real</th><th>Diferença</th></tr></thead><tbody>
+    ${PARTES.map(([k, nome]) => { const d = real[k] - COMBINADO[k]; return `<tr><td>${nome}</td><td>${R(COMBINADO[k])}</td><td>${R(real[k])}</td>
+      <td><span class="selo ${d > 0 ? 'ruim' : 'ok'}">${d > 0 ? 'passou ' + R(d) : 'sobrou ' + R(-d)}</span></td></tr>` }).join('')}
+    <tr><td><b>Tudo</b></td><td><b>${R(TOTAL_COMBINADO)}</b></td><td><b>${R(tr)}</b></td>
+      <td><span class="selo ${dif < 0 ? 'ruim' : 'ok'}">${dif < 0 ? 'passou ' + R(-dif) : 'sobrou ' + R(dif)}</span></td></tr></tbody></table>
+    <h3>O que a viagem ensinou</h3>
+    <ul>
+      <li>${pior.d > 0 ? `${pior.nome} foi a parte que passou: ${R(pior.d)} a mais. Na próxima, combinar ${R(pior.d / DIAS)} a mais por dia nessa parte.` : 'Nenhuma parte passou do combinado.'}</li>
+      <li>O dia mais caro foi o dia ${caro.i + 1}, com ${R(caro.v)}.</li>
+      <li>Régua para a próxima: ${R(tr / VIAGEM.pessoas / DIAS)} por pessoa, por dia, no gasto de lá.</li>
+    </ul>`
+}
+
+function desenhar() {
+  $('fases').innerHTML = FASES.map(f => `<button type="button" data-fase="${f.id}" aria-pressed="${estado.fase === f.id}">${f.nome}</button>`).join('')
+  $('olho').textContent = estado.oculto ? 'Mostrar valores' : 'Esconder valores'
+  $('olho').setAttribute('aria-pressed', String(estado.oculto))
+  desenharHoje(); desenharPasta(); desenharTarefas(); desenharDocs(); desenharGasto(); desenharFecha()
+}
+
+/* ---------- toques ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button')
+  if (!b) return
+  if (b.dataset.fase) { estado.fase = b.dataset.fase; estado.extra = [] }
+  else if (b.dataset.pasta) estado.pasta = b.dataset.pasta
+  else if (b.dataset.dono) estado.dono = b.dataset.dono
+  else if (b.id === 'olho') estado.oculto = !estado.oculto
+  else if (b.id === 'g-por') {
+    const v = Math.round(Number($('g-valor').value)), parte = $('g-parte').value
+    if (!(v > 0) || v > 100000) { $('g-msg').textContent = 'Escreva um valor em reais, maior que zero.'; return }
+    estado.extra.push({ parte, valor: v })
+    desenhar()
+    $('g-msg').textContent = `Anotado: ${R(v)}.`
+    return
+  } else return
+  desenhar()
+})
+document.addEventListener('change', e => {
+  const id = e.target.dataset && e.target.dataset.tarefa
+  if (!id) return
+  estado.tarefas.find(t => t.id === id).feita = e.target.checked
+  desenhar()
+  const c = $(id); if (c) c.focus()
+})
+desenhar()
+</script>
+</body>
+</html>
