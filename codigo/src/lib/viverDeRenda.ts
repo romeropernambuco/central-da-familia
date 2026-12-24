@@ -10,7 +10,7 @@ export interface ViverDeRenda {
   mes: string | null
   /** já cobre hoje */
   jaCobre: boolean
-  /** a sobra média por mês que a linha do plano guarda (centavos; sem o rendimento) */
+  /** o que a linha do plano guarda todo mês (centavos; sem o rendimento e sem o que entra ou sai uma vez só) */
   sobraMes: number
   /** o gasto que a conta usou (centavos por mês) */
   gasto: number
@@ -22,6 +22,20 @@ const proximo = (m: string) => {
   return mm === 12 ? `${a + 1}-01` : `${a}-${String(mm + 1).padStart(2, '0')}`
 }
 
+/** Decisão do dono (21/12/2026): dinheiro que entra uma vez só conta uma vez só, no mês dele, sem espalhar na média.
+ *  Uma vez só = venda, recebimento que não se repete na linha e desejo (saída menos a volta). Por mês da linha, em centavos. */
+function umaVezSo(linha: readonly LinhaMes[]): number[] {
+  const base = (id: string) => id.split('@')[0]
+  const vezes = new Map<string, number>()
+  for (const l of linha)
+    for (const m of l.marcos ?? [])
+      if (m.tipo === 'recebimento') vezes.set(base(m.id), (vezes.get(base(m.id)) ?? 0) + 1)
+  // o que se repete vem com '@mês' no id (salário e receita mensal): nunca é "uma vez só", nem com 1 mês de linha
+  const unico = (m: { id: string; tipo: string }) =>
+    m.tipo === 'venda' || (!m.id.includes('@') && vezes.get(base(m.id)) === 1)
+  return linha.map(l => (l.marcos ?? []).filter(unico).reduce((s, m) => s + m.valor, 0) - l.desvios + l.retornos)
+}
+
 export function quandoViveDeRenda(
   linha: readonly LinhaMes[],
   x: { gasto: number; taxaRealAnual: number; margem: number; alugueis: number },
@@ -29,7 +43,10 @@ export function quandoViveDeRenda(
   if (!linha.length || !(x.gasto > 0) || !(x.taxaRealAnual > 0)) return null
   const n = linha.length
   const rendeu = linha.reduce((s, l) => s + l.rendimento, 0)
-  const sobraMes = Math.round((linha[n - 1].saldo_final - linha[0].saldo_inicial - rendeu) / n)
+  const unicos = umaVezSo(linha)
+  const sobraMes = Math.round(
+    (linha[n - 1].saldo_final - linha[0].saldo_inicial - rendeu - unicos.reduce((s, v) => s + v, 0)) / n,
+  )
   const rm = Math.pow(1 + x.taxaRealAnual, 1 / 12) - 1
   const precisa = x.gasto * (1 + Math.max(0, x.margem))
   const cobre = (p: number) => p * rm + Math.max(0, x.alugueis) >= precisa
@@ -37,7 +54,7 @@ export function quandoViveDeRenda(
   let mes = linha[0].mes
   if (cobre(p)) return { mes, jaCobre: true, sobraMes, gasto: x.gasto }
   for (let k = 0; k < ANOS * 12; k++) {
-    p = p * (1 + rm) + sobraMes
+    p = p * (1 + rm) + sobraMes + (unicos[k] ?? 0)
     mes = proximo(mes)
     if (cobre(p)) return { mes, jaCobre: false, sobraMes, gasto: x.gasto }
     if (p <= 0) break
