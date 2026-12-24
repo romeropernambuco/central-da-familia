@@ -1,15 +1,15 @@
 // Oportunidades de hoje, na aba Viagens (dono, 24/12/2026): o que o radar de passagens achou e se cabe no teto.
 // Quem pesquisa preço é a rotina fora da Central; aqui entra só o resumo do dia. As regras moram em
 // lib/radarPassagens.ts e o teto em lib/viagemDaFamilia.ts. Nada é enviado, comprado nem pago: só copia a mensagem.
-import { useMemo, useState, useTransition } from 'react'
-import { Copy, Radar } from 'lucide-react'
+import { useMemo, useRef, useState, useTransition } from 'react'
+import { Copy, Radar, Upload } from 'lucide-react'
 import { useAcoes, useOlhoApp, useSessaoAtual } from '../../app/contexto'
 import { useConfig } from '../../app/useConfig'
 import { useFuturo } from '../../app/useDados2'
 import { useRascunho } from '../../app/useRascunho'
 import { Botao, CampoValor, Din } from '../../componentes/base'
 import { Icone } from '../../componentes/Icone'
-import { dataCurta } from '../../lib/formato'
+import { dataCurta, plural } from '../../lib/formato'
 import { lerDinheiro, mesDeAno, quantoTira } from '../../lib/frasesDaViagemDaFamilia'
 import type { Centavos, FuturoEntrada } from '../../lib/futuro'
 import { copiarProtegido, PONTOS, textoPrivado } from '../../lib/olho'
@@ -19,6 +19,8 @@ import {
   linhasDoRadar,
   mensagemParaOAgente,
   radarParado,
+  resumoDoArquivo,
+  TAMANHO_MAXIMO_DO_RESUMO,
   type LinhaDoRadar,
   type Resposta,
   type ResumoDoRadar,
@@ -58,13 +60,15 @@ export interface RadarLido {
   falha: string
   leu: boolean
   parado: boolean
+  /** Grava o resumo novo (só os campos conhecidos). */
+  salvar: (r: ResumoDoRadar) => Promise<boolean>
 }
 /** O resumo do dia do radar, lido uma vez para a aba inteira. */
 export function useRadarDoDia(hoje: string): RadarLido {
-  const [cru, , falha, leu] = useConfig<unknown>('radar_passagens', null)
+  const [cru, salvar, falha, leu] = useConfig<unknown>('radar_passagens', null)
   const resumo = useMemo(() => lerResumoDoRadar(cru), [cru])
   const linhas = useMemo(() => (resumo ? linhasDoRadar(resumo, hoje) : []), [resumo, hoje])
-  return { resumo, linhas, falha, leu, parado: resumo ? radarParado(resumo.vistoEm, hoje) : false }
+  return { resumo, linhas, falha, leu, parado: resumo ? radarParado(resumo.vistoEm, hoje) : false, salvar }
 }
 
 export function RadarDeHoje({ radar }: { radar: RadarLido }) {
@@ -81,6 +85,7 @@ export function RadarDeHoje({ radar }: { radar: RadarLido }) {
         </h2>
         {resumo && <span className="sub">Atualizado em {dataCurta(resumo.vistoEm)}</span>}
       </div>
+      <AtualizarRadar radar={radar} />
       {falha && (
         <p className="todo warn" role="alert">
           Não deu para ler o radar agora. {falha}
@@ -99,6 +104,44 @@ export function RadarDeHoje({ radar }: { radar: RadarLido }) {
       )}
       {achados.length > 0 && <Achados achados={achados} e={ent?.entrada ?? null} />}
     </section>
+  )
+}
+
+/** O casal escolhe o arquivo que a rotina do radar gerou. A tela lê, mostra o que achou e só grava os campos conhecidos. */
+function AtualizarRadar({ radar }: { radar: RadarLido }) {
+  const { toast } = useAcoes()
+  const campo = useRef<HTMLInputElement>(null)
+  const [lendo, setLendo] = useState(false)
+  async function escolheu(arquivo: File | undefined) {
+    if (!arquivo) return
+    setLendo(true)
+    try {
+      const novo = arquivo.size > TAMANHO_MAXIMO_DO_RESUMO ? null : resumoDoArquivo(await arquivo.text())
+      if (!novo) toast('Este arquivo não é um resumo do radar. Nada foi mudado.')
+      else if (await radar.salvar(novo))
+        toast(`Radar atualizado: ${plural(novo.radares.length, 'destino', 'destinos')} de ${dataCurta(novo.vistoEm)}.`)
+    } catch {
+      toast('Não deu para ler o arquivo. Nada foi mudado.')
+    } finally {
+      setLendo(false)
+      if (campo.current) campo.current.value = ''
+    }
+  }
+  return (
+    <div className="vj-atualizar">
+      <Botao type="button" carregando={lendo} disabled={!radar.leu} onClick={() => campo.current?.click()}>
+        <Icone desenho={Upload} /> Atualizar radar
+      </Botao>
+      <span className="sub">Escolham o arquivo do dia que a rotina do radar gerou neste computador.</span>
+      <input
+        ref={campo}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        aria-label="Arquivo do resumo do radar"
+        onChange={ev => void escolheu(ev.target.files?.[0])}
+      />
+    </div>
   )
 }
 

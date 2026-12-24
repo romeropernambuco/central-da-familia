@@ -14,6 +14,7 @@ import {
   metaNacional,
   porPessoaETotal,
   radarParado,
+  resumoDoArquivo,
   rodadaDaEquipe,
   rotuloDoRadar,
   situacaoDoPreco,
@@ -326,5 +327,23 @@ describe('o que a tela diz de cada radar', () => {
     expect(rodada[0].fez).toBe('Vigiou 1 radar. Nenhum no preço de oportunidade.')
     expect(rodada[2].fez).toBe('Nenhum destino com vizinho para comparar nesta rodada.')
     expect(rodada[4].fez).toBe('Sem oportunidade, não há mensagem para o agente de viagem.')
+  })
+})
+
+describe('o arquivo do botão Atualizar radar', () => {
+  it('arquivo bom vira resumo só com os campos conhecidos', () => {
+    const texto = JSON.stringify({
+      vistoEm: '2031-03-10',
+      canal: 'segredo-do-alerta',
+      radares: [radar({ manage_url: 'https://exemplo.test/?key=segredo', localizador: 'ABC123' })],
+    })
+    const lido = resumoDoArquivo(texto)
+    expect(lido?.radares).toHaveLength(1)
+    expect(JSON.stringify(lido)).not.toMatch(/segredo|ABC123|exemplo\.test/)
+  })
+  it('texto quebrado, outro tipo de arquivo ou arquivo grande demais não valem', () => {
+    expect(resumoDoArquivo('isto não é json')).toBeNull()
+    expect(resumoDoArquivo(JSON.stringify({ gastos: [] }))).toBeNull()
+    expect(resumoDoArquivo(' '.repeat(1_000_001))).toBeNull()
   })
 })

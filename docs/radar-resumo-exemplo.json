@@ -1,0 +1,7 @@
+{
+  "vistoEm": "2026-12-24",
+  "radares": [
+    { "id": "ex-vale", "destino": "Vale Verde (exemplo)", "rota": "nacional", "pessoas": 7, "ida": "2027-07-10", "volta": "2027-07-17", "porPessoa": 59000, "meta": 70000, "tipico": 88000, "segundaFonte": 61000, "cotacoes": 10 },
+    { "id": "ex-porto", "destino": "Porto do Norte (exemplo)", "rota": "internacional", "pessoas": 2, "porPessoa": 310000, "meta": 280000, "tipico": 350000, "cotacoes": 7 }
+  ]
+}

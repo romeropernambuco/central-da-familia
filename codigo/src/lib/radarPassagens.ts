@@ -335,3 +335,18 @@ export function rodadaDaEquipe(linhas: LinhaDoRadar[]): TarefaDaRodada[] {
     { quem: 'secretaria', fez: 'Cuida desta aba e avisa quando o radar fica parado.' },
   ]
 }
+
+/** O maior arquivo de resumo que a tela aceita ler (o resumo do dia tem poucos KB). */
+export const TAMANHO_MAXIMO_DO_RESUMO = 1_000_000
+/**
+ * Lê o texto do arquivo que a rotina do radar gera. Devolve só os campos conhecidos: link, chave de alerta,
+ * localizador ou qualquer outro campo do arquivo fica de fora e nunca é gravado.
+ */
+export function resumoDoArquivo(texto: string): ResumoDoRadar | null {
+  if (texto.length > TAMANHO_MAXIMO_DO_RESUMO) return null
+  try {
+    return lerResumoDoRadar(JSON.parse(texto))
+  } catch {
+    return null
+  }
+}
