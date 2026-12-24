@@ -61,6 +61,15 @@ describe('olho fechado: o que a regra faz', () => {
       `Sobrou ${VALOR_OCULTO} hoje e ${VALOR_OCULTO} ontem`,
     )
   })
+  it('fechado: dólar, euro, libra e milhas em frase também somem; a moeda fica', () => {
+    expect(mascararTexto('Passagem por US$ 1.250,90, hotel a € 300 e táxi de £ 45')).toBe(
+      `Passagem por US$\u00a0${PONTOS}, hotel a €\u00a0${PONTOS} e táxi de £\u00a0${PONTOS}`,
+    )
+    expect(mascararTexto('Saldo de 45.000 milhas e mais 12 mil milhas')).toBe(
+      `Saldo de ${PONTOS} milhas e mais ${PONTOS} mil milhas`,
+    )
+    expect(mascararTexto('Gastos em € na viagem de 9 dias')).toBe('Gastos em € na viagem de 9 dias')
+  })
   it('fechado: texto vazio e o que não é texto passam sem virar pontinho', () => {
     expect(textoPrivado('', true)).toBe('')
     expect(textoPrivado(undefined, true)).toBeUndefined()

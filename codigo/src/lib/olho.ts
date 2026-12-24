@@ -18,9 +18,18 @@ export const esconderValores = (sim: boolean) => {
 /** O olho está fechado agora? */
 export const valoresOcultos = () => valoresEscondidos
 
-/** Troca "R$ 1.234,56" dentro de qualquer frase (fala de funcionário, aviso) por "R$ •••". */
+/** Há valor escrito neste texto? Real, dólar, euro, libra ou milhas (24/12/2026: passagem vem cotada em outra moeda). */
+export const TEM_VALOR_NO_TEXTO = /(?:R\$|US\$|€|£)[\s\u00a0]*\d|\d[\s\u00a0]+(?:mil[\s\u00a0]+)?milhas\b/i
+
+/**
+ * Troca "R$ 1.234,56" dentro de qualquer frase (fala de funcionário, aviso) por "R$ •••".
+ * Vale também para "US$ 300", "€ 250", "£ 90" e "45.000 milhas": a moeda fica, o número some.
+ */
 export function mascararTexto(s: string): string {
-  return s.replace(/(passou\s)?R\$[\s\u00a0]*\d(?:[\d.]*\d)?(,\d{1,2})?/g, VALOR_OCULTO)
+  return s
+    .replace(/(passou\s)?R\$[\s\u00a0]*\d(?:[\d.]*\d)?(,\d{1,2})?/g, VALOR_OCULTO)
+    .replace(/(US\$|€|£)[\s\u00a0]*\d(?:[\d.,]*\d)?/g, (_, moeda: string) => moeda + '\u00a0' + PONTOS)
+    .replace(/\d(?:[\d.,]*\d)?(?=[\s\u00a0]+(?:mil[\s\u00a0]+)?milhas\b)/gi, PONTOS)
 }
 
 /** Esconde um texto inteiro (nome, título, dica). Vale também para atributos. Nunca altera o dado de origem. */
