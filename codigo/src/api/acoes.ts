@@ -101,6 +101,7 @@ export const ACOES_QUE_SO_LEEM = [
   'imoveis',
   'negocios',
   'aluguelCaderno',
+  'historicoDoEnsaio',
   'etiquetas',
   'etiquetasDoLancamento',
   'etiquetaResumo',

@@ -650,6 +650,10 @@ export type ChaveConfig =
   | 'salario_gordura'
   /** Contas do ano (IPTU, IPVA, matrícula...): valor, mês e dia; o Contador lembra (lib/contasDoAno.ts, 22/11/2026). */
   | 'contas_ano'
+  /** O que muda em janeiro de 2029: lista { id, nome, valor em reais por mês, tipo 'some' | 'aparece' } (lib/virada2029.ts, 24/12/2026). */
+  | 'virada_2029'
+  /** Mês de ensaio: lista { id, mes, salario em centavos, criado_em }; vale o último (lib/ensaio2029.ts, 24/12/2026). */
+  | 'ensaio_2029'
 
 export interface PessoaNome {
   tipo: 'membro' | 'convite' | 'assessor' | 'renda' | 'historico' | 'prestador'
@@ -876,6 +880,10 @@ export interface Api {
   celularDesligar?(endpoint: string): Promise<void>
   /* Caderno do aluguel (produto.aluguel_imovel, aluguel_recebimentos, aluguel_despesas). Só o casal. */
   aluguelCaderno?(familia: string): Promise<unknown>
+  /** Só a família de exemplo tem: meses fechados inventados para o Ensaio de 2029 mostrar a comparação. Em reais. */
+  historicoDoEnsaio?(
+    hoje: string,
+  ): Promise<{ lancamentos: { data: string; valor: number; descricao?: string | null }[]; contasDoAno: string[] }>
   /** Grava o caderno de 1 imóvel; apaga só os meses e as despesas listados. */
   aluguelGravar?(
     familia: string,

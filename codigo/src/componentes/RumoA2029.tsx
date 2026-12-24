@@ -15,6 +15,7 @@ import { acompanharConferencias, CHAVE_FONTES, useNumerosAtualizados } from '../
 import { AtualizarNumeros, numerosParaConferir } from './AtualizarNumeros'
 import { Din } from './base'
 import { ComprasDepois } from './ComprasDepois'
+import { Ensaio2029 } from './Ensaio2029'
 import { MesaDeDecisoes } from './MesaDeDecisoes'
 import { PlanoSemMargem } from './PlanoSemMargem'
 import { Resistencia2029 } from './Resistencia2029'
@@ -151,6 +152,7 @@ function RumoDaFamilia({
         abrir={() => setFolha(true)}
       />
       <MesaDoRumo ligada={mesa} falhou={falhou} entrada={entradaDoTeste} cenario={cenario} />
+      <EnsaioDoRumo ligado={mesa && !falhou} entrada={entradaDoTeste} calculo={calculo} ent={ent} cenario={cenario} />
       {folha && (
         <AtualizarNumeros
           itens={itens}
@@ -183,6 +185,31 @@ function MesaDoRumo({
 }) {
   if (!ligada || falhou || !entrada) return null
   return <MesaDeDecisoes entrada={entrada} cenario={cenario === 'garantido' ? undefined : CENARIOS_RECEITAS[cenario]} />
+}
+
+/** O Ensaio de 2029 vem logo abaixo da Mesa, com a mesma entrada e o mesmo cenário. */
+function EnsaioDoRumo({
+  ligado,
+  entrada,
+  calculo,
+  ent,
+  cenario,
+}: {
+  ligado: boolean
+  entrada: FuturoEntrada | null
+  calculo: RumoCalculado | null
+  ent: { confirmar: string[] } | null | undefined
+  cenario: CenarioReceitas
+}) {
+  if (!ligado || !entrada || !calculo) return null
+  return (
+    <Ensaio2029
+      entrada={entrada}
+      saida={calculo.saida}
+      semNumero={!!ent?.confirmar.some(t => t.startsWith('gasto por mês em 2029'))}
+      cenario={cenario === 'garantido' ? undefined : CENARIOS_RECEITAS[cenario]}
+    />
+  )
 }
 
 /** "A gordura fica inteira até 12/2028, já contando a inflação" ou "em mm/aaaa os gastos começam a comer a gordura". */

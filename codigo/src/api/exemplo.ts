@@ -28,6 +28,7 @@ import { entradaDoBanco, imovelInvalido, type FuturoBanco } from '../lib/futuroR
 import { semDesejosDoSalario } from '../lib/desejosDoSalario'
 import { comProblemasDoAluguel } from '../lib/futuroAluguel'
 import { CONVITE_EXEMPLO } from './conviteExemplo'
+import { CONTAS_DO_EXEMPLO, historicoDeExemplo } from './ensaioExemplo'
 import type { CadastroNome, ConfigEx, EntradaEx } from './exemploConfig'
 import {
   aoLancarEx,
@@ -1349,6 +1350,10 @@ export const apiExemplo: Api = {
     aoLancarEx(l)
     if (nv.segundos != null) tempos.push(nv.segundos)
     return { lancamento: semValorPraEquipe(l), resumo: resumoDeQuemEsta() }
+  },
+  async historicoDoEnsaio(hoje) {
+    await espera(20)
+    return { lancamentos: historicoDeExemplo(hoje), contasDoAno: CONTAS_DO_EXEMPLO }
   },
   async lancamentos(_f, mes) {
     await espera(40)

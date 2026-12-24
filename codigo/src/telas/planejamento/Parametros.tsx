@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { History, Save, Target } from 'lucide-react'
 import { useAcoes, useDadosDoDia, useSessaoAtual } from '../../app/contexto'
 import { CampoValor } from '../../componentes/base'
+import { AVISO_USAR_NUMERO } from '../../componentes/useEnsaio2029'
 import { Qm } from '../../componentes/Qm'
 import { PADROES_ECONOMISTA } from '../../lib/futuro'
 import {
@@ -118,6 +119,23 @@ function ParametrosFamilia() {
     edicao.current++
     setF(v)
   }
+  // Ensaio de 2029: "Usar este número" só traz o valor para o campo. Gravar continua sendo "Salvar o objetivo".
+  const caixaDosNumeros = useRef<HTMLDetailsElement>(null)
+  const fAtual = useRef(f)
+  fAtual.current = f
+  useEffect(() => {
+    const levar = (ev: Event) => {
+      const centavos = (ev as CustomEvent<unknown>).detail
+      if (typeof centavos !== 'number' || !(centavos > 0)) return
+      editar({ ...fAtual.current, gasto: reaisDe(Math.round(centavos)) })
+      const caixa = caixaDosNumeros.current
+      if (!caixa) return
+      caixa.open = true
+      caixa.scrollIntoView?.({ block: 'start' })
+    }
+    window.addEventListener(AVISO_USAR_NUMERO, levar)
+    return () => window.removeEventListener(AVISO_USAR_NUMERO, levar)
+  })
   const editarTravado = (v: boolean) => {
     editado.current = true
     edicao.current++
@@ -293,7 +311,7 @@ function ParametrosFamilia() {
       </details>
 
       {/* C3 (sim do dono): as premissas descem pra um bloco recolhido; o gráfico e os 3 números ficam em cima */}
-      <details className="numeros-conta">
+      <details className="numeros-conta" ref={caixaDosNumeros}>
         <summary>
           <span>
             <b>Os números da conta</b>

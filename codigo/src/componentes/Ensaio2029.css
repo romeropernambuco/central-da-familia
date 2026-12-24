@@ -1,0 +1,25 @@
+/* Ensaio de 2029: cartão irmão do Rumo a 2029 e da Mesa de decisões. */
+.ensaio{display:grid;gap:20px;margin-top:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ensaio .card-h{margin:0;flex-wrap:wrap;gap:8px}
+.ensaio .din{font-size:inherit}
+.ensaio small{font-size:14px;line-height:1.5;color:var(--muted)}
+.ensaio summary{min-height:44px;padding-block:10px;cursor:pointer;font-weight:600}
+.ensaio .btn{white-space:normal;height:auto;text-align:left;justify-self:start}
+.ensaio .lnk{flex:none;min-height:44px;margin:0;overflow-wrap:normal}
+.ensaio :is(button,summary,select,input):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.ensaio-parte{display:grid;gap:12px;padding-top:20px;border-top:1px solid var(--border);min-width:0}
+.ensaio-parte h3{margin:0;font-size:18px;line-height:1.3;text-wrap:balance}
+.ensaio-parte p{margin:0}
+.ensaio-numero{font-family:var(--font-num);font-size:clamp(20px,4.5vw,28px);line-height:1.3;text-wrap:balance}
+.ensaio-melhora{color:var(--accent-ink);font-weight:600}
+.ensaio-piora,.ensaio-aviso{color:var(--warn-ink);font-weight:600}
+.ensaio-contas,.ensaio-lista{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ensaio-contas>li,.ensaio-lista>li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--sunken)}
+.ensaio-lista>li>span:first-child{flex:1 1 140px;min-width:0}
+.ensaio-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;align-items:end}
+.ensaio-campos .inp,.ensaio-campos .inp-rs{justify-self:stretch;max-width:none;width:100%}
+.ensaio-campos .inp-rs input{min-width:0;width:100%}
+.ensaio-sugestao{display:grid;gap:12px;padding:16px;border:1px solid var(--accent);border-radius:var(--r-md);background:var(--accent-soft)}
+.ensaio-barra{display:block;height:12px;border-radius:99px;background:var(--sunken);border:1px solid var(--border);overflow:hidden}
+.ensaio-barra i{display:block;height:100%;background:var(--accent)}
+.ensaio-barra i.acima{background:var(--warn-ink)}

@@ -2,6 +2,20 @@
 // aparece. O app não inventa item nem valor. Número sugerido = gasto de verdade − o que some + o que aparece.
 // Quem decide o número é o dono: aqui só se sugere. Fica na config 'virada_2029'; valores da lista em reais por mês,
 // a preços de hoje. A conta sai em centavos.
+import { futuro, type FuturoEntrada } from './futuro'
+import { numerosRumo2029 } from './rumo2029'
+
+/** Efeito em 2029 de trocar o gasto digitado por outro número: quanto falta por mês, com margem (centavos; negativo = sobra).
+ *  É simulação: a entrada oficial não muda. null = a conta não fecha com esses números. */
+export function faltaCom(e: FuturoEntrada, gasto: number): number | null {
+  if (!(gasto > 0)) return null
+  try {
+    const e2 = { ...e, parametros: { ...e.parametros, gasto_2029_hoje: Math.round(gasto) } }
+    return numerosRumo2029(futuro(e2), e2).falta_com_margem
+  } catch {
+    return null
+  }
+}
 
 export interface ItemDaVirada {
   id: string
