@@ -638,6 +638,8 @@ export type ChaveConfig =
   | 'aluguel_caderno'
   /** Viagens planejadas: pacote parcelado, custos lá, mês da viagem (lib/viagem.ts, 22/11/2026). */
   | 'viagens'
+  /** O roteiro das viagens: datas, quem vai, orçamento por parte, lista antes de ir (lib/viagemRoteiro.ts, 03/12/2026). */
+  | 'viagens_roteiro'
   /** Cofrinho da viagem sem destino: { meta, ja, porMes } em reais (lib/viagemDaFamilia.ts, 23/12/2026). */
   | 'cofrinho_oportunidade'
   /** Ordem da fila de desejos do casal: lista de ids (lib/filaDesejos.ts, 23/12/2026). */

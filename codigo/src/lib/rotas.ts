@@ -8,6 +8,7 @@ export type Rota =
   | 'cartoes'
   | 'carteira'
   | 'planejamento'
+  | 'viagens'
   | 'projecao'
   | 'desejos'
   | 'escritorio'
@@ -18,7 +19,7 @@ export type Rota =
   | 'entrar'
 
 /** Telas que mostram dinheiro do casal: a pessoa da família (filha) não abre nem pelo endereço. */
-export const SO_CASAL: Rota[] = ['guardado', 'cartoes', 'carteira', 'planejamento', 'projecao', 'escritorio']
+export const SO_CASAL: Rota[] = ['guardado', 'cartoes', 'carteira', 'planejamento', 'projecao', 'escritorio', 'viagens']
 /** O menu de cada papel. */
 export const podeVerNoMenu = (r: Rota, papel: 'casal' | 'pessoa' | 'equipe' | null) =>
   papel === 'equipe' ? r === 'casa' : papel === 'casal' || !SO_CASAL.includes(r)
@@ -32,6 +33,7 @@ const ROTAS: Rota[] = [
   'cartoes',
   'carteira',
   'planejamento',
+  'viagens',
   'projecao',
   'desejos',
   'escritorio',

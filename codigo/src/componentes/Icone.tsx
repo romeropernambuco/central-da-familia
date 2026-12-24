@@ -30,6 +30,7 @@ import {
   Calculator,
   FileText,
   Coins,
+  Plane,
   Bell,
   TrendingUp,
 } from 'lucide-react'
@@ -46,6 +47,7 @@ const iconesDeInterface = {
   guardado: Landmark,
   cartoes: CreditCard,
   planejamento: Target,
+  viagens: Plane,
   projecao: TrendingUp,
   escritorio: Building2,
   ajustes: Settings2,
