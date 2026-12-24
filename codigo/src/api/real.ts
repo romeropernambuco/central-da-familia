@@ -1,3 +1,4 @@
+import { colunasDoDesejo } from './desejosNoBanco'
 import { prepararAcolhimento } from '../lib/acolhimento'
 // Banco de verdade: Supabase, schema `produto`. As contas vêm das funções (RPC) do CONTRATO.md;
 // leituras simples (lista de lançamentos, cartões, config) vão direto nas tabelas, protegidas pela tranca por família.
@@ -1099,27 +1100,15 @@ export const apiReal: Api = {
   async desejoCriar(familia, d) {
     const eu = await meuMembro(familia)
     if (!eu) throw new Error('Não achei você nesta família. Saia e entre de novo.')
-    const nada = d.volta_de === 'nada'
     const { data, error } = await sb()
       .from('desejos')
-      .insert({
-        familia_id: familia,
-        dono_membro: eu,
-        nome: d.nome.trim(),
-        valor_centavos: Math.round(d.valor * 100),
-        mes: `${d.mes}-01`,
-        volta_de: d.volta_de,
-        volta_centavos: nada ? 0 : Math.round(d.volta * 100),
-        volta_mes: nada || !d.volta_mes ? null : `${d.volta_mes}-01`,
-        antecipado_centavos: d.volta_de === 'contrato' && d.antecipado != null ? Math.round(d.antecipado * 100) : null,
-        volta_certa: !nada && d.volta_certa,
-      })
+      .insert({ familia_id: familia, dono_membro: eu, ...colunasDoDesejo(d) })
       .select('id')
     if (error) erro(error)
     return String(data?.[0]?.id ?? '')
   },
   async desejoMudar(familia, id, m) {
-    const campos: Record<string, unknown> = {}
+    const campos = colunasDoDesejo(m)
     if (m.situacao) campos.situacao = m.situacao
     if (m.apagar) campos.apagado_em = new Date().toISOString()
     // o banco só deixa o dono mudar: se não for, volta 0 linhas e a tela avisa
@@ -1128,9 +1117,10 @@ export const apiReal: Api = {
       .update(campos)
       .eq('id', id)
       .eq('familia_id', familia)
+      .is('apagado_em', null)
       .select('id')
     if (error) erro(error)
-    if (!data?.length) throw new Error('Só quem é dono desse desejo muda ele.')
+    if (!data?.length) throw new Error('Só quem é dono desse desejo muda ele. Se ele era seu, já saiu da lista.')
   },
   // ---------- RODADA_PATRIMONIO: imóveis (produto.imovel, f_15). A tranca do banco: só o casal lê; só o dono grava ----------
   async imoveis(familia) {

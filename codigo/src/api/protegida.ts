@@ -1,3 +1,4 @@
+import { arrumarDesejo } from '../lib/edicaoDoDesejo'
 import { gravaNoBanco } from './acoes'
 import {
   invalidarDados,
@@ -174,7 +175,7 @@ export function protegerApi(api: Api): Api {
           if (prop === 'desejoMudar' && !dados.apagar) {
             const antes = copia((await api.desejos!(familia)).find(x => x.id === id))
             if (antes) {
-              const depois = { ...antes, ...copia(dados) }
+              const depois = { ...antes, ...arrumarDesejo(copia(dados)) }
               inverso = async () => {
                 if (
                   !igual(
@@ -183,7 +184,12 @@ export function protegerApi(api: Api): Api {
                   )
                 )
                   throw new Error('Isso mudou depois; confira antes de desfazer')
-                await api.desejoMudar!(familia, id, { situacao: antes.situacao })
+                // devolve só o que esta ação mudou
+                await api.desejoMudar!(
+                  familia,
+                  id,
+                  Object.fromEntries(Object.keys(dados).map(k => [k, antes[k as keyof typeof antes]])),
+                )
               }
             }
           }

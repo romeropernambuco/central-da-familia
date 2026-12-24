@@ -1,5 +1,6 @@
 // Banco de exemplo em memória: Família Silva. Imita as funções do CONTRATO.md
 // pra o app rodar sem rede (só nos builds de exemplo e demo: npm run build:exemplo). Nada sai do aparelho.
+import { arrumarDesejo } from '../lib/edicaoDoDesejo'
 import { pendentes } from './pendentes'
 import { validarEstado } from '../lib/validarEstado'
 import type {
@@ -18,6 +19,7 @@ import type {
   Envelope,
   Fatura,
   Lancamento,
+  NovoDesejo,
   NovoLancamento,
   ResumoHoje,
   Sessao,
@@ -1148,6 +1150,14 @@ const mundoEtiquetas: MundoEtiquetas = {
   pessoasDaFamilia: () => membrosTeste().length,
 }
 
+/** As mesmas regras da tabela produto.desejos (desejos_volta_coerente): com volta, tem que ter valor e mês. */
+function conferirDesejo(d: NovoDesejo) {
+  if (!d.nome.trim()) throw new Error('Diga o que é o desejo (ex.: viagem, bicicleta).')
+  if (!(d.valor > 0)) throw new Error('O valor tem que ser maior que zero.')
+  if (!/^\d{4}-\d{2}$/.test(d.mes)) throw new Error('Escolha o mês do desejo.')
+  if (d.volta_de !== 'nada' && !(d.volta > 0 && d.volta_mes)) throw new Error('Diga quanto volta e em que mês.')
+}
+
 export const apiExemplo: Api = {
   modo: 'exemplo',
   async sessao(): Promise<Sessao | null> {
@@ -2173,24 +2183,12 @@ export const apiExemplo: Api = {
   async desejoCriar(_f, d) {
     await espera(40)
     if (papelLogado() === 'equipe') throw new Error('Desejos são da família: os Assessores da Casa não anotam.')
-    if (!d.nome.trim()) throw new Error('Diga o que é o desejo (ex.: viagem, bicicleta).')
-    if (!(d.valor > 0)) throw new Error('O valor tem que ser maior que zero.')
-    if (!/^\d{4}-\d{2}$/.test(d.mes)) throw new Error('Escolha o mês do desejo.')
-    // a mesma regra do banco (desejos_volta_coerente): sem volta, sem valor de volta; com volta, valor e mês
-    const nada = d.volta_de === 'nada'
-    if (!nada && !(d.volta > 0 && d.volta_mes)) throw new Error('Diga quanto volta e em que mês.')
+    conferirDesejo(d)
     const id = 'ds' + Date.now()
     db.desejos.push({
       id,
       dono_membro: membroLogado().id,
-      nome: d.nome.trim().slice(0, 80),
-      valor: centavos(d.valor),
-      mes: d.mes,
-      volta_de: d.volta_de,
-      volta: nada ? 0 : centavos(d.volta),
-      volta_mes: nada ? null : d.volta_mes,
-      antecipado: d.volta_de === 'contrato' && d.antecipado != null ? centavos(d.antecipado) : null,
-      volta_certa: !nada && d.volta_certa,
+      ...arrumarDesejo(d),
       situacao: 'pensando',
       apagado: false,
     })
@@ -2204,8 +2202,14 @@ export const apiExemplo: Api = {
       const n = membrosTeste().find(x => x.id === d.dono_membro)?.nome || 'o dono'
       throw new Error(`Esse desejo é de ${n}: só ${n} muda.`)
     }
-    if (m.situacao) d.situacao = m.situacao
-    if (m.apagar) d.apagado = true
+    const { apagar, situacao, ...campos } = m
+    if (Object.keys(campos).length) {
+      const novo = { ...d, ...arrumarDesejo(campos) }
+      conferirDesejo(novo)
+      Object.assign(d, novo)
+    }
+    if (situacao) d.situacao = situacao
+    if (apagar) d.apagado = true
   },
   // ---------- RODADA_PATRIMONIO: imóveis (igual a f_15): só o casal lê, com o dono; só o dono grava e tira ----------
   async imoveis() {
