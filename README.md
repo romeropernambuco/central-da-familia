@@ -64,7 +64,7 @@ O Parcelas é o mesmo arquivo do painel antigo. Só a camada de salvar e carrega
 
 Calculadora que traduz milhas em reais e diz se a passagem vale em milhas ou em dinheiro. Abre sem login. Quem entra na Central tem o milheiro e o cofre iguais em todos os celulares (`milhas / config / milheiros` e `milhas / cofre / saldos`); sem login, ficam salvos só no aparelho.
 
-**Cofre de milhas (ramo de trabalho, ainda não publicado):** guarda programa, de quem é, quantidade, vencimento e data de conferência. Nunca senha, login, CPF ou número de conta. Saldo conferido há mais de 60 dias aparece como velho. A calculadora mostra "vocês têm X, faltam Y" contando as pessoas; sem saldo, ela fica igual a antes. O valor em reais é só estimativa na tela: não é gravado e não entra no patrimônio nem na conta de 2029. `milhas/?exemplo=1` abre com uma família inventada e não grava nada. Mudanças de banco ficam em `banco/rascunhos/`, sempre com o arquivo de desfazer.
+**Cofre de milhas (desde 24/12/2026):** guarda programa, de quem é, quantidade, vencimento e data de conferência. Nunca senha, login, CPF ou número de conta. Saldo conferido há mais de 60 dias aparece como velho. A calculadora mostra "vocês têm X, faltam Y" contando as pessoas; sem saldo, ela fica igual a antes. O valor em reais é só estimativa na tela: não é gravado e não entra no patrimônio nem na conta de 2029. `milhas/?exemplo=1` abre com uma família inventada e não grava nada. Mudanças de banco ficam em `banco/rascunhos/`, sempre com o arquivo de desfazer.
 
 ## Antes de publicar uma mudança
 
