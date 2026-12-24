@@ -62,3 +62,46 @@ gasto fica sem pagador. Este arquivo acrescenta um argumento opcional `pago_por`
 
 Saldo em conta real (aplicar a `f_11` e decidir a regra do cheque especial), dívidas, e os pedidos
 listados em `codigo/DEFINICOES-PROVISORIAS.md` nas seções "Pedidos ao banco".
+
+---
+
+### C · Empresas e energia solar
+
+Rascunho de 23/12/2026. **Não foi aplicado nem testado contra um banco. Espera o seu "pode".**
+
+O que faz:
+
+- Cria a ficha de cada fonte de renda que não é aplicação nem imóvel: empresa, energia solar ou outro
+  (`produto.fontes_de_renda`). Guarda nome, de quem é, a parte em %, o combinado por mês, se é certa e
+  desde quando, o dia em que cai, início e fim, onde está o documento e quem mais sabe cuidar.
+- Cria o caderno do mês (`produto.fontes_de_renda_meses`): o previsto, o que chegou, o dia, ou "não veio"
+  com o motivo. Uma linha por fonte e mês. Para energia solar, também os kWh e a economia na conta de luz.
+- Campo vazio quer dizer "falta informar". Nenhum valor nasce como zero.
+- "Onde está o documento" guarda só o lugar. Nunca o documento, número ou senha.
+- Só o casal vê e grava. Quem ajuda na casa e a pessoa da família não veem nada. Negado por padrão.
+- Gravar duas vezes não duplica.
+- A cópia de segurança passa a levar as duas tabelas.
+- Tem autoteste com um teste por papel (casal, pessoa, equipe e alguém de fora), desfeito no fim.
+- **Não liga com a gaveta da usina da empresa (`public.usina_dados`).** A família informa à mão o que recebeu.
+
+De que depende:
+
+- Das travas que já existem: `produto.meu_papel`, `produto.familias_com_papel` e `produto.meu_membro` (`f_01`).
+- De `produto.exportar_familia` com o trecho de `config` escrito como na migração
+  `20261122081437_produto_rua_e_aluguel_em_tabelas.sql`. Se o trecho mudou, o arquivo para com erro e
+  nada é gravado.
+
+A ordem:
+
+1. Depois da série `f_01` a `f_15` e da migração `20261122081437`.
+2. Não depende do A nem do B. Pode vir antes ou depois deles.
+3. Rode primeiro num banco de teste. O arquivo pode rodar duas vezes sem estragar.
+4. Só depois publique a tela que usa as funções novas.
+
+O que não consegui confirmar (está marcado dentro do arquivo):
+
+- Se o autoteste consegue criar membro de mentira com papel "pessoa" e "equipe" no banco de hoje.
+- Se quem roda o arquivo consegue fazer o teste da leitura direta como usuário comum.
+
+Desfazer: `C_desfazer.sql`. **Ele apaga as fichas e os meses gravados, sem volta.** Baixe a cópia de
+segurança antes.
