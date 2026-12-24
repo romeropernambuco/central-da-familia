@@ -34,7 +34,7 @@ Tudo grava numa tabela só, `docs`, com 3 chaves: `painel`, `colecao`, `doc_id`,
 | Painel | Coleções |
 |---|---|
 | parcelas | compras, cartoes, espera, faturas, painel (doc `config`), resumo (doc `atual`) |
-| milhas | config (doc `milheiros`: preço de 1.000 milhas por programa) |
+| milhas | config (doc `milheiros`: preço de 1.000 milhas por programa), cofre (doc `saldos`: quanto cada pessoa tem, quando vence e quando foi conferido) |
 | andreza | ainda não migrado |
 | feira | ainda não migrado |
 | caixa | vazio até existir 1 Caixa oficial |
@@ -62,7 +62,9 @@ O Parcelas é o mesmo arquivo do painel antigo. Só a camada de salvar e carrega
 
 ## Milhas ou Dinheiro
 
-Calculadora que traduz milhas em reais e diz se a passagem vale em milhas ou em dinheiro. Abre sem login, porque não guarda dado da família além do preço do milheiro. Quem já entrou na Central pelo Parcelas tem o milheiro igual em todos os celulares (`milhas / config / milheiros`); sem login, fica salvo só no aparelho. Mudanças de banco ficam em `banco/rascunhos/`, sempre com o arquivo de desfazer.
+Calculadora que traduz milhas em reais e diz se a passagem vale em milhas ou em dinheiro. Abre sem login. Quem entra na Central tem o milheiro e o cofre iguais em todos os celulares (`milhas / config / milheiros` e `milhas / cofre / saldos`); sem login, ficam salvos só no aparelho.
+
+**Cofre de milhas (ramo de trabalho, ainda não publicado):** guarda programa, de quem é, quantidade, vencimento e data de conferência. Nunca senha, login, CPF ou número de conta. Saldo conferido há mais de 60 dias aparece como velho. A calculadora mostra "vocês têm X, faltam Y" contando as pessoas; sem saldo, ela fica igual a antes. O valor em reais é só estimativa na tela: não é gravado e não entra no patrimônio nem na conta de 2029. `milhas/?exemplo=1` abre com uma família inventada e não grava nada. Mudanças de banco ficam em `banco/rascunhos/`, sempre com o arquivo de desfazer.
 
 ## Antes de publicar uma mudança
 
