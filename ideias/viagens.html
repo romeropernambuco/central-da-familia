@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viagens: qual viagem cabe sem mexer em 2029 (exemplo)</title>
+<style>
+  :root {
+    --papel: #f7f5f0; --cartao: #ffffff; --tinta: #1d1d1b; --suave: #6b675f; --linha: #e3dfd6;
+    --verde: #2f7d4f; --verde-claro: #dcefe2; --amarelo: #b7860b; --amarelo-claro: #fbf1d6;
+    --vermelho: #b3261e; --vermelho-claro: #f8e1df; --cinza: #cfcac0;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--papel); color: var(--tinta);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .topo { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 16px; border-bottom: 1px solid var(--linha); background: var(--cartao); position: sticky; top: 0; z-index: 2; }
+  .topo h1 { margin: 0; font-size: 18px; }
+  .exemplo { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    background: var(--amarelo-claro); color: #6d5104; border: 1px solid #e8d49a; padding: 3px 8px; border-radius: 999px; }
+  .olho { min-height: 44px; min-width: 44px; border: 1px solid var(--linha); background: var(--cartao);
+    border-radius: 10px; font: inherit; cursor: pointer; padding: 0 12px; }
+  main { max-width: 1120px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  .grade { display: grid; gap: 16px; }
+  @media (min-width: 900px) { .grade { grid-template-columns: 380px 1fr; align-items: start; } }
+  .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 16px; }
+  .cartao h2 { margin: 0 0 4px; font-size: 17px; }
+  .sub { margin: 0; color: var(--suave); font-size: 14px; }
+  fieldset { border: 0; padding: 0; margin: 14px 0 0; }
+  legend, label.nome { font-weight: 600; font-size: 14px; margin-bottom: 6px; display: block; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .seg button { min-height: 44px; border: 1px solid var(--linha); background: var(--papel); border-radius: 10px;
+    font: inherit; font-size: 14px; cursor: pointer; padding: 6px; line-height: 1.2; }
+  .seg button small { display: block; color: var(--suave); font-size: 12px; }
+  .seg button[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+  .seg button[aria-pressed="true"] small { color: #d8d4cc; }
+  .linha-faixa { display: flex; align-items: center; gap: 10px; }
+  input[type=range] { flex: 1; min-height: 44px; accent-color: var(--tinta); }
+  .valor-faixa { min-width: 92px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  select { font: inherit; font-size: 16px; min-height: 44px; width: 100%; border: 1px solid var(--linha);
+    border-radius: 10px; padding: 0 10px; background: var(--cartao); }
+  .passo { display: flex; align-items: center; gap: 8px; }
+  .passo button { min-width: 44px; min-height: 44px; border: 1px solid var(--linha); background: var(--papel);
+    border-radius: 10px; font: inherit; font-size: 20px; cursor: pointer; }
+  .passo output { min-width: 32px; text-align: center; font-weight: 600; }
+  .total { font-size: 34px; font-weight: 750; margin: 6px 0 0; font-variant-numeric: tabular-nums; }
+  .pordia { color: var(--suave); margin: 0; }
+  .selo { display: inline-block; margin-top: 12px; padding: 8px 12px; border-radius: 10px; font-weight: 600; }
+  .selo.ok { background: var(--verde-claro); color: #1e5a37; }
+  .selo.falta { background: var(--vermelho-claro); color: #8a1d17; }
+  .efeito { margin: 10px 0 0; }
+  ul.partes { list-style: none; padding: 0; margin: 14px 0 0; border-top: 1px solid var(--linha); }
+  ul.partes li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--linha);
+    font-size: 15px; }
+  ul.partes li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .esquece { font-size: 12px; font-weight: 700; color: #6d5104; background: var(--amarelo-claro);
+    border-radius: 6px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; }
+  .fonte { color: var(--suave); font-size: 13px; margin: 10px 0 0; }
+  .grafico svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+  .resposta { font-weight: 600; margin: 8px 0 0; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--suave); margin-top: 6px; }
+  .legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+  .barra { cursor: pointer; }
+  .barra:focus { outline: none; }
+  .barra:focus rect.fundo { stroke: var(--tinta); stroke-width: 2; }
+  .escondido { padding: 30px 12px; text-align: center; color: var(--suave); background: var(--papel); border-radius: 10px; margin-top: 10px; }
+  .perguntas { display: grid; gap: 8px; margin-top: 10px; }
+  @media (min-width: 700px) { .perguntas { grid-template-columns: repeat(3, 1fr); } }
+  .perguntas button { min-height: 44px; text-align: left; border: 1px solid var(--linha); background: var(--papel);
+    border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; cursor: pointer; }
+  .perguntas button[aria-pressed="true"] { border-color: var(--tinta); background: #efece5; }
+  .caixa-resposta { margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--papel); }
+  .caixa-resposta p { margin: 0 0 6px; }
+  .caixa-resposta .tipo { font-size: 13px; color: var(--suave); margin: 0; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .botao { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--tinta); background: var(--tinta);
+    color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .botao.leve { background: var(--cartao); color: var(--tinta); }
+  .botao:disabled { opacity: .45; cursor: default; }
+  .cenarios { display: grid; gap: 10px; margin-top: 10px; }
+  @media (min-width: 700px) { .cenarios { grid-template-columns: repeat(3, 1fr); } }
+  .cenario { border: 1px solid var(--linha); border-radius: 12px; padding: 12px; position: relative; }
+  .cenario h3 { margin: 0; font-size: 15px; }
+  .cenario p { margin: 4px 0 0; font-size: 14px; }
+  .cenario .melhor { font-size: 12px; font-weight: 700; color: #1e5a37; background: var(--verde-claro); border-radius: 6px; padding: 1px 6px; }
+  .cenario button { margin-top: 8px; min-height: 44px; border: 1px solid var(--linha); background: var(--cartao);
+    border-radius: 10px; font: inherit; font-size: 14px; cursor: pointer; padding: 0 12px; }
+  .duas { display: grid; gap: 16px; }
+  .duas > * { min-width: 0; }
+  @media (min-width: 900px) { .duas { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .cartao h3 { margin: 16px 0 0; font-size: 15px; }
+  .falta-informar { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--amarelo-claro); color: #6d5104; font-size: 14px; }
+  .opcoes { display: grid; gap: 10px; margin-top: 10px; }
+  @media (min-width: 560px) { .opcoes { grid-template-columns: 1fr 1fr; } }
+  .opcao { border: 1px solid var(--linha); border-radius: 12px; padding: 12px; }
+  .opcao.maior { border: 2px solid var(--verde); }
+  .opcao h4 { margin: 0; font-size: 14px; }
+  .opcao p { margin: 4px 0 0; font-size: 14px; }
+  .opcao .numero { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .vazio { color: var(--suave); font-size: 14px; margin: 8px 0 0; }
+  .rodape { color: var(--suave); font-size: 13px; text-align: center; padding: 4px 16px 24px; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div>
+    <h1>Qual viagem cabe sem mexer em 2029?</h1>
+    <span class="exemplo">Exemplo · dados inventados</span>
+  </div>
+  <button class="olho" id="olho" aria-pressed="false">Esconder valores</button>
+</header>
+
+<main>
+  <div class="grade">
+    <section class="cartao" aria-labelledby="t-montar">
+      <h2 id="t-montar">Monte a viagem</h2>
+      <p class="sub">Troque destino, mês e noites. Tudo ao lado muda na hora.</p>
+
+      <fieldset>
+        <legend>Destino</legend>
+        <div class="seg" id="destinos"></div>
+      </fieldset>
+
+      <fieldset>
+        <label class="nome" for="mes">Mês da viagem</label>
+        <select id="mes"></select>
+      </fieldset>
+
+      <fieldset>
+        <label class="nome" for="noites">Noites</label>
+        <div class="linha-faixa">
+          <input type="range" id="noites" min="3" max="21" step="1" value="7">
+          <span class="valor-faixa" id="noites-v"></span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pessoas</legend>
+        <div class="passo">
+          <button type="button" id="menos" aria-label="Uma pessoa a menos">−</button>
+          <output id="pessoas" aria-live="polite">4</output>
+          <button type="button" id="mais" aria-label="Uma pessoa a mais">+</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <label class="nome" for="aporte">Quanto entra por mês no caixa de viagem</label>
+        <div class="linha-faixa">
+          <input type="range" id="aporte" min="0" max="5000" step="100" value="3000">
+          <span class="valor-faixa" id="aporte-v"></span>
+        </div>
+      </fieldset>
+      <p class="fonte">Caixa de viagem hoje: <b data-din="caixa"></b>. No app, viria da Separação do mês.</p>
+    </section>
+
+    <section class="cartao" aria-labelledby="t-custo" aria-live="polite">
+      <h2 id="t-custo">Quanto custa, porta a porta</h2>
+      <p class="sub" id="resumo-viagem"></p>
+      <p class="total" id="total"></p>
+      <p class="pordia" id="pordia"></p>
+      <div id="selo" class="selo"></div>
+      <p class="efeito" id="efeito"></p>
+      <ul class="partes" id="partes"></ul>
+      <p class="fonte">Estimativas inventadas para o exemplo. No app, viriam do guia da viagem e da régua das viagens já feitas.</p>
+      <div class="acoes">
+        <button class="botao" id="guardar">Guardar para comparar</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="cartao grafico" aria-labelledby="t-grafico">
+    <h2 id="t-grafico">Em que mês esta viagem cabe no caixa?</h2>
+    <p class="resposta" id="resposta-grafico"></p>
+    <div id="area-grafico"></div>
+    <div class="legenda" id="legenda">
+      <span><i style="background:var(--verde)"></i>Cabe: o caixa já tem o valor</span>
+      <span><i style="background:var(--cinza)"></i>Ainda não cabe</span>
+      <span><i style="background:var(--tinta);height:3px;vertical-align:3px"></i>Caixa de viagem acumulado</span>
+    </div>
+    <p class="fonte" id="dica-grafico">Toque numa barra para escolher o mês.</p>
+  </section>
+
+  <div class="duas">
+    <section class="cartao" aria-labelledby="t-teto">
+      <h2 id="t-teto">Até quanto dá para gastar na viagem de 2027?</h2>
+      <p class="sub">Vale para o mês escolhido em "Monte a viagem".</p>
+      <fieldset>
+        <label class="nome" for="dias">Quantos dias de 2029 aceitam perder</label>
+        <div class="linha-faixa">
+          <input type="range" id="dias" min="0" max="30" step="1" value="0">
+          <span class="valor-faixa" id="dias-v"></span>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Parcelas, sem juros</legend>
+        <div class="passo">
+          <button type="button" id="menos-parcelas" aria-label="Uma parcela a menos">−</button>
+          <output id="parcelas" aria-live="polite"></output>
+          <button type="button" id="mais-parcelas" aria-label="Uma parcela a mais">+</button>
+        </div>
+      </fieldset>
+      <div id="teto" aria-live="polite"></div>
+    </section>
+
+    <section class="cartao" aria-labelledby="t-cofrinho">
+      <h2 id="t-cofrinho">Cofrinho do cruzeiro</h2>
+      <p class="sub">Destino: ainda não escolhido.</p>
+      <p class="falta-informar"><b>Preço de um cruzeiro: falta informar.</b> A meta abaixo é só um exemplo.</p>
+      <fieldset>
+        <label class="nome" for="meta">Meta do cofrinho</label>
+        <div class="linha-faixa">
+          <input type="range" id="meta" min="5000" max="80000" step="1000" value="30000">
+          <span class="valor-faixa" id="meta-v"></span>
+        </div>
+      </fieldset>
+      <fieldset>
+        <label class="nome" for="ja">Quanto já têm para ele</label>
+        <div class="linha-faixa">
+          <input type="range" id="ja" min="0" max="40000" step="500" value="4000">
+          <span class="valor-faixa" id="ja-v"></span>
+        </div>
+      </fieldset>
+      <fieldset>
+        <label class="nome" for="porMes">Quanto guardar por mês</label>
+        <div class="linha-faixa">
+          <input type="range" id="porMes" min="0" max="5000" step="100" value="1500">
+          <span class="valor-faixa" id="porMes-v"></span>
+        </div>
+      </fieldset>
+      <h3>Em que mês o cofrinho enche?</h3>
+      <div id="cheio" aria-live="polite"></div>
+      <div class="grafico" id="grafico-cofrinho"></div>
+      <div id="antecipar">
+        <fieldset>
+          <label class="nome" for="antes" id="antes-nome"></label>
+          <select id="antes"></select>
+        </fieldset>
+        <div class="opcoes" id="opcoes-antes" aria-live="polite"></div>
+      </div>
+      <p class="fonte">Conta simples, sem contar o rendimento do cofrinho.</p>
+    </section>
+  </div>
+
+  <section class="cartao" aria-labelledby="t-perguntas">
+    <h2 id="t-perguntas">Perguntas prontas</h2>
+    <p class="sub">Toque e veja a conta feita com a viagem montada acima.</p>
+    <div class="perguntas" id="perguntas"></div>
+    <div class="caixa-resposta" id="resposta" aria-live="polite" hidden></div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-cenarios">
+    <h2 id="t-cenarios">Lado a lado</h2>
+    <p class="sub">Até 3 versões da viagem. O plano oficial não muda.</p>
+    <div class="cenarios" id="cenarios"></div>
+  </section>
+</main>
+<p class="rodape">Protótipo para conversa. Nada aqui é salvo, enviado ou ligado ao app.</p>
+
+<script>
+/* ---------- dados inventados (exemplo) ---------- */
+const ANO = 2027
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']
+const CURTO = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez']
+// quanto a passagem e a hospedagem pesam em cada mês (1 = mês comum)
+const PESO_PASSAGEM = [1.35, 1.05, 1.0, 0.92, 0.85, 0.95, 1.4, 1.1, 0.9, 0.95, 1.0, 1.45]
+const PESO_HOSPEDAGEM = [1.25, 1.0, 0.95, 0.95, 0.9, 0.95, 1.3, 1.05, 0.95, 1.0, 1.0, 1.35]
+const DESTINOS = [
+  { id: 'vale', nome: 'Vale Quimera', tipo: 'Nacional', passagem: 900, noite: 420, dia: 180, aeroporto: 450, moeda: 0, imprevisto: 10 },
+  { id: 'porto', nome: 'Porto Lume', tipo: 'América do Sul', passagem: 2300, noite: 520, dia: 260, aeroporto: 700, moeda: 7.5, imprevisto: 15 },
+  { id: 'serra', nome: 'Serra Aurora', tipo: 'Europa', passagem: 5200, noite: 780, dia: 380, aeroporto: 950, moeda: 7.5, imprevisto: 15 },
+]
+const CAIXA_HOJE = 4800          // caixa de viagem em dezembro de 2026
+const CUSTO_VIDA_2029 = 22000    // quanto a família gasta por mês em 2029, no plano
+
+/* ---------- contas (sem tela) ---------- */
+function custo(d, mes, noites, pessoas) {
+  const quartos = Math.ceil(pessoas / 3)
+  const passagens = d.passagem * pessoas * PESO_PASSAGEM[mes]
+  const hospedagem = d.noite * quartos * noites * PESO_HOSPEDAGEM[mes]
+  const diaADia = d.dia * pessoas * (noites + 1)
+  const aeroporto = d.aeroporto
+  const moeda = ((hospedagem + diaADia) * d.moeda) / 100
+  const imprevisto = ((passagens + hospedagem + diaADia + aeroporto + moeda) * d.imprevisto) / 100
+  const total = passagens + hospedagem + diaADia + aeroporto + moeda + imprevisto
+  return { passagens, hospedagem, diaADia, aeroporto, moeda, imprevisto, total, porPessoaDia: total / (pessoas * (noites + 1)) }
+}
+// o caixa no mês da viagem: o de hoje mais um depósito por mês até lá (janeiro = 1 depósito)
+const caixaEm = (mes, aporte) => CAIXA_HOJE + aporte * (mes + 1)
+function primeiroQueCabe(d, noites, pessoas, aporte) {
+  for (let m = 0; m < 12; m++) if (caixaEm(m, aporte) >= custo(d, m, noites, pessoas).total) return m
+  return -1
+}
+function efeito2029(total, mes, aporte) {
+  const falta = Math.max(0, total - caixaEm(mes, aporte))
+  return { falta, dias: Math.round(falta / (CUSTO_VIDA_2029 / 30)) }
+}
+const arredonda = (v, passo) => Math.ceil(v / passo) * passo
+
+/* teto da viagem e cofrinho do cruzeiro. Aqui o mês vai de 0 (janeiro de 2027) a 23 (dezembro de 2028). */
+const FOLGA_DA_RESERVA = 15000   // o que existe acima da reserva de 6 meses de gastos (inventado)
+const ULTIMO_MES = 23
+const mesAno = i => `${MESES[i % 12]} de ${ANO + Math.floor(i / 12)}`
+const emDias = valor => Math.round(valor / (CUSTO_VIDA_2029 / 30))
+// o que pode sair da gordura: os dias aceitos, sem encostar na reserva de 6 meses
+function daGordura(dias) {
+  const pedido = (dias * CUSTO_VIDA_2029) / 30
+  return { valor: Math.min(pedido, FOLGA_DA_RESERVA), travou: pedido > FOLGA_DA_RESERVA }
+}
+// maior preço em que nenhuma parcela passa do que o caixa já juntou até ali (1 vez = à vista), de R$ 100 em R$ 100
+function tetoDaViagem(mes, vezes, aporte, dias) {
+  let teto = Infinity
+  for (let k = 1; k <= vezes; k++) teto = Math.min(teto, ((caixaEm(mes + k - 1, aporte) + daGordura(dias).valor) * vezes) / k)
+  return Math.floor((teto + 1e-6) / 100) * 100
+}
+const cofrinhoEm = (i, ja, porMes) => ja + porMes * (i + 1)
+// primeiro mês em que o cofrinho chega à meta: -1 = já está cheio, null = não enche até dezembro de 2028
+function quandoEnche(meta, ja, porMes) {
+  if (ja >= meta) return -1
+  for (let i = 0; i <= ULTIMO_MES; i++) if (cofrinhoEm(i, ja, porMes) >= meta) return i
+  return null
+}
+
+/* ---------- estado ---------- */
+const estado = { destino: 'porto', mes: 6, noites: 7, pessoas: 4, aporte: 3000, oculto: false, pergunta: null, cenarios: [],
+  dias: 0, parcelas: 10, meta: 30000, ja: 4000, porMes: 1500, antes: null }
+const destino = () => DESTINOS.find(d => d.id === estado.destino)
+
+/* ---------- formatação e olho ---------- */
+const brl = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR')
+const din = v => (estado.oculto ? 'R$ •••' : brl(v))
+const textoDias = n => (n < 1 ? 'menos de 1 dia' : n === 1 ? '1 dia' : `${n} dias`)
+const $ = id => document.getElementById(id)
+
+/* ---------- desenho ---------- */
+function desenharDestinos() {
+  $('destinos').innerHTML = DESTINOS.map(d =>
+    `<button type="button" data-d="${d.id}" aria-pressed="${d.id === estado.destino}">${d.nome}<small>${d.tipo}</small></button>`).join('')
+}
+function desenharMeses() {
+  $('mes').innerHTML = MESES.map((m, i) => `<option value="${i}" ${i === estado.mes ? 'selected' : ''}>${m} de ${ANO}</option>`).join('')
+}
+
+function desenharCusto() {
+  const d = destino(), c = custo(d, estado.mes, estado.noites, estado.pessoas)
+  const e = efeito2029(c.total, estado.mes, estado.aporte)
+  $('resumo-viagem').textContent = `${d.nome}, ${MESES[estado.mes]}, ${estado.noites} noites, ${estado.pessoas} pessoas`
+  $('total').textContent = din(c.total)
+  $('pordia').textContent = `${din(c.porPessoaDia)} por pessoa por dia`
+  const selo = $('selo')
+  if (!e.falta) {
+    selo.className = 'selo ok'
+    selo.textContent = 'Cabe no caixa de viagem'
+    $('efeito').textContent = '2029 não muda: a viagem sai só do caixa de viagem.'
+  } else {
+    selo.className = 'selo falta'
+    selo.textContent = `Faltam ${din(e.falta)} no caixa em ${MESES[estado.mes]}`
+    $('efeito').textContent = estado.oculto
+      ? 'Se a diferença sair da gordura, 2029 perde dias de vida garantida.'
+      : `Se a diferença sair da gordura, 2029 perde ${textoDias(e.dias)} de vida garantida.`
+  }
+  const partes = [
+    ['Passagens', c.passagens, false],
+    ['Hospedagem', c.hospedagem, false],
+    ['Comida, passeios e transporte lá', c.diaADia, false],
+    ['Aeroporto, estacionamento e traslado', c.aeroporto, true],
+    ['IOF e câmbio', c.moeda, true],
+    ['Margem de imprevistos', c.imprevisto, true],
+  ].filter(p => p[1] > 0)
+  $('partes').innerHTML = partes.map(([n, v, esquece]) =>
+    `<li><span>${n}${esquece ? '<span class="esquece">costuma ficar fora do plano</span>' : ''}</span><span>${din(v)}</span></li>`).join('')
+  document.querySelectorAll('[data-din=caixa]').forEach(x => (x.textContent = din(CAIXA_HOJE)))
+  // com o olho fechado os controles saem da tela: a posição deles também contaria o valor
+  for (const id of ['aporte', 'dias', 'meta', 'ja', 'porMes']) {
+    $(id).hidden = estado.oculto
+    $(id).value = estado.oculto ? $(id).min : estado[id]
+    $(id + '-v').textContent = estado.oculto ? `${id === 'dias' ? '' : 'R$ '}••• (abra o olho para mudar)`
+      : id === 'dias' ? (estado.dias === 0 ? 'nenhum' : textoDias(estado.dias)) : din(estado[id])
+  }
+  $('noites-v').textContent = `${estado.noites} noites`
+  $('pessoas').textContent = estado.pessoas
+  $('guardar').disabled = estado.cenarios.length >= 3
+}
+
+function desenharGrafico() {
+  const d = destino()
+  const custos = MESES.map((_, m) => custo(d, m, estado.noites, estado.pessoas).total)
+  const caixas = MESES.map((_, m) => caixaEm(m, estado.aporte))
+  const cabe = custos.map((v, m) => caixas[m] >= v)
+  const primeiro = cabe.indexOf(true)
+  const barato = custos.indexOf(Math.min(...custos))
+  const baratoQueCabe = cabe.some(Boolean)
+    ? custos.map((v, m) => [v, m]).filter(([, m]) => cabe[m]).sort((a, b) => a[0] - b[0])[0][1]
+    : -1
+  let frase
+  if (primeiro < 0) frase = `Com ${din(estado.aporte)} por mês, esta viagem não cabe em nenhum mês de ${ANO}.`
+  else if (baratoQueCabe === barato) frase = `Melhor mês: ${MESES[barato]}. É o mais barato e o caixa já alcança.`
+  else frase = `Mais barato é ${MESES[barato]}, mas o caixa só alcança em ${MESES[primeiro]}. O mais barato que já cabe é ${MESES[baratoQueCabe]}.`
+  $('resposta-grafico').textContent = frase
+  $('legenda').hidden = estado.oculto
+  $('dica-grafico').hidden = estado.oculto
+  if (estado.oculto) {
+    $('area-grafico').innerHTML = '<div class="escondido">Valores escondidos. Abra o olho para ver o gráfico.</div>'
+    return
+  }
+  const maior = Math.max(...custos, ...caixas) * 1.08
+  const rotulo = m => `${MESES[m]}: viagem ${brl(custos[m])}, caixa ${brl(caixas[m])}, ${cabe[m] ? 'cabe' : 'ainda não cabe'}`
+  const largura = $('area-grafico').clientWidth
+  if (largura < 600) {
+    // tela estreita: um mês por linha, com letra em tamanho real e 44 px de altura para o dedo
+    const alto = 44, x0 = 40, x1 = largura - 58
+    const x = v => x0 + ((x1 - x0) * v) / maior
+    const meio = m => alto * m + alto / 2
+    const linhas = custos.map((v, m) => {
+      const sel = m === estado.mes
+      const cor = sel ? '#1d1d1b' : '#6b675f', peso = sel ? 700 : 400
+      return `<g class="barra" data-m="${m}" tabindex="0" role="button" aria-label="${rotulo(m)}">
+        <rect class="fundo" x="1" y="${alto * m}" width="${largura - 2}" height="${alto}" fill="transparent" rx="6"/>
+        <text x="4" y="${meio(m) + 5}" font-size="14" fill="${cor}" font-weight="${peso}">${CURTO[m]}</text>
+        <rect x="${x0}" y="${meio(m) - 12}" width="${x(v) - x0}" height="24" rx="3"
+          fill="${cabe[m] ? 'var(--verde)' : 'var(--cinza)'}" ${sel ? 'stroke="#1d1d1b" stroke-width="2.5"' : ''}/>
+        <text x="${largura - 4}" y="${meio(m) + 5}" text-anchor="end" font-size="14" fill="${cor}" font-weight="${peso}">${Math.round(v / 1000)} mil</text>
+      </g>`
+    }).join('')
+    const caminho = caixas.map((v, m) => `${x(v)},${meio(m)}`).join(' ')
+    const bolas = caixas.map((v, m) => `<circle cx="${x(v)}" cy="${meio(m)}" r="3.5" fill="#1d1d1b"/>`).join('')
+    $('area-grafico').innerHTML = `<svg viewBox="0 0 ${largura} ${alto * 12}" role="group"
+        aria-label="Custo da viagem em cada mês de ${ANO} e o caixa de viagem acumulado. ${frase}">
+      ${linhas}<g pointer-events="none"><polyline points="${caminho}" fill="none" stroke="#1d1d1b" stroke-width="2"/>${bolas}</g></svg>`
+    return
+  }
+  const L = 640, A = 260, mx = 40, base = 220, topo = 16
+  const y = v => base - ((base - topo) * v) / maior
+  const passo = (L - mx - 10) / 12, larg = passo * 0.62
+  const cx = m => mx + passo * m + passo / 2
+  const grade = [0.25, 0.5, 0.75, 1].map(f => {
+    const v = maior * f
+    return `<line x1="${mx}" x2="${L - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#ece8df"/>
+      <text x="${mx - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6b675f">${Math.round(v / 1000)} mil</text>`
+  }).join('')
+  const barras = custos.map((v, m) => {
+    const sel = m === estado.mes
+    return `<g class="barra" data-m="${m}" tabindex="0" role="button"
+        aria-label="${rotulo(m)}">
+      <rect class="fundo" x="${cx(m) - passo / 2 + 1}" y="${topo}" width="${passo - 2}" height="${base - topo}" fill="transparent" rx="4"/>
+      <rect x="${cx(m) - larg / 2}" y="${y(v)}" width="${larg}" height="${base - y(v)}" rx="3"
+        fill="${cabe[m] ? 'var(--verde)' : 'var(--cinza)'}" ${sel ? 'stroke="#1d1d1b" stroke-width="2.5"' : ''}/>
+      <text x="${cx(m)}" y="${base + 16}" text-anchor="middle" font-size="12" fill="${sel ? '#1d1d1b' : '#6b675f'}" font-weight="${sel ? 700 : 400}">${CURTO[m]}</text>
+      ${sel ? `<text x="${cx(m)}" y="${y(v) - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#1d1d1b">${Math.round(v / 1000)} mil</text>` : ''}
+    </g>`
+  }).join('')
+  const linha = caixas.map((v, m) => `${cx(m)},${y(v)}`).join(' ')
+  const pontos = caixas.map((v, m) => `<circle cx="${cx(m)}" cy="${y(v)}" r="3" fill="#1d1d1b"/>`).join('')
+  $('area-grafico').innerHTML = `<svg viewBox="0 0 ${L} ${A}" role="img"
+      aria-label="Custo da viagem em cada mês de ${ANO} e o caixa de viagem acumulado. ${frase}">
+    ${grade}<line x1="${mx}" x2="${L - 10}" y1="${base}" y2="${base}" stroke="#cfcac0"/>
+    ${barras}<polyline points="${linha}" fill="none" stroke="#1d1d1b" stroke-width="2"/>${pontos}</svg>`
+}
+
+/* ---------- teto da viagem: à vista contra parcelado sem juros ---------- */
+function desenharTeto() {
+  const { mes, aporte, dias, parcelas: n } = estado
+  $('parcelas').textContent = `${n}x`
+  if (estado.oculto) return ($('teto').innerHTML = '<div class="escondido">Valores escondidos. Abra o olho para ver o teto.</div>')
+  const d = destino(), preco = custo(d, mes, estado.noites, estado.pessoas).total
+  const vista = tetoDaViagem(mes, 1, aporte, dias), parcelado = tetoDaViagem(mes, n, aporte, dias)
+  const g = daGordura(dias), fim = mes + n - 1
+  const extra = !dias ? '' : g.travou ? ` Da gordura entram só mais ${brl(g.valor)}: acima disso, mexe na reserva de 6 meses.`
+    : ` Mais ${brl(g.valor)} da gordura, pelos ${textoDias(dias)} de 2029.`
+  const cabeVista = preco <= vista, cabeParcelado = preco <= parcelado
+  const veredito = cabeVista ? 'A viagem montada fica dentro do teto, até à vista.'
+    : cabeParcelado ? `A viagem montada só cabe parcelada: à vista, passa ${brl(preco - vista)} do teto.`
+    : `A viagem montada passa do teto: ${brl(preco - Math.max(vista, parcelado))} acima.`
+  $('teto').innerHTML = `<div class="opcoes">
+      <div class="opcao ${vista >= parcelado ? 'maior' : ''}"><h4>À vista, em ${mesAno(mes)}</h4><p class="numero">${brl(vista)}</p>
+        <p>Por quê: é o que o caixa de viagem já terá juntado.${extra}</p></div>
+      <div class="opcao ${parcelado > vista ? 'maior' : ''}"><h4>Em ${n} vezes sem juros</h4><p class="numero">${brl(parcelado)}</p>
+        <p>Por quê: o caixa continua recebendo até a última parcela, em ${mesAno(fim)}.${extra}</p>
+        <p>Parcela de ${brl(parcelado / n)}. Até lá, o caixa de viagem fica comprometido.</p></div>
+    </div>
+    <div class="selo ${cabeVista || cabeParcelado ? 'ok' : 'falta'}">${veredito}</div>
+    <p class="efeito">${dias ? `Gastando o teto, 2029 perde ${textoDias(emDias(g.valor))} de vida garantida.` : 'Dentro do teto, 2029 não muda.'}</p>`
+}
+
+/* ---------- cofrinho do cruzeiro ---------- */
+function desenharCofrinho() {
+  const { meta, ja, porMes, oculto } = estado
+  $('antecipar').hidden = oculto
+  if (oculto) {
+    $('grafico-cofrinho').innerHTML = $('antes').innerHTML = $('opcoes-antes').innerHTML = ''
+    $('cheio').innerHTML = '<div class="escondido">Valores escondidos. Abra o olho para ver o cofrinho.</div>'
+    return
+  }
+  const cheio = quandoEnche(meta, ja, porMes)
+  $('cheio').innerHTML = `<p class="resposta">${cheio === -1 ? 'Já está cheio.' : cheio === null ? 'Não enche até dezembro de 2028.'
+      : `Em ${mesAno(cheio)}, com ${cheio + 1} ${cheio ? 'depósitos' : 'depósito'}.`}</p>
+    <p class="efeito">${cheio === null ? 'O plano só enxerga até lá. Guardem mais por mês ou baixem a meta. E ir tem um preço:' : 'Com o cofrinho cheio, a gordura fica intacta. Mas ir tem um preço:'} esses ${brl(meta)} pagariam ${textoDias(emDias(meta))} de 2029.</p>
+    <p class="fonte">Junto com o caixa de viagem, são ${brl(porMes + estado.aporte)} guardados por mês.</p>`
+  graficoCofrinho(cheio)
+
+  const ultimo = cheio === null ? ULTIMO_MES : cheio - 1
+  $('antecipar').hidden = ultimo < 0
+  if (ultimo < 0) return
+  const alvo = estado.antes !== null && estado.antes <= ultimo ? estado.antes : cheio === null ? ultimo : Math.max(0, cheio - 6)
+  $('antes-nome').textContent = cheio === null ? 'O que falta para ir em:' : 'Dá para antecipar? Ir em:'
+  $('antes').innerHTML = Array.from({ length: ultimo + 1 }, (_, i) => `<option value="${i}" ${i === alvo ? 'selected' : ''}>${mesAno(i)}</option>`).join('')
+  const precisa = arredonda((meta - ja) / (alvo + 1), 50), falta = meta - cofrinhoEm(alvo, ja, porMes)
+  $('opcoes-antes').innerHTML = `
+    <div class="opcao"><h4>Guardando mais</h4><p class="numero">${brl(precisa)}</p>
+      <p>por mês, ${brl(precisa - porMes)} a mais. 2029 não muda, se esse extra sair da sobra do mês.</p></div>
+    <div class="opcao"><h4>Completando com a gordura</h4><p class="numero">${brl(falta)}</p>
+      <p>${falta > FOLGA_DA_RESERVA ? 'Não dá: mexe na reserva de 6 meses.' : `2029 perde ${textoDias(emDias(falta))} de vida garantida. A reserva de 6 meses continua inteira.`}</p></div>`
+}
+function graficoCofrinho(cheio) {
+  const area = $('grafico-cofrinho'), { meta, ja, porMes } = estado
+  if (cheio === -1) return (area.innerHTML = '')
+  const L = Math.max(260, area.clientWidth), topo = 26, base = 136, passo = L / (ULTIMO_MES + 1)
+  const fim = cheio === null ? ULTIMO_MES : cheio
+  const y = v => base - Math.min(1, v / meta) * (base - topo)
+  const centro = i => Math.min(L - 26, Math.max(26, (i + 0.5) * passo))
+  const marcas = [0, fim, ULTIMO_MES].filter((i, p, l) => l.indexOf(i) === p && (i === fim || Math.abs(centro(i) - centro(fim)) > 56))
+  const barras = Array.from({ length: fim + 1 }, (_, i) => {
+    const v = cofrinhoEm(i, ja, porMes)
+    return `<rect x="${i * passo + 1.5}" y="${y(v)}" width="${passo - 3}" height="${base - y(v)}" rx="2" fill="${i === cheio ? 'var(--verde)' : 'var(--cinza)'}"/>`
+  }).join('')
+  area.innerHTML = `<svg viewBox="0 0 ${L} 158" role="img" aria-label="${cheio === null ? 'O cofrinho não chega à meta até dezembro de 2028' : `O cofrinho chega à meta em ${mesAno(cheio)}`}">
+    ${barras}<line x1="0" x2="${L}" y1="${topo}" y2="${topo}" stroke="#6b675f" stroke-dasharray="4 4"/>
+    <line x1="0" x2="${L}" y1="${base}" y2="${base}" stroke="#cfcac0"/>
+    <text x="0" y="${topo - 9}" font-size="13" fill="#6b675f">meta: ${brl(meta)}</text>
+    ${marcas.map(i => `<text x="${centro(i)}" y="153" text-anchor="middle" font-size="13" fill="${i === cheio ? '#1e5a37' : '#6b675f'}" font-weight="${i === cheio ? 700 : 400}">${CURTO[i % 12]}/${27 + Math.floor(i / 12)}</text>`).join('')}</svg>`
+}
+
+/* ---------- perguntas prontas: resposta calculada, com fato, estimativa e fonte ---------- */
+const PERGUNTAS = [
+  { id: 'melhor', texto: 'Qual é o melhor mês que já cabe no caixa?' },
+  { id: 'julho', texto: 'Quanto guardar por mês para ir no mês escolhido?' },
+  { id: 'encurtar', texto: 'Se eu tirar 2 noites, quanto economizo?' },
+]
+function responder(id) {
+  const d = destino(), { noites, pessoas, aporte, mes } = estado
+  if (id === 'melhor') {
+    const opcoes = MESES.map((_, m) => ({ m, v: custo(d, m, noites, pessoas).total })).filter(o => caixaEm(o.m, aporte) >= o.v)
+    if (!opcoes.length)
+      return [`Nenhum mês de ${ANO} cabe com ${din(aporte)} por mês.`, `Experimente menos noites ou outro destino.`]
+    const b = opcoes.sort((a, c) => a.v - c.v)[0]
+    return [`${MESES[b.m]}: ${din(b.v)} para ${pessoas} pessoas e ${noites} noites, e o caixa já alcança.`,
+      `Ir em ${MESES[mes]} custa ${din(custo(d, mes, noites, pessoas).total)}.`]
+  }
+  if (id === 'julho') {
+    const total = custo(d, mes, noites, pessoas).total
+    const precisa = Math.max(0, arredonda((total - CAIXA_HOJE) / (mes + 1), 50))
+    return [precisa <= aporte
+      ? `Para ${MESES[mes]}, ${din(precisa)} por mês já bastam. Hoje entram ${din(aporte)}.`
+      : `Para ${MESES[mes]}, precisam entrar ${din(precisa)} por mês, ${din(precisa - aporte)} a mais que hoje.`,
+      `São ${mes + 1} depósitos até a viagem, somados ao caixa de hoje.`]
+  }
+  const n = Math.max(3, noites - 2)
+  const agora = custo(d, mes, noites, pessoas).total, menor = custo(d, mes, n, pessoas).total
+  const antes = primeiroQueCabe(d, noites, pessoas, aporte), depois = primeiroQueCabe(d, n, pessoas, aporte)
+  return [`Com ${n} noites, economiza ${din(agora - menor)}.`,
+    depois < 0 ? `Mesmo assim, não cabe em ${ANO}.`
+      : antes === depois ? `O caixa alcança no mesmo mês: ${MESES[depois]}.`
+      : `O caixa passa a alcançar em ${MESES[depois]}${antes < 0 ? '' : `, e não em ${MESES[antes]}`}.`]
+}
+function desenharPerguntas() {
+  $('perguntas').innerHTML = PERGUNTAS.map(p =>
+    `<button type="button" data-p="${p.id}" aria-pressed="${estado.pergunta === p.id}">${p.texto}</button>`).join('')
+  const caixa = $('resposta')
+  if (!estado.pergunta) return (caixa.hidden = true)
+  const [a, b] = responder(estado.pergunta)
+  caixa.hidden = false
+  caixa.innerHTML = `<p><b>${a}</b></p><p>${b}</p>
+    <p class="tipo">Fato: caixa de hoje e quanto entra por mês. Estimativa: custo da viagem (guia do exemplo).</p>`
+}
+
+/* ---------- lado a lado ---------- */
+function desenharCenarios() {
+  const lista = estado.cenarios.map(s => {
+    const d = DESTINOS.find(x => x.id === s.destino)
+    const c = custo(d, s.mes, s.noites, s.pessoas), e = efeito2029(c.total, s.mes, estado.aporte)
+    return { s, d, c, e }
+  })
+  if (!lista.length) {
+    $('cenarios').innerHTML = '<p class="vazio">Monte uma viagem e toque em "Guardar para comparar".</p>'
+    return
+  }
+  const melhor = lista.reduce((a, b) => (b.c.porPessoaDia < a.c.porPessoaDia ? b : a))
+  $('cenarios').innerHTML = lista.map((x, i) => `<article class="cenario">
+      <h3>${x.d.nome} · ${CURTO[x.s.mes]} · ${x.s.noites} noites</h3>
+      ${lista.length > 1 && x === melhor ? '<span class="melhor">mais barata por dia</span>' : ''}
+      <p><b>${din(x.c.total)}</b> no total, ${din(x.c.porPessoaDia)} por pessoa por dia</p>
+      <p>${x.e.falta ? `Faltam ${din(x.e.falta)} no caixa${estado.oculto ? '' : `: 2029 perderia ${textoDias(x.e.dias)}`}` : 'Cabe no caixa: 2029 não muda'}</p>
+      <button type="button" data-tirar="${i}">Tirar</button>
+    </article>`).join('')
+}
+
+function desenhar() {
+  desenharDestinos(); desenharCusto(); desenharGrafico(); desenharTeto(); desenharCofrinho(); desenharPerguntas(); desenharCenarios()
+  $('olho').textContent = estado.oculto ? 'Mostrar valores' : 'Esconder valores'
+  $('olho').setAttribute('aria-pressed', String(estado.oculto))
+}
+
+/* ---------- toques ---------- */
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-d],[data-p],[data-tirar],.barra')
+  if (!t) return
+  if (t.dataset.d) estado.destino = t.dataset.d
+  else if (t.dataset.p) estado.pergunta = estado.pergunta === t.dataset.p ? null : t.dataset.p
+  else if (t.dataset.tirar !== undefined) estado.cenarios.splice(Number(t.dataset.tirar), 1)
+  else { estado.mes = Number(t.dataset.m); $('mes').value = estado.mes }
+  desenhar()
+})
+document.addEventListener('keydown', ev => {
+  const t = ev.target.closest && ev.target.closest('.barra')
+  if (t && (ev.key === 'Enter' || ev.key === ' ')) {
+    ev.preventDefault(); estado.mes = Number(t.dataset.m); $('mes').value = estado.mes; desenhar()
+    document.querySelector(`.barra[data-m="${estado.mes}"]`).focus()
+  }
+})
+$('mes').addEventListener('change', e => { estado.mes = Number(e.target.value); desenhar() })
+$('noites').addEventListener('input', e => { estado.noites = Number(e.target.value); desenhar() })
+for (const id of ['aporte', 'dias', 'meta', 'ja', 'porMes'])
+  $(id).addEventListener('input', e => { estado[id] = Number(e.target.value); desenhar() })
+$('antes').addEventListener('change', e => { estado.antes = Number(e.target.value); desenhar() })
+$('menos-parcelas').addEventListener('click', () => { estado.parcelas = Math.max(2, estado.parcelas - 1); desenhar() })
+$('mais-parcelas').addEventListener('click', () => { estado.parcelas = Math.min(12, estado.parcelas + 1); desenhar() })
+$('menos').addEventListener('click', () => { estado.pessoas = Math.max(1, estado.pessoas - 1); desenhar() })
+$('mais').addEventListener('click', () => { estado.pessoas = Math.min(8, estado.pessoas + 1); desenhar() })
+$('olho').addEventListener('click', () => { estado.oculto = !estado.oculto; desenhar() })
+$('guardar').addEventListener('click', () => {
+  if (estado.cenarios.length >= 3) return
+  estado.cenarios.push({ destino: estado.destino, mes: estado.mes, noites: estado.noites, pessoas: estado.pessoas })
+  desenhar()
+})
+
+// girar o celular ou mudar a largura da janela redesenha só os gráficos
+let larguraAntes = window.innerWidth
+window.addEventListener('resize', () => {
+  if (window.innerWidth === larguraAntes) return
+  larguraAntes = window.innerWidth
+  desenharGrafico()
+  desenharCofrinho()
+})
+
+desenharMeses()
+desenhar()
+</script>
+</body>
+</html>
