@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Família · Reunião do mês (exemplo)</title>
+<style>
+  :root{--fundo:#f6f4ef;--card:#fff;--tinta:#1d1d1b;--suave:#6b6a65;--linha:#e3e0d8;--verde:#2f7d4f;--amarelo:#b98a12;--vermelho:#b8402f;--azul:#2c5d8a}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--fundo);color:var(--tinta)}
+  header{position:sticky;top:0;z-index:2;background:var(--tinta);color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  header b{font-size:17px}
+  .selo{background:#ffd75e;color:#1d1d1b;font-weight:700;font-size:12px;padding:2px 8px;border-radius:99px;letter-spacing:.04em}
+  .olho{margin-left:auto;background:none;border:1px solid #fff6;color:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer}
+  main{max-width:1180px;margin:0 auto;padding:16px;display:grid;gap:16px}
+  @media(min-width:900px){main{grid-template-columns:1.25fr 1fr;align-items:start}.largo{grid-column:1/-1}}
+  .card{background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:16px}
+  h1{font-size:20px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}
+  .sub{color:var(--suave);font-size:14px;margin:0}
+  .abas{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .abas button,.seg button{font:inherit;font-size:14px;border:1px solid var(--linha);background:#fff;border-radius:99px;padding:7px 12px;cursor:pointer;min-height:40px}
+  .abas button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  .decisao{border:1px solid var(--linha);border-radius:12px;padding:12px;margin-top:10px}
+  .decisao.ok{border-color:var(--verde);background:#f1f8f3}
+  .decisao .topo{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .efeito{font-weight:700;white-space:nowrap}
+  .pos{color:var(--verde)}.neg{color:var(--vermelho)}.ext{color:var(--amarelo)}
+  .tipo{font-size:12px;color:var(--suave)}
+  .votos{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .votos button{flex:1;min-width:130px;min-height:44px;font:inherit;font-size:14px;border-radius:10px;border:1px solid var(--linha);background:#fff;cursor:pointer}
+  .votos button[aria-pressed=true]{background:var(--verde);color:#fff;border-color:var(--verde)}
+  .grafico svg{width:100%;height:auto;display:block}
+  .resposta{font-size:15px;margin:8px 0 0}
+  .lista{list-style:none;padding:0;margin:8px 0 0}
+  .lista li{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:10px 0;border-top:1px solid var(--linha);align-items:center}
+  .lista select{font:inherit;font-size:14px;padding:6px;border-radius:8px;border:1px solid var(--linha);min-height:40px}
+  .alerta{background:#fdf1ee;border:1px solid #f0c9bf;border-radius:10px;padding:10px;margin-top:10px;font-size:14px}
+  .comandos{display:grid;gap:8px;margin-top:8px}
+  .comandos button{text-align:left;font:inherit;font-size:15px;border:1px solid var(--linha);background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px}
+  .comandos button:hover{border-color:var(--azul)}
+  .resp-cmd{margin-top:10px;font-size:14px;background:#f2f5f9;border-radius:10px;padding:10px;display:none}
+  .resp-cmd.on{display:block}
+  .barra{height:10px;background:#eee;border-radius:99px;overflow:hidden;margin-top:6px}
+  .barra i{display:block;height:100%;background:var(--verde)}
+  .oculto .num{filter:blur(7px);user-select:none}
+  .papel-nota{font-size:13px;color:var(--suave);margin-top:6px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <b>Central da Família</b><span class="selo">EXEMPLO · dados inventados</span>
+  <button class="olho" id="olho" type="button" aria-pressed="false">Fechar o olho</button>
+</header>
+
+<main id="app">
+  <section class="card largo">
+    <h1>Reunião do mês: dezembro</h1>
+    <p class="sub">Cinco decisões. Cada uma só vale quando os dois do casal tocam "concordo". O efeito em 2029 aparece na hora.</p>
+    <div class="abas" role="group" aria-label="Ver a tela como">
+      <span class="sub" style="align-self:center">Ver como:</span>
+      <button type="button" data-papel="casal" aria-pressed="true">Casal (Ana e Bruno)</button>
+      <button type="button" data-papel="filha" aria-pressed="false">Lia (filha)</button>
+      <button type="button" data-papel="assessora" aria-pressed="false">Duda (Assessora da Casa)</button>
+    </div>
+    <p class="papel-nota" id="papelNota"></p>
+  </section>
+
+  <section class="card" id="cardDecisoes">
+    <h2>As 5 decisões</h2>
+    <p class="sub">Verde é saída que diminui ou dinheiro guardado. Amarelo é provável, ainda não certo. Vermelho é o que piora.</p>
+    <div id="decisoes"></div>
+  </section>
+
+  <div style="display:grid;gap:16px">
+    <section class="card grafico" id="cardGrafico">
+      <h2>Quanto da vida de 2029 o rendimento seguro já paga?</h2>
+      <div id="grafico"></div>
+      <p class="resposta" id="resposta"></p>
+      <p class="papel-nota">Estimativa. Conta só aplicações e aluguéis. Empresas ficam fora; dinheiro que entra uma vez conta só no mês em que entra.</p>
+    </section>
+
+    <section class="card" id="cardCombinados">
+      <h2>Combinados com dono e data</h2>
+      <p class="sub">Toda decisão aprovada vira um combinado. Sem dono, ela depende da memória de alguém.</p>
+      <ul class="lista" id="combinados"></ul>
+      <div class="alerta" id="semDono" hidden></div>
+    </section>
+
+    <section class="card" id="cardChecklist">
+      <h2>Mês passado: previsto contra realizado</h2>
+      <div id="checklist"></div>
+    </section>
+
+    <section class="card" id="cardComandos">
+      <h2>Perguntas prontas</h2>
+      <div class="comandos">
+        <button type="button" data-cmd="menor">Qual é a menor decisão com o maior efeito em 2029?</button>
+        <button type="button" data-cmd="memoria">O que hoje depende da memória de uma pessoa só?</button>
+        <button type="button" data-cmd="quitar">Antecipar o cartão ou deixar o dinheiro rendendo?</button>
+      </div>
+      <div class="resp-cmd" id="respCmd" role="status"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+// Tudo inventado. Unidade: pontos percentuais de cobertura de 2029 (rendimento seguro ÷ gasto previsto de 2029).
+const BASE = 86 // % já coberto hoje, no exemplo
+const DECISOES = [
+  { id:'lazer', titulo:'Baixar o limite de lazer em 10% até junho', efeito:+1.8, tipo:'certo', fonte:'Planejamento: limite de lazer', dono:'Ana', paraFilha:false, casa:false },
+  { id:'venda', titulo:'Guardar a venda do carro antigo em vez de usar no mês', efeito:+2.6, tipo:'certo', fonte:'Entrada única de dezembro, conta só neste mês', dono:'Bruno', paraFilha:false, casa:false },
+  { id:'aluguel', titulo:'Pedir reajuste do aluguel do apartamento em março', efeito:+1.1, tipo:'provavel', fonte:'Guardado: contrato de aluguel (reajuste ainda não aceito)', dono:'', paraFilha:false, casa:false },
+  { id:'lia', titulo:'Manter o limite da Lia e ela anotar os gastos dela', efeito:+0.3, tipo:'certo', fonte:'Meu orçamento da Lia', dono:'Lia', paraFilha:true, casa:false },
+  { id:'cartao', titulo:'Antecipar as parcelas do cartão', efeito:-0.4, tipo:'negativo', fonte:'Cartões: parcelas sem juros; antecipar tira dinheiro que renderia', dono:'', paraFilha:false, casa:false },
+]
+const CASA = [ { id:'feira', titulo:'Anotar a feira da semana no Anotar', dono:'Duda', data:'toda sexta' } ]
+const PESSOAS = ['', 'Ana', 'Bruno', 'Lia', 'Duda']
+const DATAS = ['', 'até 10/01', 'até 31/01', 'até 15/02', 'até 31/03']
+const MES_PASSADO = [
+  { o:'Guardar o 13º', previsto:3.0, real:3.0 },
+  { o:'Lazer no limite combinado', previsto:1.0, real:0.4 },
+  { o:'Revisar seguro do carro', previsto:0.5, real:0 },
+]
+const estado = { papel:'casal', oculto:false, votos:{}, dono:{}, data:{} }
+DECISOES.forEach(d => { estado.votos[d.id] = { Ana:false, Bruno:false }; estado.dono[d.id] = d.dono; estado.data[d.id] = d.dono ? 'até 31/01' : '' })
+// começa com uma decisão já aprovada, para o gráfico ter o que comparar
+estado.votos.venda = { Ana:true, Bruno:true }
+
+const $ = s => document.querySelector(s)
+const aprovada = id => estado.votos[id].Ana && estado.votos[id].Bruno
+const fmt = n => (n > 0 ? '+' : '') + n.toFixed(1).replace('.', ',')
+const pct = n => n.toFixed(1).replace('.', ',') + '%'
+const cor = d => d.tipo === 'negativo' ? 'neg' : d.tipo === 'provavel' ? 'ext' : 'pos'
+const nomeTipo = { certo:'certo', provavel:'provável, ainda não certo', negativo:'piora' }
+
+function cobertura(){
+  let certo = BASE, provavel = 0
+  DECISOES.forEach(d => { if (!aprovada(d.id)) return; if (d.tipo === 'provavel') provavel += d.efeito; else certo += d.efeito })
+  return { certo, provavel }
+}
+
+function desenhaDecisoes(){
+  const lista = estado.papel === 'filha' ? DECISOES.filter(d => d.paraFilha) : DECISOES
+  $('#decisoes').innerHTML = lista.map(d => {
+    const v = estado.votos[d.id], ok = aprovada(d.id), casal = estado.papel === 'casal'
+    return `<div class="decisao ${ok ? 'ok' : ''}">
+      <div class="topo"><b>${d.titulo}</b><span class="efeito ${cor(d)} num">${fmt(d.efeito)} pts</span></div>
+      <div class="tipo">${nomeTipo[d.tipo]} · fonte: ${d.fonte}</div>
+      ${casal ? `<div class="votos">
+        <button type="button" data-voto="${d.id}|Ana" aria-pressed="${v.Ana}">${v.Ana ? '✓ ' : ''}Ana concorda</button>
+        <button type="button" data-voto="${d.id}|Bruno" aria-pressed="${v.Bruno}">${v.Bruno ? '✓ ' : ''}Bruno concorda</button>
+      </div>` : `<div class="tipo" style="margin-top:8px">${ok ? 'Aprovado pelo casal.' : 'O casal ainda vai decidir.'}</div>`}
+    </div>`
+  }).join('')
+}
+
+function desenhaGrafico(){
+  const { certo, provavel } = cobertura()
+  const W = 520, H = 170, x0 = 120, larg = W - x0 - 20
+  const escala = v => Math.max(0, Math.min(100, v)) / 100 * larg
+  const linhas = [
+    { r:'Hoje', v:BASE, c:'#9a978f' },
+    { r:'Com o aprovado', v:certo, c:'#2f7d4f', extra:provavel },
+  ]
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cobertura de 2029: hoje ${pct(BASE)}, com o aprovado ${pct(certo)}">`
+  linhas.forEach((l, i) => {
+    const y = 20 + i * 60
+    svg += `<text x="0" y="${y + 22}" font-size="14" fill="#1d1d1b">${l.r}</text>`
+    svg += `<rect x="${x0}" y="${y}" width="${larg}" height="34" rx="6" fill="#eeece6"/>`
+    svg += `<rect x="${x0}" y="${y}" width="${escala(l.v)}" height="34" rx="6" fill="${l.c}"/>`
+    if (l.extra > 0) svg += `<rect x="${x0 + escala(l.v)}" y="${y}" width="${escala(l.v + l.extra) - escala(l.v)}" height="34" fill="#e5c45a"/>`
+    svg += `<text class="num" x="${x0 + 8}" y="${y + 22}" font-size="14" font-weight="700" fill="#fff">${pct(l.v)}</text>`
+  })
+  const xm = x0 + larg
+  svg += `<line x1="${xm}" y1="12" x2="${xm}" y2="${H - 22}" stroke="#1d1d1b" stroke-dasharray="4 3"/>`
+  svg += `<text x="${xm}" y="${H - 6}" font-size="12" text-anchor="end" fill="#6b6a65">100% = 2029 pago só com rendimento seguro</text>`
+  svg += `</svg>`
+  $('#grafico').innerHTML = svg
+  const falta = Math.max(0, 100 - certo)
+  $('#resposta').innerHTML = `<b>Resposta:</b> com o que os dois aprovaram, <b class="num">${pct(certo)}</b> da vida de 2029 está paga pelo rendimento seguro. Faltam <b class="num">${pct(falta)}</b>.` +
+    (provavel > 0 ? ` O reajuste do aluguel somaria <span class="num">${fmt(provavel)} pts</span>, em amarelo, porque ainda não é certo.` : '')
+}
+
+function desenhaCombinados(){
+  let itens = DECISOES.filter(d => aprovada(d.id)).map(d => ({ id:d.id, titulo:d.titulo, dono:estado.dono[d.id], data:estado.data[d.id], paraFilha:d.paraFilha }))
+  if (estado.papel === 'filha') itens = itens.filter(i => i.paraFilha)
+  if (estado.papel === 'assessora') itens = CASA.map(c => ({ ...c, fixo:true }))
+  const editar = estado.papel === 'casal'
+  $('#combinados').innerHTML = itens.length ? itens.map(i => `<li><span>${i.titulo}</span><span>${editar && !i.fixo ?
+      `<select aria-label="Dono" data-dono="${i.id}">${PESSOAS.map(p => `<option ${p === i.dono ? 'selected' : ''} value="${p}">${p || 'sem dono'}</option>`).join('')}</select>
+       <select aria-label="Data" data-data="${i.id}">${DATAS.map(p => `<option ${p === i.data ? 'selected' : ''} value="${p}">${p || 'sem data'}</option>`).join('')}</select>`
+      : `<span class="tipo">${i.dono || 'sem dono'} · ${i.data || 'sem data'}</span>`}</span></li>`).join('')
+    : '<li><span class="sub">Nenhum combinado ainda. Aprove uma decisão para ele aparecer aqui.</span></li>'
+  const soltos = editar ? itens.filter(i => !i.dono || !i.data) : []
+  $('#semDono').hidden = !soltos.length
+  $('#semDono').innerHTML = soltos.length ? `<b>${soltos.length} combinado${soltos.length > 1 ? 's' : ''} sem dono ou sem data.</b> Escolha acima quem cuida e até quando.` : ''
+}
+
+function desenhaChecklist(){
+  const p = MES_PASSADO.reduce((a, i) => a + i.previsto, 0), r = MES_PASSADO.reduce((a, i) => a + i.real, 0)
+  const taxa = Math.round(r / p * 100)
+  $('#checklist').innerHTML = `<p class="sub">Novembro: <b class="num">${taxa}%</b> do efeito previsto em 2029 aconteceu (${taxa >= 100 ? 'melhor' : taxa >= 90 ? 'igual' : 'pior'} que a projeção).</p>
+    <div class="barra"><i style="width:${Math.min(100, taxa)}%"></i></div>
+    <ul class="lista">${MES_PASSADO.map(i => `<li><span>${i.o}</span><span class="num ${i.real >= i.previsto ? 'pos' : 'neg'}">${Math.round(i.real / i.previsto * 100)}%</span></li>`).join('')}</ul>`
+}
+
+function desenhaPapel(){
+  const p = estado.papel
+  const notas = {
+    casal:'O casal vê tudo e decide. É a tela que vocês usam na reunião.',
+    filha:'A Lia vê só a decisão e o combinado dela. O resto da família fica de fora.',
+    assessora:'A Duda vê só o combinado da casa. Nenhum número, nenhuma decisão de dinheiro.',
+  }
+  $('#papelNota').textContent = notas[p]
+  $('#cardGrafico').hidden = p !== 'casal'
+  $('#cardChecklist').hidden = p !== 'casal'
+  $('#cardComandos').hidden = p !== 'casal'
+  $('#cardDecisoes').hidden = p === 'assessora'
+  document.querySelectorAll('[data-papel]').forEach(b => b.setAttribute('aria-pressed', b.dataset.papel === p))
+}
+
+function tudo(){ desenhaPapel(); desenhaDecisoes(); desenhaGrafico(); desenhaCombinados(); desenhaChecklist(); document.body.classList.toggle('oculto', estado.oculto) }
+
+const COMANDOS = {
+  menor(){
+    const r = DECISOES.filter(d => d.tipo === 'certo' && !aprovada(d.id)).sort((a, b) => b.efeito - a.efeito)[0]
+    return r ? `<b>Fato:</b> das decisões certas ainda não aprovadas, a que mais ajuda é "${r.titulo}", com <span class="num">${fmt(r.efeito)} pts</span>. <b>Fonte:</b> ${r.fonte}. <b>Estimativa:</b> o efeito supõe que o combinado seja cumprido até o fim.` : 'Todas as decisões certas já foram aprovadas pelos dois.'
+  },
+  memoria(){
+    const s = DECISOES.filter(d => aprovada(d.id) && (!estado.dono[d.id] || !estado.data[d.id]))
+    const n = DECISOES.filter(d => !aprovada(d.id) && (estado.votos[d.id].Ana !== estado.votos[d.id].Bruno))
+    return `<b>Fato:</b> ${s.length} combinado(s) aprovado(s) sem dono ou sem data${s.length ? ': ' + s.map(d => '"' + d.titulo + '"').join(', ') : ''}. ${n.length} decisão(ões) com só um dos dois de acordo${n.length ? ': ' + n.map(d => '"' + d.titulo + '"').join(', ') : ''}. Quem tocou sozinho precisa conversar com o outro.`
+  },
+  quitar(){
+    return `<b>Comparação:</b> as parcelas do exemplo não têm juros. Antecipar tira o dinheiro da aplicação antes da hora, e a cobertura de 2029 cai <span class="num">0,4 pts</span>. Só valeria se houvesse juros maiores que o rendimento. <b>Estimativa</b> com taxa de rendimento inventada. A Central compara; não recomenda produto.`
+  },
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return
+  if (b.dataset.voto){ const [id, q] = b.dataset.voto.split('|'); estado.votos[id][q] = !estado.votos[id][q]; tudo() }
+  else if (b.dataset.papel){ estado.papel = b.dataset.papel; $('#respCmd').classList.remove('on'); tudo() }
+  else if (b.dataset.cmd){ const r = $('#respCmd'); r.innerHTML = COMANDOS[b.dataset.cmd](); r.classList.add('on') }
+  else if (b.id === 'olho'){ estado.oculto = !estado.oculto; b.textContent = estado.oculto ? 'Abrir o olho' : 'Fechar o olho'; b.setAttribute('aria-pressed', estado.oculto); tudo() }
+})
+document.addEventListener('change', e => {
+  const s = e.target
+  if (s.dataset.dono !== undefined){ estado.dono[s.dataset.dono] = s.value; tudo() }
+  if (s.dataset.data !== undefined){ estado.data[s.dataset.data] = s.value; tudo() }
+})
+tudo()
+</script>
+</body>
+</html>
