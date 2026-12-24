@@ -1,0 +1,47 @@
+/* Para onde vai cada dinheiro que entrou, no alto da Carteira. Só as cores e medidas que o app já usa. */
+.carteira-sugestao{display:grid;gap:12px;margin-bottom:12px;--c-contas:#c2475a;--c-sal0:#7a5bb0;--c-sal1:#3b6fb5;--c-sobra:#8b8a84}
+:root[data-theme=dark] .carteira-sugestao{--c-contas:#f0808f;--c-sal0:#b79be8;--c-sal1:#7fb0ee}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .carteira-sugestao{--c-contas:#f0808f;--c-sal0:#b79be8;--c-sal1:#7fb0ee}}
+.carteira-sugestao>.card,.carteira-grade .card{margin:0}
+.carteira-parte{display:grid;gap:12px;align-content:start;min-width:0;overflow-wrap:anywhere}
+.carteira-parte :is(h2,h3,p){margin:0}
+.carteira-parte h2{font-size:19px;line-height:1.35}
+.carteira-parte ul{list-style:none;margin:0;padding:0}
+.carteira-parte [role="status"]{display:grid;gap:6px}
+.carteira-parte [role="status"]:empty{display:none}
+.carteira-grande{font-size:22px;line-height:1.3;font-weight:700;text-wrap:pretty}
+.carteira-forte{font-size:18px;line-height:1.4;font-weight:700}
+.carteira-grade,.carteira-grade>div{display:grid;gap:12px;align-content:start;min-width:0}
+.carteira-par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.carteira-par>div{display:grid;gap:4px;align-content:start;padding:12px 14px;border-radius:12px;background:var(--sunken)}
+.carteira-aviso{padding:12px 14px;border-radius:12px;background:var(--sunken);line-height:1.45}
+.carteira-aviso.alerta{background:var(--warn-soft);color:var(--warn-ink)}
+.carteira-aviso.bom{background:var(--accent-soft);color:var(--accent-ink)}
+.carteira-lista>li{display:grid;gap:12px;padding-block:16px;border-top:1px solid var(--rule)}
+.carteira-lista>li:last-child{padding-bottom:0}
+.carteira-cab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;font-size:17px;font-weight:700}
+.carteira-destinos{padding:2px 14px;border-radius:12px;background:var(--sunken)}
+.carteira-linha{display:flex;align-items:center;gap:4px 10px;min-height:44px;padding-block:6px}
+.carteira-linha>span:first-of-type{flex:1 1 auto;min-width:0}
+.carteira-linha>b{flex:0 0 auto;max-width:60%;text-align:right;font-variant-numeric:tabular-nums}
+.carteira-destinos>*+*,.carteira-legenda>li+li{border-top:1px solid var(--rule)}
+.carteira-guarda{color:var(--accent-ink);font-weight:700}
+.carteira-passo{display:flex;align-items:center;gap:6px;margin-left:auto}
+.carteira-passo .btn{flex:none;width:44px;min-height:44px;padding:0;font-size:20px}
+.carteira-passo b{min-width:84px;text-align:center;font-variant-numeric:tabular-nums}
+.carteira-escolha{display:flex;flex-wrap:wrap;gap:8px}
+.carteira-escolha .btn{flex:1 1 90px;min-height:44px;padding-inline:8px;white-space:normal}
+.carteira-escolha .btn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
+.carteira-perguntas{flex-direction:column}
+.carteira-perguntas .btn{flex:none}
+.carteira-barra{display:flex;gap:2px;height:32px;border-radius:8px;overflow:hidden}
+.carteira-barra i{flex:1 1 0;min-width:3px}
+.carteira-legenda i{flex:none;width:12px;height:12px;border-radius:3px}
+.carteira-cor-contas{background:var(--c-contas)}.carteira-cor-salario0{background:var(--c-sal0)}.carteira-cor-salario1{background:var(--c-sal1)}
+.carteira-cor-guarda{background:var(--accent)}.carteira-cor-sobra{background:var(--c-sobra)}
+.carteira-grupo{padding-top:14px;border-top:1px solid var(--rule)}
+.carteira-grupo h3{font-size:15px;color:var(--ink-2)}
+.carteira-grupo .carteira-linha{align-items:flex-start;min-height:0;padding-block:8px 2px}
+.carteira-parte :is(button):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:420px){.carteira-linha:has(.carteira-passo){flex-wrap:wrap}.carteira-linha:has(.carteira-passo)>span:first-of-type{flex-basis:100%}}
+@media(min-width:1100px){.carteira-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
