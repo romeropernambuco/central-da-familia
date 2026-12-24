@@ -86,7 +86,21 @@ it('marcar "Do meu salário" tira o desejo da fila e da conta de 2029; voltar pa
     const b = a.grupo('Quem paga: Tênis').buscar(n => n.tagName === 'BUTTON' && n.textContent === nome)[0]
     await act(async () => b.click())
   }
+  /** dono, 24/12/2026: a troca também mostra 2029 antes, e só vale depois do "ok" */
+  const confirmar = async () => {
+    const ok = () => a.box.buscar(n => n.tagName === 'BUTTON' && n.textContent === 'Confirmar')[0]
+    await vi.waitFor(async () => {
+      await act(async () => {})
+      expect(ok().parentNode!.parentNode!.textContent).toMatch(
+        /Em 2029.*Da família: .*Do meu salário: |Em 2029.*Do meu salário: .*Da família: /,
+      )
+    })
+    await act(async () => ok().click())
+  }
   await tocar('Do meu salário')
+  expect(a.fila()).toContain('Tênis')
+  expect(await naConta()).toContain(id)
+  await confirmar()
   await vi.waitFor(async () => {
     await act(async () => {})
     expect(a.fila()).not.toContain('Tênis')
@@ -95,6 +109,9 @@ it('marcar "Do meu salário" tira o desejo da fila e da conta de 2029; voltar pa
   })
   expect(await naConta()).not.toContain(id)
   await tocar('Da família')
+  expect(a.fila()).not.toContain('Tênis')
+  expect(await naConta()).not.toContain(id)
+  await confirmar()
   await vi.waitFor(async () => {
     await act(async () => {})
     expect(a.fila()).toContain('Tênis')

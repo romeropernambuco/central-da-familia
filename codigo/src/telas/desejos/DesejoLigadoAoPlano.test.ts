@@ -105,11 +105,16 @@ async function abrir(
   // banco de mentira, na memória, atrás da mesma proteção do app (é ela que relê 2029 e guarda o Desfazer)
   let lista = inicial
   const gravou = vi.fn()
+  const configurou = vi.fn()
+  const guardado: Record<string, unknown> = { ...op.config }
   const api = protegerApi({
     ...apiExemplo,
     modo: 'real',
-    config: async (_f: string, k: string, padrao: unknown) => op.config?.[k] ?? padrao,
-    salvarConfig: async () => {},
+    config: async (_f: string, k: string, padrao: unknown) => guardado[k] ?? padrao,
+    salvarConfig: async (_f: string, k: string, v: unknown) => {
+      configurou(k, v)
+      guardado[k] = v
+    },
     desejos: async () => {
       if (op.semLista) throw new Error('sem resposta')
       return lista.map(d => ({ ...d }))
@@ -172,7 +177,21 @@ async function abrir(
   const escrever = async (no: NoTeste, valor: string) =>
     act(async () => (props(no).onChange as (e: object) => void)({ target: { value: valor } }))
   const campos = () => box.buscar(n => n.tagName === 'INPUT')
-  return { box, texto, ate, botao, travado, tocar, escrever, campos, gravou, avisos, porFora, agora: () => lista }
+  return {
+    box,
+    texto,
+    ate,
+    botao,
+    travado,
+    tocar,
+    escrever,
+    campos,
+    gravou,
+    configurou,
+    avisos,
+    porFora,
+    agora: () => lista,
+  }
 }
 const props = (n: NoTeste) =>
   Object.entries(n).find(([k]) => k.startsWith('__reactProps'))![1] as Record<string, unknown>
@@ -417,4 +436,59 @@ it('sem conseguir ler a lista, a tela diz que falta a conta de 2029 e deixa guar
   await a.escrever(a.campos()[1], '12000')
   await a.ate(() => expect(a.texto()).toContain('A conta de 2029 precisa da lista.'))
   await a.ate(() => expect(a.travado('Guardar na lista')).toBe(false))
+}, 20_000)
+
+const quem = (a: Awaited<ReturnType<typeof abrir>>, nome: string) =>
+  act(async () =>
+    a.box
+      .buscar(n => n.getAttribute('aria-label') === 'Quem paga: Moto')[0]
+      .buscar(n => n.tagName === 'BUTTON' && limpa(n.textContent) === nome)[0]
+      .click(),
+  )
+
+it('trocar quem paga mostra 2029 antes, e só grava depois do ok', async () => {
+  const moto = desejo('m1', 'Moto', { valor: 900, mes: '2027-11' })
+  const a = await abrir([moto], { limite: 1000 })
+  await a.ate(() => expect(a.texto()).toContain('Da família'))
+  await quem(a, 'Do meu salário')
+  const com = limpa(fraseDaFalta(faltaEm2029(plano([moto]))!))
+  const sem = limpa(fraseDaFalta(faltaEm2029(plano([]))!))
+  expect(com).not.toBe(sem)
+  await a.ate(() => expect(a.texto()).toContain(`Em 2029Da família: ${com}.Do meu salário: ${sem}.`))
+  expect(a.texto()).toContain('Pagar Moto com o seu salário?')
+  expect(a.texto()).toContain('Sai da fila do casal. Cabe no limite de R$ 1.000 do mês.')
+  expect(a.configurou).not.toHaveBeenCalled()
+  await a.tocar('Voltar')
+  expect(a.configurou).not.toHaveBeenCalled()
+  await quem(a, 'Do meu salário')
+  await a.ate(() => expect(a.travado('Confirmar')).toBe(false))
+  await a.tocar('Confirmar')
+  await a.ate(() => expect(a.configurou).toHaveBeenCalledWith('desejos_quem_paga', { m1: 'salario' }))
+  expect(a.avisos).toEqual(['Moto saiu da fila do casal.'])
+  // a volta: agora o "antes" é o salário
+  await quem(a, 'Da família')
+  await a.ate(() => expect(a.texto()).toContain(`Em 2029Do meu salário: ${sem}.Da família: ${com}.`))
+  expect(a.texto()).toContain('Entra na fila do casal e na conta de 2029.')
+}, 20_000)
+
+it('passar para o salário um desejo acima do limite diz que 2029 não muda e por quê', async () => {
+  const a = await abrir([desejo('m1', 'Moto', { mes: '2027-11' })], { limite: 1000 })
+  await a.ate(() => expect(a.texto()).toContain('Da família'))
+  await quem(a, 'Do meu salário')
+  await a.ate(() => expect(a.texto()).toContain('Do meu salário: não muda nada.'))
+  expect(a.texto()).toContain('Passa do limite de R$ 1.000 do mês. Por isso, continua na conta de 2029.')
+}, 20_000)
+
+it('com o olho fechado, trocar quem paga pede para abrir o olho', async () => {
+  const a = await abrir([desejo('m1', 'Moto', { mes: '2027-11' })], { limite: 1000, oculto: true })
+  // com o olho fechado o nome do grupo também some: acha o botão dentro do próprio desejo da lista
+  const doSalario = () =>
+    a.box
+      .buscar(n => n.getAttribute('data-entidade') === 'm1')
+      .flatMap(li => li.buscar(n => n.tagName === 'BUTTON' && limpa(n.textContent) === 'Do meu salário'))[0]
+  await a.ate(() => expect(doSalario()).toBeTruthy())
+  await act(async () => doSalario().click())
+  expect(a.texto()).toContain('Abra o olho para ver o efeito em 2029 antes de confirmar.')
+  expect(a.travado('Confirmar')).toBe(true)
+  expect(a.configurou).not.toHaveBeenCalled()
 }, 20_000)

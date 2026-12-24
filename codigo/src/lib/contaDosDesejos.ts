@@ -29,6 +29,7 @@ export const comAMudanca = (lista: Desejo[], id: string, m: MudancaNaLista): Des
 
 export interface ContaDosDesejos {
   /** todos os desejos de hoje, no formato do motor */ lista: Desejo[]
+  /** quem paga cada um hoje */ quemPaga: Record<string, QuemPaga>
   /** por que o número ainda pode mudar; vazio = está em dia */ aviso?: string
   /** 2029 com cada lista; null = não há conta para mostrar */
   comparar: (antes: Desejo[], depois: Desejo[], quemDepois?: Record<string, QuemPaga>) => Efeito2029 | null
@@ -50,6 +51,7 @@ export function contaDosDesejos(
   }
   return {
     lista,
+    quemPaga,
     comparar(antes, depois, quemDepois = quemPaga) {
       const a = falta(antes, quemPaga)
       const d = a === null ? null : falta(depois, quemDepois)

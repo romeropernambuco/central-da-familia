@@ -54,12 +54,11 @@
 11. **Achei e não mexi**
     - Com a Caixa ligada, o Planejamento não soma os desejos. Por isso, mudar o mês muda 2029 em Desejos, mas não lá. A tela Desejos avisa. O conserto é no Planejamento.
     - O "cabe?" de cada mês usa os números da Central, e "Em 2029" usa a previsão da Caixa. O app já tinha essas 2 fontes.
-    - Trocar "Da família" por "Do meu salário" na lista ainda grava com um toque, sem mostrar 2029. Um teste antigo exige isso.
     - A meta que a filha criou de um desejo não acompanha quando ela edita o valor. A peça é da aba Meu orçamento.
     - 2 testes antigos esperam um tempo fixo e podem falhar com o computador muito ocupado: `ux-cobertura.test.ts` (0,4 segundo) e `QuemPagaDesejo.test.ts` (1 segundo).
     - A conferência automática do GitHub falha no teste do protótipo J, um encaixe do desenho. Já falhava na base única, antes desta mudança. No computador ele passa.
 
-12. **Dependências, configurações ou testes alterados:** nenhum teste antigo mudou, nenhuma biblioteca foi instalada e a estrutura do banco não muda.
+12. **Dependências, configurações ou testes alterados:** 1 teste antigo mudou, com o "Pode mudar" do dono (ver "Depois da entrega"). Nenhuma biblioteca foi instalada e a estrutura do banco não muda.
 
 13. **Revisão independente:** um ajudante leu só o código, 2 vezes.
     - Na primeira, apontou 11 pontos. Corrigi 10. O mais grave: com a Caixa ligada, Desejos dizia que faltavam R$ 14.523,04 e o Planejamento, R$ 11.278,55. O que ficou é o da meta da filha, no item 11.
@@ -104,3 +103,29 @@ src/propostas/m/proposta.test.ts (12 tests) 11481ms   Tests  12 passed (12)
 Depois dessa rodada tirei de `lib/efeitoDoDesejo.ts` uma função que só o teste usava. Repeti os tipos, a formatação e os 15 testes ligados a ela: tudo passou.
 
 Conferência do GitHub na versão e05b8b8 (o código final): tipos, padrão e formatação passaram. Nos testes, a única falha foi a do protótipo J, igual à da base a53e2aa.
+
+## Depois da entrega: trocar quem paga também mostra 2029 (24/12/2026)
+
+- **Pedido:** na lista, trocar "Da família" por "Do meu salário" gravava com um toque, sem mostrar 2029. O dono respondeu "Pode mudar".
+- **O que mudou:** a troca abre o mesmo quadro dos outros botões, com 2029 antes e depois, e uma frase que diz o que acontece com a fila e com o limite do mês. Só grava no "Confirmar". Com o olho fechado, pede para abrir o olho.
+- **Arquivos:** `componentes/ConfirmarDesejo.tsx`, `telas/desejos/Desejos.tsx` e `lib/contaDosDesejos.ts`. A conta é a mesma.
+- **Teste antigo ajustado:** só o primeiro de `componentes/QuemPagaDesejo.test.ts`. Ele continua conferindo tudo o que conferia, e agora também que nada muda antes do "Confirmar". Os outros 4 não mudaram.
+- **Testes novos:** 3, em `telas/desejos/DesejoLigadoAoPlano.test.ts` (agora 21): só grava depois do ok, nas 2 direções; acima do limite diz que 2029 não muda e por quê; olho fechado trava.
+- **Vi funcionando:** computador (1280) e celular (375), olho aberto e fechado, só com dados inventados. Um fone de R$ 250 leva a falta de R$ 11.442,04 para R$ 11.441,08 por mês.
+- **Desfazer:** testado na tela de exemplo, na primeira troca e na volta. Devolve a escolha anterior e a fila.
+- **Não verifiquei:** o banco real. Também não houve revisão de um ajudante nesta parte. A mudança é pequena e usa o quadro que já foi revisado.
+
+### Verificação desta parte (no computador)
+
+```
+tipos: saída 0
+padrão: 194 problems (0 errors, 194 warnings), limite 194
+formatação: All matched files use Prettier code style!
+testes, parte 1: 3 failed | 752 passed (755)
+testes, parte 2: 663 passed | 9 skipped (672), com 1 arquivo parado no preparo
+testes, parte 3: 1 failed | 812 passed | 3 todo (816)
+testes, parte 4: 402 passed (402)
+```
+
+- As falhas foram todas por tempo esgotado, com o processador a 100%: `propostas/isolamento`, `propostas/j`, `propostas/l`, `propostas/m` e `fase_final_real`. Repetidos com menos coisa junto, os 5 passaram inteiros (1/1, 10/10, 10/10, 12/12 e 9/9).
+- `QuemPagaDesejo.test.ts` ainda falha às vezes com o computador cheio, na linha 63. É uma linha antiga, que dá 1 segundo para a tela abrir, antes de qualquer troca. Não mudei esse tempo.

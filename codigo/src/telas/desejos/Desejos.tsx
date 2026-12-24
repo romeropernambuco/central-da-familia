@@ -21,6 +21,7 @@ import { GraficoDesejo } from '../../componentes/Graficos'
 import type { DesejoTela, NovoDesejo, SituacaoDesejo, VoltaDe } from '../../api/tipos'
 import { hojeRecife, mesCurto, plural, textoParaValor, valorDigitadoValido, valorParaTexto } from '../../lib/formato'
 import { mesMais } from '../../lib/plano'
+import type { MudancaNaLista } from '../../lib/contaDosDesejos'
 import { podeUsarOMes } from '../../lib/efeitoDoDesejo'
 import { juntarEdicao, mesesComOsDoDesejo, soOQueMudou } from '../../lib/edicaoDoDesejo'
 import { lerViagens } from '../../lib/viagem'
@@ -285,6 +286,7 @@ export function Desejos() {
   const naLista = (lista || []).map(d => noMes(d, d.id, d.dono_membro))
   /** se esta mudança valer, o desejo cabe no limite do salário e fica fora da conta de 2029? */
   const ficaNoLimite = (d: DesejoTela, m: MudancaDoDesejo) =>
+    !('quem' in m) &&
     cabemNoLimite(
       naLista.map(x => (x.id === d.id ? { ...x, situacao: 'pensando', ...('mes' in m ? { mes: m.mes } : {}) } : x)),
       quemPaga,
@@ -304,6 +306,13 @@ export function Desejos() {
       cabe,
       ...(meuEnv && d.dono === eu && d.mes === hojeRecife().slice(0, 7) ? { sobra: meuEnv.livre } : {}),
     })
+  /** o que muda para a família quando este desejo troca de quem paga */
+  const notaDaTroca = (d: DesejoTela, m: MudancaDoDesejo) => {
+    if (!('quem' in m)) return ''
+    if (m.quem === 'familia') return 'Entra na fila do casal e na conta de 2029.'
+    const cabe = cabemNoLimite(naLista, { ...quemPaga, [d.id]: m.quem }, limites).has(d.id)
+    return `Sai da fila do casal. ${respostaDoSalario(noMes(d, d.id, d.dono_membro), cabe)}`
+  }
   const novoNoMes = noMes(novo, idNoPlano, eu)
   const novoCabe = cabemNoLimite(
     [...naLista.filter(x => x.id !== idNoPlano), novoNoMes],
@@ -428,7 +437,7 @@ export function Desejos() {
         )
     }
   }
-  async function mudar(d: DesejoTela, m: MudancaDoDesejo) {
+  async function mudar(d: DesejoTela, m: MudancaNaLista) {
     if (!familia || gravando) return
     setGravando(true)
     const ok = await tentar(() => api.desejoMudar!(familia.id, d.id, m))
@@ -448,7 +457,7 @@ export function Desejos() {
   }
   /** O casal vê 2029 antes de confirmar. A pessoa da família não vê 2029: para ela, só o Feito pergunta antes. */
   const pedir = (d: DesejoTela, mudanca: MudancaDoDesejo) =>
-    casal || ('situacao' in mudanca && mudanca.situacao === 'feito')
+    casal || 'quem' in mudanca || ('situacao' in mudanca && mudanca.situacao === 'feito')
       ? setPedido({ id: d.id, mudanca })
       : mudar(d, mudanca)
   function aindaNao(d: DesejoTela, m: MudancaDoDesejo) {
@@ -457,8 +466,14 @@ export function Desejos() {
       toast(`${d.nome} continua na conta de 2029 até o dinheiro sair do saldo.`)
   }
   const trocarQuem = async (d: DesejoTela, quem: QuemPaga) => {
-    if (await salvarQuem({ ...quemPaga, [d.id]: quem }))
-      toast(quem === 'salario' ? `${d.nome} saiu da fila do casal.` : `${d.nome} entrou na fila do casal.`)
+    if (gravando) return
+    // fecha antes de gravar: a escolha já vale na tela enquanto grava, e o antes e o depois ficariam iguais
+    setPedido(null)
+    setGravando(true)
+    const ok = await salvarQuem({ ...quemPaga, [d.id]: quem })
+    setGravando(false)
+    if (!ok) return
+    toast(quem === 'salario' ? `${d.nome} saiu da fila do casal.` : `${d.nome} entrou na fila do casal.`)
   }
   const campo = (k: keyof typeof VAZIO) => (v: string) => setF({ ...f, [k]: v })
 
@@ -714,7 +729,7 @@ export function Desejos() {
                           frase={respostaDoSalario(noMes(d, d.id, d.dono_membro), cabem.has(d.id))}
                           oculto={oculto}
                           lido={lidoQuem}
-                          mudar={quem => trocarQuem(d, quem)}
+                          mudar={quem => pedir(d, { quem })}
                         />
                       )
                     }
@@ -736,7 +751,8 @@ export function Desejos() {
                           ve2029={casal}
                           oculto={oculto}
                           gravando={gravando}
-                          confirmar={() => mudar(d, mudanca)}
+                          nota={notaDaTroca(d, mudanca)}
+                          confirmar={() => ('quem' in mudanca ? trocarQuem(d, mudanca.quem) : mudar(d, mudanca))}
                           aindaNao={() => aindaNao(d, mudanca)}
                         />
                       )
