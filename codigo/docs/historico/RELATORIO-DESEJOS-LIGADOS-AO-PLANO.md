@@ -57,6 +57,7 @@
     - Trocar "Da família" por "Do meu salário" na lista ainda grava com um toque, sem mostrar 2029. Um teste antigo exige isso.
     - A meta que a filha criou de um desejo não acompanha quando ela edita o valor. A peça é da aba Meu orçamento.
     - 2 testes antigos esperam um tempo fixo e podem falhar com o computador muito ocupado: `ux-cobertura.test.ts` (0,4 segundo) e `QuemPagaDesejo.test.ts` (1 segundo).
+    - A conferência automática do GitHub falha no teste do protótipo J, um encaixe do desenho. Já falhava na base única, antes desta mudança. No computador ele passa.
 
 12. **Dependências, configurações ou testes alterados:** nenhum teste antigo mudou, nenhuma biblioteca foi instalada e a estrutura do banco não muda.
 
@@ -65,7 +66,9 @@
     - Na segunda, conferiu as correções e apontou mais 6 pontos, nenhum grave. Corrigi os 6: a tela explica que o gráfico usa outra fonte, avisa quando o número pode ser antigo ou ainda mudar, diz quando falta a conta, não trava o botão se a lista não abrir, não apaga o que a pessoa escreveu e mostra a fonte já no primeiro desejo.
     - Esses últimos consertos não passaram por uma terceira leitura. 2 deles têm teste novo.
 
-14. **Decisões que são suas:** juntar à base única e publicar. A base já traz mudanças de Início, Casa, Carteira, Gastos e Planejamento que ainda não estão no ar: publicar esta aba leva as outras junto.
+14. **Decisões que são suas**
+    - Juntar à base única, sem publicar.
+    - Publicar. Esta aba usa a previsão da Caixa, que só existe na base única. Por isso ela não vai ao ar sozinha: vai junto com Início, Casa, Carteira, Gastos e Planejamento, que também esperam o seu "pode".
 
 ## Erros no caminho, causa e conserto
 
@@ -99,3 +102,5 @@ src/propostas/m/proposta.test.ts (12 tests) 11481ms   Tests  12 passed (12)
 ```
 
 Depois dessa rodada tirei de `lib/efeitoDoDesejo.ts` uma função que só o teste usava. Repeti os tipos, a formatação e os 15 testes ligados a ela: tudo passou.
+
+Conferência do GitHub na versão e05b8b8 (o código final): tipos, padrão e formatação passaram. Nos testes, a única falha foi a do protótipo J, igual à da base a53e2aa.
