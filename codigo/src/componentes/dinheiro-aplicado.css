@@ -1,0 +1,24 @@
+/* O dinheiro aplicado, na Carteira. As peças comuns (carteira-*) moram em sugestao-carteira.css. */
+.dinheiro-aplicado{display:grid;gap:12px;margin-bottom:12px}
+.dinheiro-aplicado>.card{margin:0}
+.dinheiro-aplicado .chip{justify-self:start;white-space:normal}
+.aplicado-regra{border:1px solid var(--accent)}
+.aplicado-leitores,.aplicado-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.carteira-parte .aplicado-chips[role="status"]{display:flex;gap:8px}
+.aplicado-leitores .btn{min-height:44px}
+.aplicado-pergunta{display:grid;gap:8px;padding:12px 14px;border-radius:12px;background:var(--sunken)}
+.aplicado-pergunta .carteira-escolha .btn{flex:0 1 auto;padding-inline:18px}
+.aplicado-junto{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.aplicado-junto input.inp{flex:0 0 104px;width:104px}
+.aplicado-junto select.inp{flex:1 1 150px;width:auto}
+.aplicado-dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.aplicado-dois .inp-rs{width:100%;max-width:none}
+.aplicado-outro{display:grid;gap:14px}
+.dinheiro-aplicado .carteira-aviso{display:grid;gap:6px}
+.carteira-parte ul.aplicado-falta{list-style:disc;padding-left:22px}
+.aplicado-barras{display:grid;gap:8px}
+.aplicado-barras i{display:block;height:18px;min-width:3px;border-radius:6px}
+.aplicado-barras .carteira-linha{min-height:32px}
+.aplicado-cor-fica{background:var(--accent)}.aplicado-cor-vai{background:var(--muted)}
+.dinheiro-aplicado .carteira-grade>.card{align-self:start}
+.aplicado-junto select.aplicado-medida{flex-basis:200px}

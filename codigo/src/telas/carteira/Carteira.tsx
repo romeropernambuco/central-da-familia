@@ -4,6 +4,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Icone } from '../../componentes/Icone'
 import { Carregando } from '../../componentes/Carregando'
+import { DinheiroAplicado } from '../../componentes/DinheiroAplicado'
 import { MapaCarteira } from '../../componentes/MapaCarteira'
 import { SugestaoCarteira } from '../../componentes/SugestaoCarteira'
 import { InformarSaldo } from '../planejamento/SaldoConta'
@@ -28,6 +29,7 @@ export function Carteira() {
   return (
     <div>
       <SugestaoCarteira />
+      <DinheiroAplicado />
       <MapaCarteira FolhaSaldo={InformarSaldo} />
       <div className="segbar">
         <div className="seg compacta" role="group" aria-label="Parte da carteira">
