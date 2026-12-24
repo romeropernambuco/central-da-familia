@@ -650,6 +650,8 @@ export type ChaveConfig =
   | 'carteira_decisoes'
   /** Quanto rende o que está sem taxa no cadastro e quem leu a regra da casa (lib/dinheiroAplicado.ts, 23/12/2026). */
   | 'dinheiro_aplicado'
+  /** Custo da casa: { usaGas, doAno: { id da conta do ano: é da casa? } } (lib/custoDaCasa.ts, 23/12/2026). */
+  | 'casa_custo'
   /** O salário da gordura: % ao ano do guardado, fixo por 12 meses (lib/salarioDaGordura.ts, 22/11/2026). */
   | 'salario_gordura'
   /** Contas do ano (IPTU, IPVA, matrícula...): valor, mês e dia; o Contador lembra (lib/contasDoAno.ts, 22/11/2026). */

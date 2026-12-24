@@ -19,7 +19,7 @@ const secoes: Partial<Record<Rota, string[]>> = {
   planejamento: ['saldo', 'plano2029', 'recebimentos'],
   cartoes: ['fatura'],
   guardado: ['aplicacoes', 'imoveis'],
-  casa: ['feira', 'gas', 'prestadores', 'folha'],
+  casa: ['feira', 'gas', 'prestadores', 'folha', 'custo'],
   desejos: ['desejo'],
   escritorio: ['tarefa', 'historico'],
 }
