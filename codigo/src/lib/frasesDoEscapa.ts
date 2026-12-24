@@ -4,6 +4,7 @@ import {
   AUMENTO_MINIMO,
   type DinheiroQueEscapa as Achados,
   type MesDoGasto,
+  type MesesQueFaltam,
   type SaiTodoMes,
   type Subiu,
 } from './dinheiroQueEscapa'
@@ -34,6 +35,27 @@ function corteEscolhido(a: Achados, mes: string, escolhas: Escolhas, dentro: Den
   ])
 }
 
+const meses = (n: number) => (n === 1 ? '1 mês completo' : `${n} meses completos`)
+/** Quantos meses completos já há, quantos faltam e quando chega. */
+function oQueFalta({ completos, chega, pelaMetade }: MesesQueFaltam, sabeTodoMes: boolean): string {
+  const faltam = (n: number) => (n === 1 ? 'falta 1' : `faltam ${n}`)
+  return [
+    completos ? `Vocês já têm ${meses(completos)}.` : 'Ainda não há nenhum mês completo anotado.',
+    sabeTodoMes
+      ? ''
+      : `Para dizer o que sai todo mês, preciso de 3 meses completos: ${faltam(3 - completos)}, e chega em ${mesLongo(chega.todoMes)}.`,
+    `Para dizer o que subiu, preciso de 4 meses completos: ${faltam(4 - completos)}, e chega em ${mesLongo(chega.subiu)}.`,
+    'Isso se vocês anotarem desde o começo de cada mês.',
+    pelaMetade
+      ? textoPrivado(
+          `Não contei ${mesLongo(pelaMetade.mes)}: a primeira anotação é do dia ${pelaMetade.dia}, e um mês incompleto pode parecer aumento no mês seguinte.`,
+        )
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
+
 /** O recado do alto: uma frase que decide e uma que explica. */
 export function recadoDoEscapa(
   a: Achados,
@@ -46,13 +68,20 @@ export function recadoDoEscapa(
   const aumento = somar(abertos.map(x => x.aumento))
   const efeito = em2029(corte || aumento)
   const valor = efeito === null ? '' : reais(Math.round(efeito))
+  // com corte marcado, o aumento sem resposta continua à vista: só está bom quando não falta nenhum
+  const semResposta = abertos.length
+    ? `Falta responder sobre ${abertos.length === 1 ? 'um gasto que subiu' : `${abertos.length} gastos que subiram`} ${reais(aumento)} por mês.`
+    : ''
   if (corte)
     return {
-      tom: 'bom',
+      tom: abertos.length ? 'alerta' : 'bom',
       forte: valor ? `2029 ganha ${valor} por mês.` : `Saem ${reais(corte)} a menos por mês.`,
-      resto: valor
-        ? `Com as escolhas de vocês, saem ${reais(corte)} a menos por mês. O valor de 2029 é uma estimativa.`
-        : '',
+      resto: [
+        semResposta,
+        valor && `Com as escolhas de vocês, saem ${reais(corte)} a menos por mês. O valor de 2029 é uma estimativa.`,
+      ]
+        .filter(Boolean)
+        .join(' '),
     }
   if (abertos.length)
     return {
@@ -68,8 +97,10 @@ export function recadoDoEscapa(
     }
   return {
     tom: 'falta',
-    forte: 'Falta informar.',
-    resto: `${a.todoMes ? '' : 'Para dizer o que sai todo mês, preciso de 3 meses completos anotados. '}Para dizer o que subiu, preciso de 4 meses completos.`,
+    forte: a.todoMes ? 'Falta informar só a comparação.' : 'Falta informar.',
+    resto: a.falta
+      ? oQueFalta(a.falta, !!a.todoMes)
+      : `${a.todoMes ? '' : 'Para dizer o que sai todo mês, preciso de 3 meses completos anotados. '}Para dizer o que subiu, preciso de 4 meses completos.`,
   }
 }
 

@@ -303,6 +303,7 @@ function useAchados() {
         }
       : null,
     [api, versao],
+    'lancamentos', // sem isto, cada resposta guardada lia os 5 meses de novo
   )
   const lista = leitura.dado
   const achados = useMemo(
@@ -338,7 +339,7 @@ export function DinheiroQueEscapa(p: {
   const { familia } = useSessaoAtual()
   const { abrirLancar } = useAcoes()
   const { achados, erro, repetir, em2029, historia, dentro, mes } = useAchados()
-  const { escolhas, escolher, falha, parado } = useEscolhas(mes)
+  const { escolhas, escolher, falha, lido, parado } = useEscolhas(mes)
   if (familia?.papel !== 'casal') return null
   const mesa: Mesa = { escolhas, escolher, parado: parado || p.ocupado, em2029 }
   const pares = achados?.emDobro.filter(par => escolhas[chaveDobro(par)] !== 'duas') ?? []
@@ -357,6 +358,9 @@ export function DinheiroQueEscapa(p: {
         </p>
       ) : !achados || !recado ? (
         <p role="status">Buscando os gastos dos últimos meses…</p>
+      ) : !lido && !falha ? (
+        // sem as respostas, o recado cobraria de novo o que o casal já decidiu
+        <p role="status">Buscando o que vocês já decidiram…</p>
       ) : (
         <>
           <div className={`escapa-recado ${recado.tom}`} role="status">

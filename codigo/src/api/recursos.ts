@@ -48,6 +48,8 @@ export function recursosDaMutacao(nome: string, args: unknown[]): string[] | und
       'resumo',
       'lancamentos',
     ]
+  // as respostas do Dinheiro que escapa não mudam gasto, limite nem plano: ninguém mais precisa ler de novo
+  if (nome === 'salvarConfig' && args[1] === 'gastos_escolhas') return ['config', 'config:gastos_escolhas']
   if (nome === 'salvarConfig')
     return [
       'config',
