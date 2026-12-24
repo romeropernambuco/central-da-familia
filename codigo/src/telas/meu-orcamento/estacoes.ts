@@ -1,5 +1,6 @@
 import { plural, reais } from '../../lib/formato'
 import type { Estacao } from '../../componentes/EquipeDoOrcamento'
+import { TEXTO_DO_LIMITE, type SituacaoDoLimite } from './limite'
 
 // 19/12: a partir da pasta do app (no ar ela é /app/); com "/" na frente a figura quebrava quando a sala 3D não abre
 const IMG = (nome: string) => `${import.meta.env.BASE_URL}orcamento-3d/agente-${nome}.webp`
@@ -25,8 +26,11 @@ export function estacoesDoOrcamento(d: {
   somaRepetidas: number
   anotar: () => void
   irPara: (id: string) => void
+  /** 20/12: sem limite no mês ou resposta incompleta: o analista e a tesoureira não falam de conta que não existe */
+  limite?: SituacaoDoLimite
 }): Estacao[] {
   const v = (comValor: string, semValor: string) => (d.oculto ? semValor : comValor)
+  const aviso = d.limite && d.limite !== 'com_limite' ? TEXTO_DO_LIMITE[d.limite] : null
   return [
     {
       id: 'assistente',
@@ -48,8 +52,9 @@ export function estacoesDoOrcamento(d: {
       cuida: 'Semana e mês',
       img: IMG('analista'),
       alvo: 'oRitmo',
-      fala:
-        d.dia < 3
+      fala: aviso
+        ? aviso.previsao
+        : d.dia < 3
           ? 'Ainda é cedo para prever como o mês fecha.'
           : d.dentro
             ? 'Neste ritmo, o mês fecha dentro do combinado.'
@@ -65,8 +70,9 @@ export function estacoesDoOrcamento(d: {
       cuida: 'Sobra',
       img: IMG('tesoureira'),
       alvo: 'oCofrinho',
-      fala:
-        d.sobra == null
+      fala: aviso
+        ? aviso.sobra
+        : d.sobra == null
           ? 'O pote está vazio: o mês passou do combinado.'
           : d.sobra > 0
             ? v(`Sua sobra anotada está em ${reais(d.sobra)}.`, 'Você tem sobra anotada este mês.')

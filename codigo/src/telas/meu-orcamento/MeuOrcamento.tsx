@@ -14,6 +14,8 @@ import { Conferencia } from '../../componentes/Conferencia'
 import { NomeDaPessoa } from '../../componentes/NomeDaPessoa'
 import type { DesejoTela } from '../../api/tipos'
 import { motivoRitmoVazio } from './ritmo'
+import { situacaoDoLimite, TEXTO_DO_LIMITE } from './limite'
+import { camposAusentes } from '../../lib/resumo/contrato'
 import { valorDigitadoValido } from '../../lib/formato'
 import { CampoPrivado } from '../../componentes/privacidade'
 import { useMemo, useState } from 'react'
@@ -153,6 +155,9 @@ export function MeuOrcamento() {
     )
 
   const n = numeroEnvelope(env, resumo.dias_restantes)
+  // 20/12: sem limite no mês (o banco avisa) ou resposta incompleta não viram "R$ 0"; zero com limite segue zero (limite.ts)
+  const limite = situacaoDoLimite(env, camposAusentes(env))
+  const avisoLimite = limite === 'com_limite' ? null : TEXTO_DO_LIMITE[limite]
   // E2 (regra nova, 13/11): o casal abre o orçamento do outro pra ler, com o nome dele, sem nenhum botão de mexer
   const meu = escreveNo(env, familia),
     dono = donoDo(env) || ''
@@ -183,6 +188,7 @@ export function MeuOrcamento() {
     somaRepetidas: centavos(repetidas.reduce((s, g) => s + g.total, 0)),
     anotar: () => abrirLancar({ envelope: env.id }),
     irPara: ir,
+    limite,
   })
 
   return (
@@ -270,20 +276,32 @@ export function MeuOrcamento() {
             )}
             <p className="lbl orc-rotulo" style={{ marginTop: 8 }}>
               <Wallet aria-hidden="true" />
-              {oculto ? 'Valores escondidos' : n.estado === 'devendo' ? 'Este mês fica devendo' : 'Pode gastar hoje'}
+              {oculto
+                ? 'Valores escondidos'
+                : avisoLimite
+                  ? avisoLimite.rotulo
+                  : n.estado === 'devendo'
+                    ? 'Este mês fica devendo'
+                    : 'Pode gastar hoje'}
             </p>
             <div className="numrow">
-              <NumeroQueSobe
-                v={valorPrincipalEnvelope(env, n)}
-                className={!oculto && n.estado === 'devendo' ? 'din-warn' : undefined}
-                tam="big"
-              />
-              <Qm
-                titulo={oculto ? 'De onde vem o valor' : textoPrivado(`${env.nome}: ${n.rotulo}`)}
-                linhas={n.linhas}
-              />
+              {avisoLimite ? (
+                <p className="sub">{avisoLimite.numero}</p>
+              ) : (
+                <>
+                  <NumeroQueSobe
+                    v={valorPrincipalEnvelope(env, n)}
+                    className={!oculto && n.estado === 'devendo' ? 'din-warn' : undefined}
+                    tam="big"
+                  />
+                  <Qm
+                    titulo={oculto ? 'De onde vem o valor' : textoPrivado(`${env.nome}: ${n.rotulo}`)}
+                    linhas={n.linhas}
+                  />
+                </>
+              )}
             </div>
-            {frase && <p className="todo warn frase-estouro">{textoPrivado(frase)}</p>}
+            {frase && limite === 'com_limite' && <p className="todo warn frase-estouro">{textoPrivado(frase)}</p>}
             {meu && n.estado === 'devendo' && env.regra !== 'semanal' && <CobrirEstouro e={env} valor={n.devendo} />}
             <GastoDoMes
               hoje={gastoHoje}
@@ -298,7 +316,7 @@ export function MeuOrcamento() {
             <details className="salario-porque">
               <summary>Por quê?</summary>
               <p className="sub">
-                {!oculto && n.estado !== 'devendo' && env.regra !== 'diario'
+                {!oculto && !avisoLimite && n.estado !== 'devendo' && env.regra !== 'diario'
                   ? 'Pode gastar hoje é o que sobra no mês dividido pelos dias que faltam. '
                   : ''}
                 Compras anotadas hoje mostra o valor inteiro da compra, mesmo parcelada. No mês entra só a parcela de
@@ -388,18 +406,23 @@ export function MeuOrcamento() {
               </h2>
             </div>
             <div className={'numrow' + ((env.livre < 0 ? 0 : dados.cof) <= 0 ? ' cof-zero' : '')}>
-              <Din v={env.livre < 0 ? 0 : dados.cof} tam="mid" />
-              <Qm
-                titulo="Sobra anotada"
-                linhas={[
-                  { linha: 'Valor diário usado para calcular sua sobra', valor: dados.base },
-                  {
-                    linha: `Nos ${plural(dados.fechados.filter(d => dados.anot.has(d)).length, 'dia anotado', 'dias anotados')} até ontem: o que sobrou menos o que passou`,
-                    valor: dados.cof,
-                  },
-                ]}
-                nota="O que sobra do valor diário de referência entra na sobra anotada e volta dividido pelos dias que faltam. Gastar acima do valor reduz essa sobra. Dia sem anotação não conta. Hoje só entra amanhã. Isso não significa que você guardou dinheiro."
-              />
+              {/* 20/12: sem limite (ou sem resposta) o valor diário é 0 por falta de dado: não mostra "R$ 0" de sobra */}
+              {!avisoLimite && (
+                <>
+                  <Din v={env.livre < 0 ? 0 : dados.cof} tam="mid" />
+                  <Qm
+                    titulo="Sobra anotada"
+                    linhas={[
+                      { linha: 'Valor diário usado para calcular sua sobra', valor: dados.base },
+                      {
+                        linha: `Nos ${plural(dados.fechados.filter(d => dados.anot.has(d)).length, 'dia anotado', 'dias anotados')} até ontem: o que sobrou menos o que passou`,
+                        valor: dados.cof,
+                      },
+                    ]}
+                    nota="O que sobra do valor diário de referência entra na sobra anotada e volta dividido pelos dias que faltam. Gastar acima do valor reduz essa sobra. Dia sem anotação não conta. Hoje só entra amanhã. Isso não significa que você guardou dinheiro."
+                  />
+                </>
+              )}
               {/* 19/12: caminho a partir da pasta do app (no ar ela é /app/); com "/" na frente a imagem quebrava */}
               <img
                 className="orc-pote3d"
@@ -410,16 +433,18 @@ export function MeuOrcamento() {
               />
             </div>
             <p className="sub">
-              {textoPrivado(
-                env.livre < 0
-                  ? 'Vazio este mês: o mês passou do combinado. Em 1º de cada mês ele começa de novo.'
-                  : dados.cof <= 0
-                    ? `Ainda não sobrou nada este mês. Dá para gastar mais ${reais(Math.max(0, env.livre))} até o fim do mês.`
-                    : `Já está somada no Pode gastar hoje: ${reais(env.hoje ?? n.valor)}.`,
-              )}
+              {avisoLimite
+                ? avisoLimite.sobra
+                : textoPrivado(
+                    env.livre < 0
+                      ? 'Vazio este mês: o mês passou do combinado. Em 1º de cada mês ele começa de novo.'
+                      : dados.cof <= 0
+                        ? `Ainda não sobrou nada este mês. Dá para gastar mais ${reais(Math.max(0, env.livre))} até o fim do mês.`
+                        : `Já está somada no Pode gastar hoje: ${reais(env.hoje ?? n.valor)}.`,
+                  )}
             </p>
             <MesEmBolinhas hoje={hoje} porDia={dados.porDia} base={dados.base} anotados={dados.anot} oculto={oculto} />
-            {env.livre >= 0 && (
+            {env.livre >= 0 && !avisoLimite && (
               <details className="salario-porque">
                 <summary>Por quê?</summary>
                 <p className="sub">
@@ -493,7 +518,7 @@ export function MeuOrcamento() {
           <ComprasDoMes lanc={lanc} envelopeId={env.id} envelopeNome={env.nome} mes={mes} />
         </div>
       </div>
-      {dpc && <DaPraComprar livre={Math.max(0, env.livre)} fechar={() => setDpc(false)} />}
+      {dpc && <DaPraComprar livre={Math.max(0, env.livre)} aviso={avisoLimite?.simular} fechar={() => setDpc(false)} />}
       {metaAberta && (
         <NovaMeta
           fechar={() => setMetaAberta(false)}
@@ -508,11 +533,18 @@ export function MeuOrcamento() {
   )
 }
 
-/** "Dá pra comprar?": só o livre do mês de quem olha, sem cartão e sem fatura. Nada é gravado. */
-function DaPraComprar({ livre, fechar }: { livre: number; fechar: () => void }) {
+/** "Dá pra comprar?": só o livre do mês de quem olha, sem cartão e sem fatura. Nada é gravado.
+ *  20/12: com aviso (sem limite no mês ou limite indisponível) não simula: "Não cabe" seria conta em cima de um 0 que não existe. */
+function DaPraComprar({ livre, aviso, fechar }: { livre: number; aviso?: string; fechar: () => void }) {
   const [txt, setTxt] = useState('')
   const v = textoParaValor(txt),
     depois = centavos(livre - v)
+  if (aviso)
+    return (
+      <Sheet titulo="Dá para comprar?" fechar={fechar}>
+        <p className="sub">{aviso}</p>
+      </Sheet>
+    )
   return (
     <Sheet titulo="Dá para comprar?" fechar={fechar}>
       <p className="sub">Simulação: nada é gravado.</p>
