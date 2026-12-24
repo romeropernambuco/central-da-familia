@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passagens na aba Viagens (exemplo)</title>
+<style>
+  :root {
+    --papel: #f7f5f0; --cartao: #ffffff; --tinta: #1d1d1b; --suave: #6b675f; --linha: #e3dfd6;
+    --verde: #2f7d4f; --verde-claro: #dcefe2; --amarelo: #b7860b; --amarelo-claro: #fbf1d6;
+    --vermelho: #b3261e; --vermelho-claro: #f8e1df; --azul-claro: #e1ebf7; --azul: #1f4f8a;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--papel); color: var(--tinta);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .topo { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 16px; border-bottom: 1px solid var(--linha); background: var(--cartao); position: sticky; top: 0; z-index: 2; }
+  .topo h1 { margin: 0; font-size: 18px; }
+  .exemplo { display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    background: var(--amarelo-claro); color: #6d5104; border: 1px solid #e8d49a; padding: 3px 8px; border-radius: 999px; }
+  .olho { min-height: 44px; min-width: 44px; border: 1px solid var(--linha); background: var(--cartao);
+    border-radius: 10px; font: inherit; cursor: pointer; padding: 0 12px; }
+  main { max-width: 1120px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 16px; min-width: 0; }
+  .cartao h2 { margin: 0 0 4px; font-size: 17px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .sub { margin: 0; color: var(--suave); font-size: 14px; }
+  .selo { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .selo.ok { background: var(--verde-claro); color: #1e5a37; }
+  .selo.perto { background: var(--amarelo-claro); color: #6d5104; }
+  .selo.ruim { background: var(--vermelho-claro); color: #8a1d17; }
+  .selo.neutro { background: #ece9e2; color: var(--suave); }
+  .selo.azul { background: var(--azul-claro); color: var(--azul); }
+  ol.lista, ul.lista { margin: 10px 0 0; padding: 0; list-style: none; }
+  .lista li { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--linha); font-size: 15px; }
+  .lista .n { font-weight: 700; min-width: 22px; }
+  .lista small { color: var(--suave); font-size: 14px; flex-basis: 100%; }
+  .tempos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+  .tempos button { min-height: 56px; border: 1px solid var(--linha); background: var(--cartao); border-radius: 12px;
+    font: inherit; font-weight: 700; cursor: pointer; padding: 6px; line-height: 1.2; }
+  .tempos button small { display: block; font-weight: 400; font-size: 12px; color: var(--suave); }
+  .tempos button[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+  .tempos button[aria-pressed="true"] small { color: #d8d4cc; }
+  .ofertas { display: grid; gap: 12px; margin-top: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; }
+  .oferta { border: 1px solid var(--linha); border-radius: 12px; padding: 14px; background: var(--papel); min-width: 0; }
+  .oferta.recusada { opacity: .62; }
+  .oferta h3 { margin: 0; font-size: 17px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .oferta h4 { margin: 14px 0 4px; font-size: 14px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .oferta p { margin: 4px 0 0; font-size: 15px; }
+  .grande { font-size: 28px; font-weight: 750; margin: 8px 0 0; line-height: 1.15; }
+  .grande small { font-size: 14px; font-weight: 400; color: var(--suave); }
+  .grupos { margin: 4px 0 0; padding: 0; list-style: none; }
+  .grupos li { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline;
+    padding: 6px 0; border-top: 1px solid var(--linha); font-size: 14px; }
+  .grupos li.atual { font-weight: 700; }
+  .aviso { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 15px; }
+  .aviso.ruim { background: var(--vermelho-claro); } .aviso.ok { background: var(--verde-claro); } .aviso.perto { background: var(--amarelo-claro); }
+  .aviso b { display: block; }
+  .pilulas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .pilulas button { min-height: 44px; border: 1px solid var(--linha); background: var(--cartao); border-radius: 10px;
+    font: inherit; font-size: 14px; cursor: pointer; padding: 6px 10px; line-height: 1.2; text-align: left; }
+  .pilulas button small { display: block; font-size: 12px; color: var(--suave); }
+  .pilulas button[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+  .pilulas button[aria-pressed="true"] small { color: #d8d4cc; }
+  .pilulas button:disabled { cursor: default; opacity: .7; }
+  .conta { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--cartao); border: 1px solid var(--linha); }
+  .conta p { margin: 0 0 2px; font-size: 14px; }
+  .botao { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--tinta); background: var(--tinta);
+    color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .botao.leve { background: var(--cartao); color: var(--tinta); }
+  .botao:disabled { opacity: .5; cursor: default; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  textarea.msg { display: block; width: 100%; min-height: 190px; margin-top: 10px; border: 1px solid var(--linha); border-radius: 10px;
+    padding: 10px; font: inherit; font-size: 16px; background: var(--cartao); color: var(--tinta); resize: vertical; }
+  .escondido { padding: 26px 12px; text-align: center; color: var(--suave); background: var(--cartao); border-radius: 10px; margin-top: 10px; }
+  .tres { display: grid; gap: 10px; margin-top: 12px; }
+  @media (min-width: 700px) { .tres { grid-template-columns: repeat(3, 1fr); } }
+  .caixa { border: 1px solid var(--linha); border-radius: 12px; padding: 12px; background: var(--papel); min-width: 0; }
+  .caixa h4 { margin: 0 0 4px; font-size: 15px; }
+  .caixa p { margin: 0 0 4px; font-size: 14px; color: var(--suave); }
+  .rodape { color: var(--suave); font-size: 13px; text-align: center; padding: 4px 16px 24px; margin: 0; }
+  .rodape a { color: inherit; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div>
+    <h1>Passagens na aba Viagens</h1>
+    <span class="exemplo">Exemplo · dados inventados</span>
+  </div>
+  <button class="olho" id="olho" data-acao="olho" aria-pressed="false">Esconder valores</button>
+</header>
+
+<main>
+  <section class="cartao" aria-labelledby="t-ideias">
+    <h2 id="t-ideias">Quatro ideias para a oferta de passagem virar decisão</h2>
+    <p class="sub">A oferta chega do radar. Aqui ela é conferida contra quem viaja, contra o que já está marcado e contra o caixa de viagem.</p>
+    <ol class="lista">
+      <li><span class="n">1</span>Nós 2 ou família <small>O preço e o veredito mudam com o número de lugares.</small></li>
+      <li><span class="n">2</span>Mensagem pronta para a Mãe <small>A Central escreve o texto. Quem envia é você. Ela responde: quero, não ou comprei.</small></li>
+      <li><span class="n">3</span>Aviso de data que bate <small>Cada oferta é comparada com as viagens já marcadas.</small></li>
+      <li><span class="n">4</span>Mais dias pelo mesmo preço <small>Mostra quando a passagem custa igual para ficar mais, e quanto custa o resto.</small></li>
+    </ol>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-quem">
+    <h2 id="t-quem">Quem viaja? <span class="selo azul">Ideia 1</span></h2>
+    <p class="sub">Vale para todas as ofertas abaixo. Passagem comprada não muda.</p>
+    <div class="tempos" id="quem" role="group" aria-label="Quem viaja"></div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-marcado">
+    <h2 id="t-marcado">Já marcado em 2027</h2>
+    <p class="sub">Toda oferta é conferida contra esta lista: datas e dinheiro.</p>
+    <ul class="lista" id="marcado"></ul>
+    <p class="sub" id="caixa-nota" style="margin-top:10px"></p>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-ofertas">
+    <h2 id="t-ofertas">Ofertas de hoje</h2>
+    <p class="sub" id="ofertas-conta"></p>
+    <div class="ofertas" id="ofertas"></div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-resp">
+    <h2 id="t-resp">O que a casa respondeu <span class="selo azul">Ideia 2</span></h2>
+    <p class="sub">Cada resposta fica guardada, para a mesma oferta não voltar como novidade.</p>
+    <div class="tres" id="respostas"></div>
+  </section>
+</main>
+
+<p class="rodape">Protótipo solto: não lê nem grava nada, e não faz parte do app. Destinos, datas e preços são inventados.
+  Conferir a oferta numa segunda fonte continua sendo regra do radar.
+  Outros protótipos: <a href="viagens.html">teto e cofrinho</a>, <a href="viagem-na-mao.html">a viagem na mão</a>, <a href="viagens-tres-tempos.html">três tempos</a>.</p>
+
+<script>
+/* ---------- dados inventados ---------- */
+const GRUPOS = [
+  { id: '2', n: 2, nome: 'Nós 2', detalhe: 'só o casal', frase: 'para nós 2' },
+  { id: '7', n: 7, nome: 'Família', detalhe: '7, com a babá', frase: 'para a família de 7' },
+  { id: '6', n: 6, nome: 'Família', detalhe: '6, sem a babá', frase: 'para a família de 6' },
+]
+const MARCADOS = [
+  { nome: 'Temporada fora', ida: '2027-03-02', volta: '2027-05-28', custo: 0, nota: 'Tem plano próprio: não sai do caixa de viagem.' },
+  { nome: 'Porto Lume', ida: '2027-07-03', volta: '2027-07-10', custo: 10750 },
+  { nome: 'Vale Quimera', ida: '2027-10-14', volta: '2027-10-18', custo: 6000 },
+]
+// passagem: preço por pessoa para 2 lugares, por número de noites; aMais = quanto sobe por pessoa com mais lugares
+// la = hospedagem e dia a dia, por pessoa por noite
+const OFERTAS = [
+  { id: 'baia', destino: 'Baía Serena', ida: '2027-04-10', noites: 4, media: 900, porNoites: { 4: 650, 7: 650, 9: 650 }, aMais: { 2: 0, 6: 110, 7: 140 }, la: 180 },
+  { id: 'monte', destino: 'Monte Anil', ida: '2027-08-20', noites: 7, media: 1450, porNoites: { 4: 1090, 7: 1090, 9: 1150 }, aMais: { 2: 0, 6: 90, 7: 150 }, la: 260 },
+  { id: 'costa', destino: 'Costa Âmbar', ida: '2027-10-15', noites: 4, media: 600, porNoites: { 4: 450, 7: 520, 9: 450 }, aMais: { 2: 0, 6: 20, 7: 70 }, la: 150 },
+]
+const NOITES = [4, 7, 9]
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']
+const CAIXA_INICIAL = 4000       // caixa de viagem em janeiro de 2027
+const GUARDA = 3000              // guardado por mês para viagem
+const CUSTO_VIDA_2029 = 22000    // quanto a família gasta por mês em 2029, no plano
+const ALVO = 0.8                 // regra da casa: 20% abaixo da média
+
+const estado = { grupo: '7', oculto: false, noites: {}, resposta: {}, comprada: {}, msg: {} }
+for (const o of OFERTAS) estado.noites[o.id] = o.noites
+
+/* ---------- contas (sem tela) ---------- */
+const dia = s => new Date(s + 'T00:00:00Z').getTime()
+const mais = (s, n) => new Date(dia(s) + n * 864e5).toISOString().slice(0, 10)
+const mesDe = s => Number(s.slice(5, 7)) - 1
+const grupo = id => GRUPOS.find(g => g.id === id)
+const preco = (o, n, g) => o.porNoites[n] + o.aMais[g]
+function faixa(o, p) {
+  const alvo = o.media * ALVO
+  return p <= alvo ? { tipo: 'ok', nome: 'Oportunidade' } : p <= o.media ? { tipo: 'perto', nome: 'Preço bom' } : { tipo: 'ruim', nome: 'Acima da média' }
+}
+/** o que já está marcado, mais as passagens compradas aqui (menos a própria oferta) */
+function marcadosAgora(menos) {
+  const compradas = OFERTAS.filter(o => estado.comprada[o.id] && o.id !== menos).map(o => {
+    const c = estado.comprada[o.id]
+    return { nome: o.destino, ida: o.ida, volta: mais(o.ida, c.noites), custo: c.total, comprada: true }
+  })
+  return [...MARCADOS, ...compradas].sort((a, b) => dia(a.ida) - dia(b.ida))
+}
+const bate = (ida, volta, m) => dia(ida) <= dia(m.volta) && dia(volta) >= dia(m.ida)
+function livreDepois(o, n, lista) {
+  let ida = o.ida
+  for (let i = 0; i < 20; i++) {
+    const c = lista.find(m => bate(ida, mais(ida, n), m))
+    if (!c) return ida
+    ida = mais(c.volta, 1)
+  }
+  return ida
+}
+const caixaLivre = (k, lista) => CAIXA_INICIAL + GUARDA * (k + 1) - lista.filter(m => mesDe(m.ida) <= k).reduce((t, m) => t + m.custo, 0)
+/** quanto falta: olha o mês da ida e todos os seguintes, para não tirar de uma viagem já marcada */
+function falta(o, total, lista) {
+  let menor = Infinity
+  for (let k = mesDe(o.ida); k <= 11; k++) menor = Math.min(menor, caixaLivre(k, lista))
+  return Math.max(0, total - menor)
+}
+function conta(o) {
+  const c = estado.comprada[o.id]
+  const n = c ? c.noites : estado.noites[o.id], g = grupo(c ? c.grupo : estado.grupo)
+  const lista = marcadosAgora(o.id)
+  const p = preco(o, n, g.id), passagens = p * g.n, la = o.la * g.n * n, total = passagens + la
+  const volta = mais(o.ida, n), f = falta(o, total, lista)
+  return { n, g, p, passagens, la, total, volta, alvo: o.media * ALVO, faixa: faixa(o, p),
+    choques: lista.filter(m => bate(o.ida, volta, m)), livre: livreDepois(o, n, lista),
+    falta: f, dias: Math.round(f / (CUSTO_VIDA_2029 / 30)) }
+}
+
+/* ---------- formatação e olho ---------- */
+const $ = id => document.getElementById(id)
+const brl = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR')
+const R = v => (estado.oculto ? 'R$ •••' : brl(v))
+const curta = s => s.slice(8, 10) + '/' + s.slice(5, 7)
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
+const pct = (o, p) => Math.round(Math.abs(o.media - p) / o.media * 100)
+const ROTULO = { quero: ['ok', 'A Mãe quer'], nao: ['neutro', 'A Mãe disse não'], comprei: ['azul', 'Comprada'] }
+const seloResposta = id => (estado.resposta[id] ? `<span class="selo ${ROTULO[estado.resposta[id]][0]}">${ROTULO[estado.resposta[id]][1]}</span>` : '')
+
+function fraseDaFaixa(o, c) {
+  if (c.faixa.tipo === 'ok') return `${pct(o, c.p)}% abaixo da média de ${brl(o.media)}. Passou do alvo de ${brl(c.alvo)}.`
+  if (c.faixa.tipo === 'perto') return `${pct(o, c.p)}% abaixo da média de ${brl(o.media)}. Falta cair ${brl(c.p - c.alvo)} para o alvo de ${brl(c.alvo)}.`
+  return `${pct(o, c.p)}% acima da média de ${brl(o.media)}. Não é oportunidade.`
+}
+function fraseDosDias(o, c) {
+  const maiores = NOITES.filter(n => n > c.n && preco(o, n, c.g.id) <= c.p)
+  const menores = NOITES.filter(n => n < c.n && preco(o, n, c.g.id) >= c.p)
+  const porNoite = `Cada noite a mais custa ${brl(o.la * c.g.n)} lá, ${c.g.frase}.`
+  if (maiores.length) return `${Math.max(...maiores)} noites custam o mesmo na passagem que ${c.n}. ${porNoite}`
+  if (menores.length) return `Encurtar para ${Math.min(...menores)} noites não barateia a passagem. ${porNoite}`
+  return `Aqui, ficar mais custa mais também na passagem. ${porNoite}`
+}
+function fraseDoCaixa(c) {
+  return c.falta ? `Faltam ${brl(c.falta)} no caixa de viagem, já contando o que está marcado. Isso vale ${plural(c.dias, 'dia', 'dias')} de 2029. Dinheiro aplicado não entra nessa conta.`
+    : 'Cabe no caixa de viagem, já contando o que está marcado.'
+}
+function mensagem(o, c) {
+  const linhas = [
+    `Achei passagem para ${o.destino}, de ${curta(o.ida)} a ${curta(c.volta)} (${c.n} noites), ${c.g.frase}.`,
+    `${brl(c.p)} por pessoa, ${brl(c.passagens)} no total.`,
+    `${c.faixa.nome}: ${fraseDaFaixa(o, c)}`,
+  ]
+  if (c.choques.length) linhas.push(`Atenção: bate com ${c.choques.map(m => `${m.nome} (${curta(m.ida)} a ${curta(m.volta)})`).join(' e ')}.`)
+  linhas.push(fraseDosDias(o, c))
+  linhas.push(`Custo cheio, com hospedagem e dia a dia: ${brl(c.total)}. ${fraseDoCaixa(c)}`)
+  linhas.push('O que acha? Responda: quero, não ou comprei.')
+  return linhas.join('\n')
+}
+
+/* ---------- desenho ---------- */
+function desenharQuem() {
+  $('quem').innerHTML = GRUPOS.map(g => `<button data-acao="grupo" data-id="${g.id}" aria-pressed="${g.id === estado.grupo}">${g.nome}<small>${g.detalhe}</small></button>`).join('')
+}
+function desenharMarcado() {
+  $('marcado').innerHTML = marcadosAgora().map(m => {
+    if (m.comprada && estado.oculto) return '<li><b>Passagem comprada</b><span class="selo azul">Comprada aqui</span><small>Destino, datas e valor escondidos.</small></li>'
+    const dinheiro = m.custo ? `${R(m.custo)} do caixa de viagem, em ${MESES[mesDe(m.ida)]}.` : m.nota
+    return `<li><b>${m.nome}</b><span>${curta(m.ida)} a ${curta(m.volta)}</span>${m.comprada ? '<span class="selo azul">Comprada aqui</span>' : ''}<small>${dinheiro}</small></li>`
+  }).join('')
+  $('caixa-nota').textContent = `Caixa de viagem do exemplo: ${R(CAIXA_INICIAL)} em janeiro, mais ${R(GUARDA)} guardados por mês.`
+}
+function desenharOferta(o, i) {
+  const c = conta(o), r = estado.resposta[o.id], comprada = r === 'comprei'
+  if (estado.oculto) return `<article class="oferta${r === 'nao' ? ' recusada' : ''}"><h3>Oferta ${i + 1} ${seloResposta(o.id)}</h3>
+    <div class="escondido">Destino, datas, preço e mensagem escondidos. Abra o olho para ver.</div></article>`
+  const grupos = GRUPOS.map(g => { const p = preco(o, c.n, g.id), f = faixa(o, p)
+    return `<li class="${g.id === c.g.id ? 'atual' : ''}"><span>${g.nome} <small>(${g.detalhe})</small></span><span>${brl(p)} <span class="selo ${f.tipo}">${f.nome}</span></span></li>` }).join('')
+  const aviso = c.choques.length
+    ? `<div class="aviso ruim"><b>Bate com ${c.choques.map(m => `${m.nome} (${curta(m.ida)} a ${curta(m.volta)})`).join(' e ')}.</b>
+        Data livre mais perto: a partir de ${curta(c.livre)}. O preço muda com a data: pede nova cotação.</div>`
+    : '<div class="aviso ok"><b>Datas livres.</b>Não bate com nada marcado.</div>'
+  const pilulas = NOITES.map(n => { const p = preco(o, n, c.g.id)
+    return `<button data-acao="noites" data-id="${o.id}" data-n="${n}" aria-pressed="${n === c.n}"${comprada ? ' disabled' : ''}>${n} noites · ${brl(p)}<small>${n === c.n ? 'escolhido' : p === c.p ? 'mesmo preço' : p > c.p ? `${brl(p - c.p)} a mais` : `${brl(c.p - p)} a menos`}</small></button>` }).join('')
+  const caixaMsg = estado.msg[o.id] && !comprada ? `<textarea class="msg" id="msg-${o.id}" readonly aria-label="Mensagem pronta sobre ${o.destino}">${mensagem(o, c)}</textarea>
+      <div class="acoes"><button class="botao leve" data-acao="copiar" data-id="${o.id}">Copiar o texto</button></div>
+      <p class="sub" role="status" id="copia-${o.id}"></p><p class="sub">A Central só escreve. Ela não envia nada: você cola onde quiser.</p>` : ''
+  const resposta = comprada
+    ? `<div class="aviso perto"><b>Passagem comprada.</b>Entrou em "Já marcado" e vira viagem comprada na lista de viagens, uma vez só. As outras ofertas já contam com ela.</div>
+       <div class="acoes"><button class="botao leve" data-acao="resposta" data-id="${o.id}" data-r="">Desfazer</button></div>`
+    : `<h4>O que a Mãe respondeu?</h4>
+       <div class="acoes" role="group" aria-label="Resposta sobre ${o.destino}">
+         ${[['quero', 'Quero'], ['nao', 'Não'], ['comprei', 'Comprei']].map(([k, t]) =>
+           `<button class="botao${r === k ? '' : ' leve'}" data-acao="resposta" data-id="${o.id}" data-r="${k}" aria-pressed="${r === k}">${t}</button>`).join('')}
+       </div>`
+  return `<article class="oferta${r === 'nao' ? ' recusada' : ''}">
+    <h3>${o.destino} <span class="selo ${c.faixa.tipo}">${c.faixa.nome}</span>${c.choques.length ? '<span class="selo ruim">Data bate</span>' : ''}${seloResposta(o.id)}</h3>
+    <p class="sub">${curta(o.ida)} a ${curta(c.volta)} · ${c.n} noites · ${c.g.frase}</p>
+    <p class="grande">${brl(c.p)} <small>por pessoa</small></p>
+    <p>${brl(c.passagens)} ${c.g.frase}. ${fraseDaFaixa(o, c)}</p>
+    <h4>O mesmo voo, para cada grupo <span class="selo azul">Ideia 1</span></h4>
+    <ul class="grupos">${grupos}</ul>
+    <p class="sub">Com mais lugares, a tarifa mais barata acaba antes.</p>
+    <h4>As datas <span class="selo azul">Ideia 3</span></h4>
+    ${aviso}
+    <h4>Ficar mais dias <span class="selo azul">Ideia 4</span></h4>
+    <div class="pilulas" role="group" aria-label="Noites em ${o.destino}">${pilulas}</div>
+    <p>${fraseDosDias(o, c)}</p>
+    <div class="conta">
+      <p>Passagens: <b>${brl(c.passagens)}</b></p>
+      <p>Hospedagem e dia a dia: <b>${brl(c.la)}</b></p>
+      <p>Custo cheio: <b>${brl(c.total)}</b></p>
+      <p>${fraseDoCaixa(c)}</p>
+    </div>
+    ${comprada ? '' : `<h4>Avisar a Mãe <span class="selo azul">Ideia 2</span></h4>
+    <div class="acoes"><button class="botao" data-acao="msg" data-id="${o.id}" aria-expanded="${!!estado.msg[o.id]}">${estado.msg[o.id] ? 'Fechar a mensagem' : 'Preparar mensagem para a Mãe'}</button></div>`}
+    ${caixaMsg}
+    ${resposta}
+  </article>`
+}
+function desenharOfertas() {
+  const cs = OFERTAS.map(conta), g = grupo(estado.grupo)
+  const boas = cs.filter(c => c.faixa.tipo === 'ok').length, batem = cs.filter(c => c.choques.length).length
+  $('ofertas-conta').textContent = estado.oculto ? `${plural(OFERTAS.length, 'oferta', 'ofertas')} hoje. Valores escondidos.`
+    : `${plural(OFERTAS.length, 'oferta', 'ofertas')} hoje, ${g.frase}: ${boas ? plural(boas, 'é oportunidade', 'são oportunidade') : 'nenhuma é oportunidade'}, ${batem ? plural(batem, 'bate', 'batem') : 'nenhuma bate'} com data já marcada.`
+  $('ofertas').innerHTML = OFERTAS.map(desenharOferta).join('')
+}
+function desenharRespostas() {
+  const blocos = [['quero', 'Queremos', 'Fica na lista até comprar ou desistir.'], ['nao', 'Não queremos', 'Não volta como novidade para estas datas.'],
+    ['comprei', 'Compradas', 'Viram viagem comprada, sem digitar de novo.']]
+  $('respostas').innerHTML = blocos.map(([k, titulo, nota]) => {
+    const itens = OFERTAS.filter(o => estado.resposta[o.id] === k)
+    const corpo = !itens.length ? '<p>Nenhuma ainda.</p>'
+      : estado.oculto ? `<p>${plural(itens.length, 'oferta', 'ofertas')}. Detalhes escondidos.</p>`
+      : itens.map(o => { const c = conta(o); return `<p><b>${o.destino}</b>, ${curta(o.ida)} a ${curta(c.volta)}, ${c.g.frase}: ${brl(c.passagens)} de passagem.</p>` }).join('')
+    return `<div class="caixa"><h4>${titulo}</h4>${corpo}<p>${nota}</p></div>`
+  }).join('')
+}
+function desenhar() {
+  $('olho').textContent = estado.oculto ? 'Mostrar valores' : 'Esconder valores'
+  $('olho').setAttribute('aria-pressed', String(estado.oculto))
+  desenharQuem(); desenharMarcado(); desenharOfertas(); desenharRespostas()
+}
+
+/* ---------- toques ---------- */
+function copiar(id) {
+  const campo = $('msg-' + id)
+  if (!campo) return
+  campo.focus(); campo.select()
+  let feito = false
+  try { feito = document.execCommand('copy') } catch { feito = false }
+  $('copia-' + id).textContent = feito ? 'Texto copiado. Cole onde quiser enviar.' : 'Texto selecionado. Copie com Ctrl+C.'
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-acao]')
+  if (!b || b.disabled) return
+  const { acao, id } = b.dataset
+  if (acao === 'olho') estado.oculto = !estado.oculto
+  else if (acao === 'grupo') estado.grupo = id
+  else if (acao === 'noites') estado.noites[id] = Number(b.dataset.n)
+  else if (acao === 'msg') estado.msg[id] = !estado.msg[id]
+  else if (acao === 'copiar') return copiar(id)
+  else if (acao === 'resposta') {
+    const r = b.dataset.r, o = OFERTAS.find(x => x.id === id)
+    if (r === 'comprei') { const c = conta(o); estado.comprada[id] = { noites: c.n, grupo: c.g.id, total: c.total } }
+    else delete estado.comprada[id]
+    estado.resposta[id] = estado.resposta[id] === r ? '' : r
+    if (!estado.resposta[id]) delete estado.comprada[id]
+  }
+  desenhar()
+})
+desenhar()
+</script>
+</body>
+</html>
