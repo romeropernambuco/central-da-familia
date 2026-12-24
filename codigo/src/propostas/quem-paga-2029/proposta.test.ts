@@ -27,6 +27,9 @@ const texto = (html: string) =>
 const desenhar = (props: PropsQuemPaga = {}) =>
   texto(renderToStaticMarkup(createElement(Proposta, { papel: 'casal', ...props })))
 const VALOR_EM_REAIS = /R\$\s*\d/
+// tudo o que deixa adivinhar como a família está sem ver nenhum número
+const SITUACAO =
+  /faltam|sobram|falta dinheiro|apertado|pior|vermelho.{0,3}neste|ainda fecha|depende demais|só até|cai: dia|Vence: dia|nenhuma das|\d+ dos 12/i
 const NOMES = [
   ...DADOS_DE_EXEMPLO.fichas.flatMap(f => [f.nome, ...(f.dono ? [f.dono] : [])]),
   ...DADOS_DE_EXEMPLO.contas.map(c => c.nome),
@@ -101,8 +104,24 @@ it.each([
 it('olho fechado continua escondendo depois de abrir o dia a dia de um mês', async () => {
   const tela = await montar({ esconder: true })
   await tela.tocar('2029-09')
-  expect(tela.lido()).toContain('O pior momento é o dia')
+  expect(tela.lido()).toContain('Dia 5: saem')
   expect(tela.lido()).not.toMatch(VALOR_EM_REAIS)
+  expect(tela.lido()).not.toMatch(SITUACAO)
+  expect(tela.caixa.buscar(n => n.getAttribute('data-pior') !== null)).toHaveLength(0)
+})
+
+it('olho fechado não conta a situação: nem palavra, nem cor, nem selo, nem dia', () => {
+  const aberto = renderToStaticMarkup(createElement(Proposta, { papel: 'casal' }))
+  expect(texto(aberto)).toMatch(SITUACAO)
+  expect(aberto).toContain('qp-risco')
+  expect(aberto).toContain('data-apertado')
+  const fechado = renderToStaticMarkup(createElement(Proposta, { papel: 'casal', esconder: true }))
+  expect(texto(fechado)).not.toMatch(SITUACAO)
+  expect(fechado).not.toContain('qp-risco')
+  expect(fechado).not.toContain('data-apertado')
+  // os 12 meses continuam à vista, cada um com o mesmo texto neutro
+  expect(fechado.match(/data-mes=/g)).toHaveLength(12)
+  expect(texto(fechado).match(/resultado •/g)!.length).toBeGreaterThanOrEqual(12)
 })
 
 it('fonte sem valor mostra "falta informar" e nunca R$ 0', () => {

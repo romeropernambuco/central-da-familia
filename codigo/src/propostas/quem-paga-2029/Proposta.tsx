@@ -43,6 +43,13 @@ function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
 }
 
 function SobraOuFalta({ centavos }: { centavos: number }) {
+  // olho fechado: nem a palavra nem a cor contam se sobra ou se falta
+  if (useValoresOcultos())
+    return (
+      <span>
+        resultado <Dinheiro centavos={centavos} />
+      </span>
+    )
   return (
     <span className={centavos < 0 ? 'qp-risco' : undefined}>
       {centavos < 0 ? 'faltam ' : 'sobram '}
@@ -54,6 +61,7 @@ function SobraOuFalta({ centavos }: { centavos: number }) {
 const temRendaCerta = (folha: Folha) => folha.meses.some(mes => mes.entradas.certas.length > 0)
 
 function Resposta({ folha }: { folha: Folha }) {
+  const oculto = useValoresOcultos()
   const janeiro = folha.meses[0]
   const cabecalho = (
     <>
@@ -72,7 +80,7 @@ function Resposta({ folha }: { folha: Folha }) {
             ? 'Falta informar quanto a família precisa por mês.'
             : 'Falta informar as fontes de renda certas.'}
         </p>
-        <p>{fraseDasContas(folha)}</p>
+        {!oculto && <p>{fraseDasContas(folha)}</p>}
       </header>
     )
   return (
@@ -83,33 +91,40 @@ function Resposta({ folha }: { folha: Folha }) {
         <Dinheiro centavos={Math.max(janeiro.gasto, janeiro.contasFixas)} /> por mês:{' '}
         <SobraOuFalta centavos={janeiro.sobra} />.
       </p>
-      <p>
-        {folha.mesesQueFaltam > 0 ? (
-          <>
-            Em {folha.mesesQueFaltam} dos 12 meses falta dinheiro. No ano, faltam{' '}
-            <Dinheiro centavos={folha.faltaNoAno} />.
-          </>
-        ) : (
-          'Nenhum mês do ano fica faltando.'
-        )}
-      </p>
-      <p>{fraseDasContas(folha)}</p>
+      {oculto ? (
+        <p>O resultado do ano e quem paga cada conta estão escondidos.</p>
+      ) : (
+        <>
+          <p>
+            {folha.mesesQueFaltam > 0 ? (
+              <>
+                Em {folha.mesesQueFaltam} dos 12 meses falta dinheiro. No ano, faltam{' '}
+                <Dinheiro centavos={folha.faltaNoAno} />.
+              </>
+            ) : (
+              'Nenhum mês do ano fica faltando.'
+            )}
+          </p>
+          <p>{fraseDasContas(folha)}</p>
+        </>
+      )}
     </header>
   )
 }
 
 function CartaoDaFonte({ ficha }: { ficha: FichaFonte }) {
   const nome = useNome()
+  const oculto = useValoresOcultos()
   return (
     <li className="qp-cartao">
       <h3>{nome(ficha.nome)}</h3>
       <ul className="qp-linhas">
         <li>De quem é: {ficha.dono === null ? FALTA : nome(ficha.dono)}</li>
         <li>Limpo por mês: {ficha.limpoMes === null ? FALTA : <Dinheiro centavos={ficha.limpoMes} />}</li>
-        <li>Dia em que cai: {ficha.dia === null ? FALTA : `dia ${ficha.dia}`}</li>
+        <li>Dia em que cai: {ficha.dia === null ? FALTA : nome(`dia ${ficha.dia}`)}</li>
         <li>
           {ficha.certa ? 'Renda certa' : 'Ainda não é certa'}
-          {ficha.certa && ficha.ate ? `, só até ${mesCurto(ficha.ate)}` : ''}
+          {ficha.certa && ficha.ate && !oculto ? `, só até ${mesCurto(ficha.ate)}` : ''}
         </li>
       </ul>
       {ficha.estimativa && <p className="qp-miudo">Imposto: estimativa, conferir com o contador.</p>}
@@ -150,11 +165,25 @@ function Parte({ parte }: { parte: number }) {
 
 function DeQuemDepende({ fichas, gasto }: { fichas: FichaFonte[]; gasto: number }) {
   const nome = useNome()
+  const oculto = useValoresOcultos()
   const peso = deQuemDependeOMes(fichas, gasto)
   if (!peso.maior)
     return (
       <Bloco titulo="De quem depende o mês">
         <p className="qp-aviso">Falta informar as fontes de renda certas.</p>
+      </Bloco>
+    )
+  // olho fechado: mostra só que existe a lista, sem dizer se o mês fecha quando uma fonte para
+  if (oculto)
+    return (
+      <Bloco titulo="De quem depende o mês">
+        <ul className="qp-linhas">
+          {peso.fontes.map(f => (
+            <li key={f.id}>
+              {nome(f.nome)}: <Parte parte={f.parte} />.
+            </li>
+          ))}
+        </ul>
       </Bloco>
     )
   return (
@@ -200,6 +229,18 @@ function DeQuemDepende({ fichas, gasto }: { fichas: FichaFonte[]; gasto: number 
 
 function DiaADia({ mes }: { mes: MesDaFolha }) {
   const pior = mes.piorDia
+  // olho fechado: todo dia tem a mesma frase, sem pior dia e sem dizer se falta
+  if (useValoresOcultos())
+    return (
+      <ol className="qp-dias">
+        {mes.diaADia.map(d => (
+          <li key={d.dia}>
+            Dia {d.dia}: saem <Dinheiro centavos={d.saidas} />, entram <Dinheiro centavos={d.entradas} />. Saldo{' '}
+            <Dinheiro centavos={d.saldo} />.
+          </li>
+        ))}
+      </ol>
+    )
   return (
     <>
       <p>
@@ -247,6 +288,7 @@ function DiaADia({ mes }: { mes: MesDaFolha }) {
 function OAnoMesAMes({ folha }: { folha: Folha }) {
   const [aberto, setAberto] = useState<string | null>(null)
   const base = useId()
+  const oculto = useValoresOcultos()
   if (!temRendaCerta(folha))
     return (
       <Bloco titulo="O ano mês a mês">
@@ -262,7 +304,7 @@ function OAnoMesAMes({ folha }: { folha: Folha }) {
       <p className="qp-miudo">Toque num mês para ver o dia a dia.</p>
       <ul className="qp-meses">
         {folha.meses.map(mes => {
-          const apertado = mes.mes === folha.mesMaisApertado.mes
+          const apertado = !oculto && mes.mes === folha.mesMaisApertado.mes
           const mostra = aberto === mes.mes
           const painel = `${base}-${mes.mes}`
           return (
@@ -294,6 +336,7 @@ function OAnoMesAMes({ folha }: { folha: Folha }) {
 
 function QuemPagaCadaConta({ folha, fichas }: { folha: Folha; fichas: FichaFonte[] }) {
   const nome = useNome()
+  const oculto = useValoresOcultos()
   const mes = folha.meses.find(m => m.mes === folha.mesMaisApertado.mes) ?? folha.meses[0]
   const nomeDaFonte = (id: string) => nome(fichas.find(f => f.id === id)?.nome ?? 'Fonte sem nome')
   return (
@@ -301,7 +344,7 @@ function QuemPagaCadaConta({ folha, fichas }: { folha: Folha; fichas: FichaFonte
       {mes.quemPagaCadaConta.length === 0 ? (
         <p className="qp-aviso">Falta informar as contas fixas.</p>
       ) : (
-        <p>No mês mais apertado ({mesCurto(mes.mes)}), fica assim:</p>
+        <p>{oculto ? 'Em um dos meses, fica assim:' : `No mês mais apertado (${mesCurto(mes.mes)}), fica assim:`}</p>
       )}
       <ul className="qp-grade">
         {mes.quemPagaCadaConta.map(conta => (
@@ -311,14 +354,14 @@ function QuemPagaCadaConta({ folha, fichas }: { folha: Folha; fichas: FichaFonte
               <li>
                 Valor: <Dinheiro centavos={conta.valor} />
               </li>
-              <li>Vence: {conta.dia === null ? FALTA : `dia ${conta.dia}`}</li>
+              <li>Vence: {conta.dia === null ? FALTA : nome(`dia ${conta.dia}`)}</li>
               {conta.partes.map(parte => (
                 <li key={parte.fonteId}>
                   Quem paga: {nomeDaFonte(parte.fonteId)} (<Dinheiro centavos={parte.valor} />)
                 </li>
               ))}
             </ul>
-            {conta.falta > 0 && (
+            {conta.falta > 0 && !oculto && (
               <p className="qp-aviso qp-risco">
                 Faltam <Dinheiro centavos={conta.falta} />: nenhuma renda certa cobre.
               </p>
