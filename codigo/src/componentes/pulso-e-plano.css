@@ -1,0 +1,55 @@
+/* Pulso de 2029 e plano do mês, no Início. Só as cores e medidas que o app já usa. */
+.pulso-e-plano{display:grid;gap:16px;min-width:0;margin-block:24px}
+.pulso .card-h h2{font:650 var(--titulo-secao,22px) / 1.2 var(--fonte-titulo,'Geist Variable',system-ui,sans-serif);letter-spacing:-.02em}
+.pulso p{margin:0}
+.pulso h3{margin:0 0 4px;font-size:17px;line-height:1.35}
+.pulso ul,.pulso ol{list-style:none;margin:0;padding:0}
+.pulso>.sub{margin-top:16px}
+.pulso-recado{display:grid;gap:4px;padding:14px 16px;border-radius:var(--r-card);background:var(--sunken);font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.pulso-recado b,.pulso-forte{font-size:20px;line-height:1.35;font-weight:700}
+.pulso-recado.bom{background:var(--accent-soft);color:var(--accent-ink)}
+.pulso-recado.alerta{background:var(--warn-soft);color:var(--warn-ink)}
+.pulso-informar,.plano-falta a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent-ink);font-weight:600}
+.pulso-partes{display:grid;gap:28px}
+.pulso-partes:not(:empty){margin-top:20px}
+.pulso-partes>*{min-width:0}
+.pulso-partes>div{display:grid;gap:28px;align-content:start}
+.pulso-lados{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.pulso-forcas li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding-block:12px;border-top:1px solid var(--rule)}
+.pulso-forcas li:first-child{border-top:0}
+.pulso-forcas .sub,.pulso-trilho{grid-column:1/-1}
+.pulso-forcas li>b:nth-child(2){white-space:nowrap}
+.pulso-sobe{color:var(--accent-ink)}
+.pulso-vez{color:var(--warn-ink)}
+.pulso-desce{color:var(--error)}
+.pulso-trilho{position:relative;height:12px;margin-top:4px;border-radius:6px;background:var(--raised)}
+.pulso-trilho::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--muted)}
+.pulso-trilho i{position:absolute;top:0;bottom:0;left:50%;border-radius:0 6px 6px 0;background:var(--accent)}
+.pulso-trilho .pulso-vez{background:var(--warn)}
+.pulso-trilho .pulso-desce{left:auto;right:50%;border-radius:6px 0 0 6px;background:var(--error)}
+.pulso-conta{padding-top:12px;border-top:1px solid var(--border);font-weight:600}
+.pulso-caixa{display:grid;gap:10px;padding:16px;border-radius:var(--r-card);background:var(--sunken);overflow-wrap:anywhere}
+.pulso-linha{display:flex;justify-content:space-between;gap:12px;padding-block:8px;border-top:1px solid var(--rule)}
+.pulso-linha b{white-space:nowrap}
+.pulso summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
+.pulso-botoes{display:grid;gap:8px;margin-top:8px}
+.pulso .btn{min-height:44px;white-space:normal}
+.pulso .btn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
+.pulso-partes [role="status"]:not(:empty){display:grid;gap:4px;margin-top:12px}
+.plano-tarefas{margin-block:8px}
+.plano-tarefas li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px 12px;align-items:start;padding-block:12px;border-top:1px solid var(--rule)}
+.plano-tarefas li:first-child{border-top:0}
+.plano-data{padding-block:6px;border-radius:10px;background:var(--raised);color:var(--ink-2);text-align:center;font-size:14px;line-height:18px}
+.plano-data b{display:block;font-size:20px;line-height:24px;color:var(--ink)}
+.plano-texto{min-width:0;overflow-wrap:anywhere}
+.plano-tarefas .fora :is(.plano-data,.plano-texto){opacity:.6}
+.plano-tarefas .fora .plano-texto b{text-decoration:line-through}
+.plano-mexer{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.plano-mexer select{width:auto;min-width:76px;min-height:44px}
+.plano-botoes{display:flex;flex-wrap:wrap;gap:8px}
+.plano-botoes .btn{flex:0 1 200px}
+.plano-falta{margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.plano-falta li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;padding-block:4px}
+@media(max-width:600px){.plano-botoes .btn{flex:1 1 auto}}
+@media(min-width:601px){.pulso-caixa>.btn{justify-self:start}}
+@media(min-width:1100px){.pulso-partes:has(>section){grid-template-columns:repeat(2,minmax(0,1fr))}}

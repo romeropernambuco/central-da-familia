@@ -646,6 +646,10 @@ export type ChaveConfig =
   | 'salario_gordura'
   /** Contas do ano (IPTU, IPVA, matrícula...): valor, mês e dia; o Contador lembra (lib/contasDoAno.ts, 22/11/2026). */
   | 'contas_ano'
+  /** Pulso de 2029: uma foto por mês, só números, no máximo 13 meses (lib/pulso2029.ts, 23/12/2026). */
+  | 'pulso_2029'
+  /** Plano do mês que vem: aprovação e mudanças do casal, por mês (lib/planoDoMes.ts, 23/12/2026). */
+  | 'plano_mes'
 
 export interface PessoaNome {
   tipo: 'membro' | 'convite' | 'assessor' | 'renda' | 'historico' | 'prestador'
