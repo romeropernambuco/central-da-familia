@@ -1,0 +1,148 @@
+/* Protótipo "Quem paga 2029". As cores, as fontes, o foco e o toque de 44 px vêm do Início (.j-inicio, painel.css).
+   Aqui fica só a arrumação dos blocos. Uma coluna no celular, sem rolagem lateral: a grade se ajusta sozinha. */
+.qp {
+  overflow-wrap: anywhere;
+}
+.qp-conteudo {
+  display: grid;
+  gap: 28px;
+  max-inline-size: 1120px;
+  margin-inline: auto;
+  padding: 20px 14px 40px;
+}
+.qp :is(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qp h1 {
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 670;
+}
+.qp h2 {
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+.qp h3 {
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 650;
+}
+.qp p {
+  font-size: 15px;
+}
+
+.qp-resposta,
+.qp-bloco {
+  display: grid;
+  gap: 10px;
+}
+.qp-frase {
+  font-size: 18px !important;
+  line-height: 1.4;
+}
+.qp-selo {
+  justify-self: start;
+  padding: 0 8px;
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio-pequeno);
+  color: var(--texto-secundario);
+  font-size: 12px !important;
+}
+.qp-miudo {
+  color: var(--texto-secundario);
+  font-size: 13px !important;
+}
+.qp-aviso {
+  padding: 8px 10px;
+  border: 1px solid var(--j-divisa);
+  border-radius: var(--raio-medio);
+  background: var(--menu);
+}
+.qp-risco {
+  color: var(--risco);
+  font-weight: 600;
+}
+.qp .numero-financeiro {
+  font-size: inherit;
+  letter-spacing: -0.02em;
+}
+
+.qp-grade,
+.qp-meses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+.qp-cartao {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--j-divisa);
+  border-radius: var(--raio-grande);
+  background: var(--cartao);
+  box-shadow: var(--sombra);
+}
+.qp-linhas {
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+}
+.qp-incertas {
+  display: grid;
+  gap: 10px;
+  margin-block-start: 8px;
+}
+
+.qp-meses > li {
+  display: grid;
+  gap: 8px;
+}
+.qp-meses > li[data-aberto] {
+  grid-column: 1 / -1;
+}
+.qp .qp-mes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--j-divisa);
+  background: var(--cartao);
+  text-align: start;
+}
+.qp-meses > li[data-apertado] .qp-mes {
+  border-color: var(--risco);
+  border-width: 2px;
+}
+.qp-etiqueta {
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.qp-painel {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--j-divisa);
+  border-radius: var(--raio-medio);
+  background: var(--menu);
+}
+.qp-dias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 4px 16px;
+  font-size: 14px;
+}
+.qp-dias > li[data-pior] {
+  font-weight: 650;
+}
