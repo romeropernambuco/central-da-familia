@@ -633,6 +633,21 @@ Duas perguntas não estão aqui porque você já respondeu: a reserva é de 6 me
 - A consultoria não sabe dizer qual número é o certo. Só mostrou quanto ele pesa.
 - Sugestão da consultoria: a C. A decisão é sua.
 
+## Respostas do dono às dez decisões (24/12/2026)
+
+O dono respondeu "valem as dez" às opções abaixo. Nenhuma muda o app sozinha: cada mudança ainda pede o "pode" dele.
+
+1. Salário da gordura: opção B. Nem ele sai do guardado; só o extra do mês.
+2. Renda e inflação até 2028: opção C. Escolhe renda por renda.
+3. Gasto em janeiro de 2029: opção B. Igual a dezembro de 2028.
+4. Reserva na Projeção: opção A. A mesma medida da Carteira.
+5. Quem manda no número de dezembro de 2028: opção A. O Caixa da Família manda.
+6. O que o Galdino vê: opção B. Só os totais e a lista do fechamento.
+7. Conta de "quanto de 2029 está coberto": opção A. A que a tela mostra hoje.
+8. Mês que estoura: opção A. Desconta do mês seguinte.
+9. Os R$ 350 da folha: opção B. Separa todo mês.
+10. Rendimento acima da inflação: opção C. O app mostra sempre os dois (4% e 3,5%).
+
 ## O que não foi verificado
 
 - O app publicado e o banco real: este trabalho não podia tocar neles. Tudo aqui é do app de exemplo e de famílias inventadas.
