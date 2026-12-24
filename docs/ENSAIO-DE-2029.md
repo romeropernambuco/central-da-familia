@@ -26,7 +26,7 @@ Escreva, antes do dia 1:
   Exemplo: aluguel de R$ 3.000 no dia 5; retirada de uma academia de R$ 5.000 no dia 10; energia solar de R$ 2.000 no dia 20.
 - **A lista das contas do mês.** Para cada uma: quanto e em que dia vence.
   Exemplo: escola de R$ 2.000 no dia 5; mercado de R$ 1.000 por semana; luz de R$ 500 no dia 15.
-- **O gasto previsto do mês.** A soma da lista de contas. Exemplo: R$ 9.000.
+- **O gasto previsto do mês.** A soma da lista de contas mais o gasto do dia a dia. Exemplo: R$ 9.000.
 - **A renda prevista do mês.** A soma da lista de rendas. Exemplo: R$ 10.000.
 
 Combine quem anota. Uma pessoa só, para não ficar pela metade.

@@ -74,7 +74,7 @@ export interface MesDaFolha {
   totalCerto: number
   totalIncerto: number
   gasto: number
-  sobra: number // totalCerto − gasto; negativo = falta
+  sobra: number // totalCerto − o que sai no mês (o gasto do plano, ou as contas fixas quando passam dele); negativo = falta
   sobraComIncertas: number
   contasFixas: number // soma das contas fixas do mês
   outrosGastos: number // o gasto do dia a dia: o que sobra do gasto do plano depois das contas fixas
@@ -216,8 +216,9 @@ function mesDaFolha(entrada: EntradaFolha, ano: number, numeroDoMes: number, sal
     totalCerto,
     totalIncerto,
     gasto,
-    sobra: totalCerto - gasto,
-    sobraComIncertas: totalCerto + totalIncerto - gasto,
+    // contas fixas acima do plano saem do bolso do mesmo jeito: a sobra não pode esconder isso
+    sobra: totalCerto - Math.max(gasto, contasFixas),
+    sobraComIncertas: totalCerto + totalIncerto - Math.max(gasto, contasFixas),
     contasFixas,
     outrosGastos,
     contasAcimaDoPlano: Math.max(0, contasFixas - gasto),
@@ -284,7 +285,9 @@ export function fraseDasContas(folha: Folha): string {
     aluguel === total
       ? [`Em ${folha.ano}, os aluguéis pagam ${total === 1 ? contas : `as ${contas}`}.`]
       : aluguel === 0
-        ? [`Em ${folha.ano}, os aluguéis não pagam ${total === 1 ? contas : `nenhuma das ${contas}`}.`]
+        ? [
+            `Em ${folha.ano}, ${total === 1 ? `${contas} não é paga` : `nenhuma das ${contas} é paga`} só com aluguel o ano todo.`,
+          ]
         : [`Em ${folha.ano}, os aluguéis pagam ${aluguel} das ${contas}.`]
   if (outrasRendas > 0) frases.push(`Outras rendas certas pagam mais ${outrasRendas}.`)
   if (guardado > 0) {

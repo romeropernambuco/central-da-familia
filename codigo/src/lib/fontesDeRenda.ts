@@ -187,7 +187,9 @@ export interface PesoDaFonte {
   seFalhar: number
 }
 
-/** De quem depende o mês: o peso de cada fonte certa e o buraco que ela deixa se parar sozinha. */
+/** De quem depende o mês: o peso de cada fonte certa e o buraco que ela deixa se parar sozinha.
+ *  Soma as fichas que recebe: se as informadas passam da renda certa do plano, o total daqui fica maior que o do plano.
+ *  Também não olha o fim do contrato: vale para o mês em que todas as fontes pagam. */
 export function deQuemDependeOMes(fichas: FichaFonte[], gasto: number) {
   const certas = fichas.filter((f): f is FichaFonte & { limpoMes: number } => f.certa && f.limpoMes !== null)
   const totalCerto = certas.reduce((total, f) => total + f.limpoMes, 0)

@@ -24,7 +24,8 @@ const texto = (html: string) =>
     .replace(/\s+/g, ' ')
     // tirar as marcas deixa um espaço antes da pontuação; a pessoa não vê esse espaço
     .replace(/ ([.,:;)])/g, '$1')
-const desenhar = (props: PropsQuemPaga = {}) => texto(renderToStaticMarkup(createElement(Proposta, props)))
+const desenhar = (props: PropsQuemPaga = {}) =>
+  texto(renderToStaticMarkup(createElement(Proposta, { papel: 'casal', ...props })))
 const VALOR_EM_REAIS = /R\$\s*\d/
 const NOMES = [
   ...DADOS_DE_EXEMPLO.fichas.flatMap(f => [f.nome, ...(f.dono ? [f.dono] : [])]),
@@ -40,7 +41,7 @@ async function montar(props: PropsQuemPaga = {}) {
   doc.body.appendChild(caixa)
   const root = createRoot(caixa as unknown as HTMLElement)
   roots.push(root)
-  await act(async () => root.render(createElement(Proposta, props)))
+  await act(async () => root.render(createElement(Proposta, { papel: 'casal', ...props })))
   const botaoDoMes = (mes: string): NoTeste => caixa.buscar(n => n.getAttribute('data-mes') === mes)[0]
   const tocar = (mes: string) => act(async () => botaoDoMes(mes).click())
   const lido = () => texto(caixa.textContent)
@@ -48,7 +49,7 @@ async function montar(props: PropsQuemPaga = {}) {
 }
 
 it.each(['escuro', 'claro'] as const)('desenha a tela inteira no tema %s, com os seis blocos', tema => {
-  const html = renderToStaticMarkup(createElement(Proposta, { tema }))
+  const html = renderToStaticMarkup(createElement(Proposta, { tema, papel: 'casal' }))
   expect(html).toContain(`data-tema="${tema}"`)
   expect(html.match(/<h1[ >]/g)).toHaveLength(1)
   expect(html.match(/<h2[ >]/g)).toHaveLength(5)
@@ -82,7 +83,9 @@ it.each([
     'olho da casca do laboratório',
     () =>
       texto(
-        renderToStaticMarkup(createElement(PrivacidadePropostas.Provider, { value: true }, createElement(Proposta))),
+        renderToStaticMarkup(
+          createElement(PrivacidadePropostas.Provider, { value: true }, createElement(Proposta, { papel: 'casal' })),
+        ),
       ),
   ],
 ])('olho fechado (%s): nenhum valor em reais, nenhum percentual e nenhum nome aparece', (_de, fechar) => {
@@ -103,7 +106,7 @@ it('olho fechado continua escondendo depois de abrir o dia a dia de um mês', as
 })
 
 it('fonte sem valor mostra "falta informar" e nunca R$ 0', () => {
-  const html = renderToStaticMarkup(createElement(Proposta))
+  const html = renderToStaticMarkup(createElement(Proposta, { papel: 'casal' }))
   const cartao = html.split('<li class="qp-cartao">').find(parte => parte.includes('>Energia solar<'))!
   const lido = texto(cartao)
   expect(lido).toContain('Limpo por mês: falta informar')

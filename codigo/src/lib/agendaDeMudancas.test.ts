@@ -284,7 +284,7 @@ describe('frase da mudança', () => {
   it('efeito null vira "não dá para calcular", nunca R$ 0; efeito positivo diz "mais"', () => {
     const entrada = mudanca({ tipo: 'recebimento', nome: 'Entrada R', efeitoMes: null, valorUnico: 500_000 })
     expect(fraseDaMudanca(entrada)).toBe(
-      'Em mar/2027 está previsto o recebimento Entrada R: entra R$\u00a05.000 de uma vez; não dá para calcular o efeito por mês.',
+      'Em mar/2027 está previsto receber: Entrada R: entra R$\u00a05.000 de uma vez; não dá para calcular o efeito por mês.',
     )
     expect(fraseDaMudanca(mudanca({ tipo: 'dinheiro_volta', efeitoMes: null }))).not.toContain('R$')
     const positivo = mudanca({ tipo: 'aplicacao_vence', efeitoMes: 12_345 })

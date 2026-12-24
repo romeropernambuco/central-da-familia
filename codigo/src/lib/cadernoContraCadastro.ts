@@ -86,7 +86,9 @@ export function cadernoContraCadastro(c: CadernoImovel, cadastro: CadastroDoImov
   const vazios = meses.filter(m => situacaoDoMes(c, m, hoje).tipo !== 'recebido').length
 
   const vacancia = Number(cadastro.vacancia)
-  const vacanciaLida = cadastro.vacancia.trim() !== '' && Number.isFinite(vacancia) ? vacancia : null
+  // a parte vazia é fração de 0 a 1 ("0.08"); "8" digitado no lugar viraria 96 meses vazios: tratar como não informado
+  const vacanciaLida =
+    cadastro.vacancia.trim() !== '' && Number.isFinite(vacancia) && vacancia >= 0 && vacancia <= 1 ? vacancia : null
   const sobra = (parteVazia: number, custo: number) => centavo(cadastro.aluguel * (1 - parteVazia) - custo)
   return {
     suficiente: true,
@@ -105,26 +107,29 @@ export function cadernoContraCadastro(c: CadernoImovel, cadastro: CadastroDoImov
   }
 }
 
-const meses = (n: number) => `${String(n).replace('.', ',')} ${n === 1 ? 'mês' : 'meses'}`
+// uma casa basta para a família: "0,96 meses" só confunde
+const umaCasa = (n: number) => Math.round(n * 10) / 10
+const meses = (n: number) => `${String(umaCasa(n)).replace('.', ',')} ${umaCasa(n) === 1 ? 'mês' : 'meses'}`
 const aMaisOuAMenos = (pct: number) => `${String(Math.abs(pct)).replace('.', ',')}% ${pct > 0 ? 'a mais' : 'a menos'}`
 
 function fraseDoCusto(i: ItemComparado): string | null {
   if (i.cadastrado === null || i.caderno === i.cadastrado) return null
-  if (i.cadastroZerado) return `o cadastro está zerado no custo; o caderno mostra ${reais(i.caderno)} por mês`
+  if (i.cadastroZerado) return `o cadastro não tem custo informado; o caderno mostra ${reais(i.caderno)} por mês`
   const pct = i.diferencaPct === null || i.diferencaPct === 0 ? '' : ` (${aMaisOuAMenos(i.diferencaPct)})`
   return `o cadastro diz ${reais(i.cadastrado)} de custo por mês; o caderno mostra ${reais(i.caderno)}${pct}`
 }
 
 function fraseDosMesesVazios(i: ItemComparado): string | null {
   if (i.cadastrado === null || i.caderno === i.cadastrado) return null
-  const noCaderno = i.caderno === 0 ? 'nenhum' : meses(i.caderno)
-  if (i.cadastroZerado) return `o cadastro está zerado nos meses vazios; o caderno mostra ${noCaderno} sem aluguel`
+  const noCaderno = i.caderno === 0 ? 'nenhum mês' : meses(i.caderno)
+  if (i.cadastroZerado) return `o cadastro não conta com mês vazio; o caderno mostra ${noCaderno} sem aluguel`
   return `o cadastro conta com ${meses(i.cadastrado)} sem aluguel por ano; o caderno mostra ${noCaderno}`
 }
 
 /** A frase para a família, imóvel por imóvel. Só sugere; quem decide ajustar o cadastro é ela. */
 export function fraseDoCaderno(x: Comparacao, nomeDoImovel: string): string {
-  if (!x.suficiente) return `${x.faltam === 1 ? 'Falta 1 mês' : `Faltam ${x.faltam} meses`} de caderno para comparar.`
+  if (!x.suficiente)
+    return `${nomeDoImovel}: ${x.faltam === 1 ? 'falta 1 mês' : `faltam ${x.faltam} meses`} de caderno para comparar.`
   const diferencas = [fraseDoCusto(x.custo), fraseDosMesesVazios(x.mesesVazios)].filter((f): f is string => !!f)
   if (diferencas.length === 0) return `${nomeDoImovel}: o caderno bate com o cadastro.`
   // com o problema ainda aberto o plano já não conta esse aluguel até a volta: avisar antes de a família subir os vazios

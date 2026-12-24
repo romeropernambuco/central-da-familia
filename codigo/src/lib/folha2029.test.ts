@@ -210,7 +210,8 @@ describe('folha2029: contas fixas', () => {
     const janeiro = folha.meses[0]
     expect(janeiro.outrosGastos).toBe(0)
     expect(janeiro.contasAcimaDoPlano).toBe(50000)
-    expect(janeiro.sobra).toBe(20000)
+    // renda 1.200 contra 1.500 de contas fixas (acima do plano de 1.000): faltam 300, e a sobra mostra
+    expect(janeiro.sobra).toBe(-30000)
     expect(somaDe(janeiro.diaADia.map(d => d.saidas))).toBe(150000)
     expect(janeiro.saldoFinal).toBe(-30000)
   })
@@ -272,7 +273,7 @@ describe('folha2029: contas fixas', () => {
     expect(folha.reservaParaAtravessar).toBe(960000)
     expect(folha.falta).toEqual(['Falta informar as fontes de renda.'])
     expect(fraseDasContas(folha)).toBe(
-      'Em 2029, os aluguéis não pagam a única conta fixa. Para 1 ainda falta renda certa.',
+      'Em 2029, a única conta fixa não é paga só com aluguel o ano todo. Para 1 ainda falta renda certa.',
     )
   })
 })
@@ -319,7 +320,7 @@ describe('fraseDasContas', () => {
     })
     expect(folha.meses[0].quemPagaCadaConta[0].falta).toBe(0)
     expect(fraseDasContas(folha)).toBe(
-      'Em 2029, os aluguéis não pagam a única conta fixa. Para 1 ainda falta renda certa.',
+      'Em 2029, a única conta fixa não é paga só com aluguel o ano todo. Para 1 ainda falta renda certa.',
     )
   })
 

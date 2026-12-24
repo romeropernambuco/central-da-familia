@@ -182,12 +182,12 @@ Só se for morte, ainda no primeiro mês:
 
 18. **Abra o "Rumo a 2029" com o Galdino.** Veja se a renda ainda cobre o mês.
 19. **Confira o previsto contra o realizado.** Do jeito que o Galdino já faz, em %.
-20. **Decida com calma** o que manter, o que vender e quem passa a cuidar de cada fonte de renda.
+20. **Decida com calma** o que manter e quem passa a cuidar de cada fonte de renda. A moradia é alugada. Dinheiro aplicado não se mexe.
 21. **Atualize esta lista.** Troque os contatos e os lugares que mudaram.
 
 ### O que precisa existir antes, para o roteiro funcionar
 
 - A pasta "Se eu faltar" montada, com esta lista preenchida.
 - A Andreza com acesso ao cofre de senhas.
-- Uma conta que ela movimenta sozinha, com a reserva dentro.
+- Uma conta que ela movimenta sozinha. Quanto fica nela é decisão do casal: dinheiro aplicado não se mexe.
 - Um ensaio por ano: ela faz os passos 4 a 13 sozinha, com o Romero só olhando.

@@ -352,7 +352,8 @@ function OQueFaltaInformar({ folha, dados }: { folha: Folha; dados: DadosQuemPag
   )
 }
 
-export function Proposta({ dados = DADOS_DE_EXEMPLO, esconder, tema = 'escuro', papel = 'casal' }: PropsQuemPaga) {
+export function Proposta({ dados = DADOS_DE_EXEMPLO, esconder, tema = 'escuro', papel }: PropsQuemPaga) {
+  // negado por padrão: sem papel informado ninguém vê dinheiro
   // o mesmo olho das outras telas: o da casca do laboratório, o do app (lib/olho) ou o pedido de quem chama
   const oculto = useValoresOcultos() || valoresOcultos() || !!esconder
   if (papel !== 'casal')

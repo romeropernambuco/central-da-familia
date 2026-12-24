@@ -57,9 +57,11 @@ const diaDe = (quando: string) => (quando.length === 7 ? `${quando}-01` : quando
 /** Rendimento líquido de um mês típico que a aplicação deixa de dar quando vence. */
 function efeitoDaAplicacao(a: Aplicacao, e: FuturoEntrada): Pick<Mudanca, 'efeitoMes' | 'motivoSemEfeito'> {
   const vence = a.resgate_previsto as string
-  if (a.taxa_bruta_anual === undefined) return { efeitoMes: null, motivoSemEfeito: 'a aplicação está sem taxa' }
+  if (a.taxa_bruta_anual === undefined)
+    return { efeitoMes: null, motivoSemEfeito: 'falta informar quanto a aplicação rende' }
   // Quem monta a entrada põe taxa 0 quando a taxa do dia não chegou: zero aqui é falta de dado, não rendimento zero.
-  if (Number(a.taxa_bruta_anual) === 0) return { efeitoMes: null, motivoSemEfeito: 'a taxa da aplicação está zerada' }
+  if (Number(a.taxa_bruta_anual) === 0)
+    return { efeitoMes: null, motivoSemEfeito: 'falta informar quanto a aplicação rende' }
   if (!DIA.test(a.aplicada_em) || a.aplicada_em > vence)
     return { efeitoMes: null, motivoSemEfeito: 'a data em que o dinheiro foi aplicado não confere' }
   const imposto = aliquotaIR(diasIR(a.aplicada_em, vence), a.isenta)
@@ -93,7 +95,7 @@ function aluguelDoMotor(s: FuturoSaida, id: string): Centavos | null {
 }
 const perda = (aluguel: Centavos | null): Pick<Mudanca, 'efeitoMes' | 'motivoSemEfeito'> =>
   aluguel === null
-    ? { efeitoMes: null, motivoSemEfeito: 'o motor não devolveu o aluguel deste imóvel' }
+    ? { efeitoMes: null, motivoSemEfeito: 'falta o valor do aluguel deste imóvel' }
     : { efeitoMes: aluguel === 0 ? 0 : -aluguel }
 
 function mudancasDoImovel(im: Imovel, s: FuturoSaida, mesDeHoje: string): SemJanela[] {
@@ -192,8 +194,8 @@ const O_QUE_ACONTECE: Record<TipoDeMudanca, (nome: string) => string> = {
   contrato_acaba: nome => `acaba o contrato de ${nome}`,
   aplicacao_vence: nome => `vence a aplicação de ${nome}`,
   venda_marcada: nome => `está marcada a venda de ${nome}`,
-  dinheiro_volta: nome => `vence o prazo do dinheiro em ${nome}`,
-  recebimento: nome => `está previsto o recebimento ${nome}`,
+  dinheiro_volta: nome => `vence o prazo do dinheiro emprestado (${nome})`,
+  recebimento: nome => `está previsto receber: ${nome}`,
 }
 const SE_NAO: Partial<Record<TipoDeMudanca, string>> = {
   contrato_acaba: ' se não renovar',

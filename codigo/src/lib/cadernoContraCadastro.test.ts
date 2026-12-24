@@ -36,21 +36,21 @@ describe('só compara com 1 ano de caderno', () => {
     const x = cadernoContraCadastro(cadernoVazio(), CADASTRO, HOJE)
     expect(x).toEqual({ suficiente: false, mesesDeCaderno: 0, faltam: 12 })
     expect(MESES_MINIMOS).toBe(12)
-    expect(fraseDoCaderno(x, 'Sala')).toBe('Faltam 12 meses de caderno para comparar.')
+    expect(fraseDoCaderno(x, 'Sala')).toBe('Sala: faltam 12 meses de caderno para comparar.')
   })
 
   it('11 meses de caderno não bastam, mesmo com despesa alta anotada', () => {
     const c: CadernoImovel = { ...cadernoVazio(), desde: '2026-01', despesas: [despesa('2026-03-10', 50_000)] }
     const x = cadernoContraCadastro(c, CADASTRO, HOJE)
     expect(x).toEqual({ suficiente: false, mesesDeCaderno: 11, faltam: 1 })
-    expect(fraseDoCaderno(x, 'Sala')).toBe('Falta 1 mês de caderno para comparar.')
+    expect(fraseDoCaderno(x, 'Sala')).toBe('Sala: falta 1 mês de caderno para comparar.')
   })
 
   it('7 meses: faltam 5, contando do primeiro aluguel anotado quando o caderno não diz o começo', () => {
     const c: CadernoImovel = { ...cadernoVazio(), recebimentos: recebidos('2026-05', '2026-11') }
     const x = cadernoContraCadastro(c, CADASTRO, HOJE)
     expect(x).toEqual({ suficiente: false, mesesDeCaderno: 7, faltam: 5 })
-    expect(fraseDoCaderno(x, 'Sala')).toBe('Faltam 5 meses de caderno para comparar.')
+    expect(fraseDoCaderno(x, 'Sala')).toBe('Sala: faltam 5 meses de caderno para comparar.')
   })
 
   it('com 12 meses exatos compara o ano fechado, sem o mês de hoje', () => {
@@ -117,7 +117,7 @@ describe('o custo do caderno contra o do cadastro', () => {
     if (!x.suficiente) throw new Error('era para comparar')
     expect(x.custo).toEqual({ cadastrado: 0, caderno: 840, diferencaPct: null, cadastroZerado: true })
     expect(fraseDoCaderno(x, 'Sala')).toBe(
-      dinheiro('Sala: o cadastro está zerado no custo; o caderno mostra R$ 840 por mês. Vale ajustar o cadastro.'),
+      dinheiro('Sala: o cadastro não tem custo informado; o caderno mostra R$ 840 por mês. Vale ajustar o cadastro.'),
     )
   })
 
@@ -151,7 +151,7 @@ describe('os meses sem aluguel contra os meses vazios do cadastro', () => {
     expect(x.mesesDoProblema).toBe(0)
     expect(x.problemaAberto).toBe(false)
     expect(fraseDoCaderno(x, 'Sala')).toBe(
-      'Sala: o cadastro conta com 0,96 meses sem aluguel por ano; o caderno mostra 2 meses. Vale ajustar o cadastro.',
+      'Sala: o cadastro conta com 1 mês sem aluguel por ano; o caderno mostra 2 meses. Vale ajustar o cadastro.',
     )
   })
 
@@ -161,7 +161,7 @@ describe('os meses sem aluguel contra os meses vazios do cadastro', () => {
     expect(x.mesesVazios).toEqual({ cadastrado: 0, caderno: 3, diferencaPct: null, cadastroZerado: true })
     expect(x.sugestao.vacancia).toBe('0.25')
     expect(fraseDoCaderno(x, 'Sala')).toBe(
-      'Sala: o cadastro está zerado nos meses vazios; o caderno mostra 3 meses sem aluguel. Vale ajustar o cadastro.',
+      'Sala: o cadastro não conta com mês vazio; o caderno mostra 3 meses sem aluguel. Vale ajustar o cadastro.',
     )
   })
 
@@ -174,7 +174,7 @@ describe('os meses sem aluguel contra os meses vazios do cadastro', () => {
     expect(x.mesesDoProblema).toBe(2)
     expect(x.problemaAberto).toBe(true)
     expect(fraseDoCaderno(x, 'Sala')).toBe(
-      'Sala: o cadastro está zerado nos meses vazios; o caderno mostra 2 meses sem aluguel. Vale ajustar o cadastro.' +
+      'Sala: o cadastro não conta com mês vazio; o caderno mostra 2 meses sem aluguel. Vale ajustar o cadastro.' +
         ' Atenção: 2 meses sem aluguel são do problema em aberto, que o plano já desconta.',
     )
   })
@@ -185,7 +185,7 @@ describe('os meses sem aluguel contra os meses vazios do cadastro', () => {
     const x = cadernoContraCadastro(c, CADASTRO, HOJE)
     expect(x).toMatchObject({ mesesVazios: { caderno: 1 }, mesesDoProblema: 1, problemaAberto: false })
     expect(fraseDoCaderno(x, 'Sala')).toBe(
-      'Sala: o cadastro está zerado nos meses vazios; o caderno mostra 1 mês sem aluguel. Vale ajustar o cadastro.',
+      'Sala: o cadastro não conta com mês vazio; o caderno mostra 1 mês sem aluguel. Vale ajustar o cadastro.',
     )
   })
 
@@ -211,7 +211,7 @@ describe('os meses sem aluguel contra os meses vazios do cadastro', () => {
     expect(fraseDoCaderno(x, 'Loja da praça')).toBe(
       dinheiro(
         'Loja da praça: o cadastro diz R$ 600 de custo por mês; o caderno mostra R$ 840 (40% a mais); ' +
-          'o cadastro está zerado nos meses vazios; o caderno mostra 1 mês sem aluguel. Vale ajustar o cadastro.',
+          'o cadastro não conta com mês vazio; o caderno mostra 1 mês sem aluguel. Vale ajustar o cadastro.',
       ),
     )
   })
