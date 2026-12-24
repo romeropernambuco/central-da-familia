@@ -2,6 +2,8 @@ import type { Api, FamiliaMinha } from '../../api/tipos'
 import type { Rota } from '../rotas'
 import { futuro } from '../futuro'
 import { entradaDoCenario } from '../futuroReceitas'
+import { fonteDaPrevisao, ligarCaixa } from '../previsaoDaCaixa'
+import type { Projecao } from '../projecao'
 import { diasEntre, mesAnterior } from '../formato'
 import { tempoRecife } from './tempo'
 import { emCentavos, type LeiturasInsights } from './snapshot'
@@ -27,6 +29,20 @@ async function contasDoAnoDaAba(api: Api, familia: string, rota: Rota): Promise<
     return { contasAno: await api.config<unknown>(familia, 'contas_ano', []) }
   } catch {
     return {}
+  }
+}
+
+/** A conta do objetivo com a previsão da Caixa. Sem previsão (ou incompleta), os mesmos dados de antes. */
+export function comPrevisaoDaCaixa(dados: LeiturasInsights, projecao: Projecao | null): LeiturasInsights {
+  if (!projecao || !dados.entradaPronta) return dados
+  const { ent } = ligarCaixa(dados.entradaPronta, projecao)
+  if (!ent.daCaixa) return dados
+  const entradaObjetivo = entradaDoCenario(ent, 'garantido')!
+  return {
+    ...dados,
+    entradaObjetivo,
+    futuro: futuro(entradaObjetivo),
+    fonteDaCaixa: fonteDaPrevisao(ent.daCaixa.geradoEm),
   }
 }
 
@@ -64,6 +80,7 @@ export async function lerDadosInsights(api: Api, familia: FamiliaMinha, rota: Ro
       try {
         const oficial = entradaDoCenario(f, 'garantido')!
         dados.futuro = futuro(oficial)
+        dados.entradaPronta = f
         dados.entradaObjetivo = oficial
         dados.mesObjetivo = oficial.parametros.virada
       } catch (e) {

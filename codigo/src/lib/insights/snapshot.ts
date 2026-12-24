@@ -12,6 +12,7 @@ import type {
   ResumoHoje,
 } from '../../api/tipos'
 import type { FuturoEntrada, FuturoSaida } from '../futuro'
+import type { EntradaPronta } from '../futuroReceitas'
 import { reais, simularCompra } from '../formato'
 import { numerosRumo2029 } from '../rumo2029'
 import { cartaoMeu } from '../dono'
@@ -41,6 +42,10 @@ export interface LeiturasInsights {
   mesObjetivo?: string
   controleReceitas?: ControleReceitas
   entradaObjetivo?: FuturoEntrada
+  /** a entrada como veio da Central, para refazer a conta quando a previsão da Caixa chega */
+  entradaPronta?: EntradaPronta
+  /** "Previsão da Caixa da Família, de DD/MM", quando a conta do objetivo usa a previsão */
+  fonteDaCaixa?: string
   /** Dinheiro na rua, como veio do banco (produto.negocios_da_familia) */
   negocios?: unknown
   /** Imóveis e o caderno do aluguel (produto.aluguel_da_familia), para o aluguel que passou do dia */
@@ -183,7 +188,7 @@ export function montarSnapshot(
       if (n.cobre_pct !== null && n.falta_com_margem !== null) {
         s.objetivo.faltaComMargem = n.falta_com_margem
         const saldo = (v: number) => `${v > 0 ? 'faltam' : 'sobram'} ${reais(Math.abs(v) / 100)} por mês`
-        s.objetivo.resumo = `No cenário Garantido de 2029, ${saldo(n.falta_com_margem)}, com margem de segurança; é uma estimativa.`
+        s.objetivo.resumo = `No cenário Garantido de 2029, ${saldo(n.falta_com_margem)}, com margem de segurança; é uma estimativa.${d.fonteDaCaixa ? ` ${d.fonteDaCaixa}.` : ''}`
       }
     }
   }

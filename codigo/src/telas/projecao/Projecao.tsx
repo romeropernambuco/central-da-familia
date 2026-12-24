@@ -9,6 +9,7 @@ import {
   lerProjecao,
   sair,
 } from '../../api/caixa'
+import { esquecerPrevisao } from '../../app/usePrevisaoDaCaixa'
 import { mesesVisiveis, quandoFoi, type Projecao as DadosProjecao } from '../../lib/projecao'
 import { ateAgora, cartoesDaFamilia, fimDoPlano, foraDoPrevisto, justificativas, ritmo } from '../../lib/projecaoRitmo'
 import { CartaoMes } from './CartaoMes'
@@ -55,14 +56,22 @@ export function Projecao() {
     setEstado({ fase: 'carregando' })
     setVez(v => v + 1)
   }
+  // a conta de 2029 das outras telas guarda a leitura na memória: entrar ou sair daqui faz ler de novo
+  const entrou = () => {
+    esquecerPrevisao()
+    recarregar()
+  }
   const sairDoCaixa = () => {
     sair()
-      .then(() => setEstado({ fase: 'entrar' }))
+      .then(() => {
+        esquecerPrevisao()
+        setEstado({ fase: 'entrar' })
+      })
       .catch(e => setEstado(estadoDoErro(e)))
   }
 
   if (estado.fase === 'carregando') return <p className="sub projecao-aviso">Buscando a projeção no Caixa…</p>
-  if (estado.fase === 'entrar') return <EntrarNoCaixa aviso={estado.aviso} entrou={recarregar} />
+  if (estado.fase === 'entrar') return <EntrarNoCaixa aviso={estado.aviso} entrou={entrou} />
   if (estado.fase === 'erro')
     return (
       <section className="card projecao-erro" role="alert">

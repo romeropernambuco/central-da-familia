@@ -2,13 +2,14 @@ import { textoPrivado } from '../lib/olho'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { Api } from '../api/tipos'
 import { lojaEscritorio } from './escritorioCompartilhado'
+import { usePrevisaoDaCaixa } from './usePrevisaoDaCaixa'
 import { useAcoes, useDadosDoDia, useOlhoApp, useSessaoAtual } from './contexto'
 import { rotaPermitida, type Rota } from '../lib/rotas'
 import { ErroSessao } from '../api/erros'
 import { primeiraPerguntaGeral, FALA_ANALISTA } from '../lib/insights/donos'
 import { avaliarInsights } from '../lib/insights/motor'
 import { montarSnapshot } from '../lib/insights/snapshot'
-import { lerDadosInsights } from '../lib/insights/leitura'
+import { comPrevisaoDaCaixa, lerDadosInsights } from '../lib/insights/leitura'
 import { apresentarInsight } from '../lib/insights/apresentacao'
 import { chaveArmazenamento, criarMemoriaLocal } from '../lib/insights/memoria'
 import { executarResposta } from '../lib/insights/respostas'
@@ -165,12 +166,21 @@ export function useInsightsDaAba(rota: Rota) {
     }
   }, [api, escopo, familia?.papel, familia?.membroId, versao, revisao, dia, pode])
   const validos = pode && dados?.escopo === escopo && dados.versao === versao ? dados : null
+  const { projecao } = usePrevisaoDaCaixa(rota === 'planejamento')
   const snapshot = useMemo(
     () =>
       familia && validos
-        ? montarSnapshot(familia, api.modo, { ...validos.dados, ...(rota === 'planejamento' ? { resumo } : {}) }, agora)
+        ? montarSnapshot(
+            familia,
+            api.modo,
+            {
+              ...comPrevisaoDaCaixa(validos.dados, projecao),
+              ...(rota === 'planejamento' ? { resumo } : {}),
+            },
+            agora,
+          )
         : null,
-    [familia, validos, api.modo, rota, resumo, agora],
+    [familia, validos, projecao, api.modo, rota, resumo, agora],
   )
   const propostas = useMemo(
     () => (snapshot ? avaliarInsights(snapshot, agora, memoria.ler()).filter(i => i.rota === rota) : []),

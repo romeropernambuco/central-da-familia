@@ -37,6 +37,8 @@ export interface MesProjecao {
   foraDoPrevisto: ItemForaDoPrevisto[]
   diferentes: ItemDiferente[]
   fechadoEm: string | null
+  /** números do plano que não vieram, ou vieram inválidos (acima aparecem como zero) */
+  faltando?: ('fica' | 'sai')[]
 }
 export interface PontoDaBase {
   ordem: number
@@ -86,8 +88,16 @@ const texto = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : Stri
 const tipo = (v: unknown): TipoMovimento => (v === 'entrada' ? 'entrada' : 'saida')
 const listaDe = <T>(v: unknown, ler: (x: Cru) => T): T[] => (Array.isArray(v) ? v.filter(objeto).map(ler) : [])
 
+const semNumero = (v: unknown) =>
+  typeof v === 'string' ? !v.trim() || !Number.isFinite(Number(v)) : typeof v !== 'number' || !Number.isFinite(v)
+
 function lerMes(m: Cru): MesProjecao {
+  const faltando = [
+    ...(semNumero(m.previsto_fica) ? (['fica'] as const) : []),
+    ...(semNumero(m.previsto_sai) ? (['sai'] as const) : []),
+  ]
   return {
+    ...(faltando.length ? { faltando } : {}),
     ordem: inteiro(m.ordem),
     rotulo: texto(m.rotulo),
     ano: inteiro(m.ano),

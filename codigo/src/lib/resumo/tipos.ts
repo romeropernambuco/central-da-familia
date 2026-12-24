@@ -42,6 +42,11 @@ export interface ResumoFamilia {
   desejos: CampoResumo<ReturnType<typeof import('./desejos').totaisDesejos>>
   pendencias: CampoResumo<{ total: number; primeira?: { id: string; assunto: string } }>
   plano2029: CampoResumo<
-    { unidade: 'centavos'; confirmar: string[]; conferenciaAntiga: boolean } & ReturnType<typeof numerosRumo2029>
+    {
+      unidade: 'centavos'
+      confirmar: string[]
+      conferenciaAntiga: boolean
+      /** "Previsão da Caixa da Família, de DD/MM", quando a conta usa a previsão */ fonteDaCaixa?: string
+    } & ReturnType<typeof numerosRumo2029>
   >
 }

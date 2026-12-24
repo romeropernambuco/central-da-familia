@@ -19,6 +19,7 @@ import {
   taxaDoTexto,
   textoDaTaxa,
 } from '../../lib/futuroReceitas'
+import { useDestino } from '../../app/destinos'
 import { useFuturo } from '../../app/useDados2'
 import { useAdultos } from '../../app/useMembros'
 import { Linha2028, Renda2029 } from '../../componentes/Linha2028'
@@ -109,6 +110,7 @@ function ParametrosFamilia() {
   const [obj, setObj] = useState<Objetivo | null>(null)
   const [f, setF] = useState<Record<string, string>>({})
   const [travado, setTravado] = useState(false)
+  const veioInformar = useDestino().secao === 'objetivo'
   const [n, setN] = useState(0)
   const [gravando, setGravando] = useState(false)
   const editado = useRef(false)
@@ -271,7 +273,10 @@ function ParametrosFamilia() {
       {/* E7: o resultado é do motor (futuro()); a tela só escreve e desenha a linha até dez/2028 */}
       <details>
         <summary>Ver o plano antigo</summary>
-        <p className="sub">O plano antigo conta a renda certa sem dizer de onde vem. O de hoje está em Rumo a 2029.</p>
+        <p className="sub">
+          O plano antigo usa os números da Central, sem a Caixa, e conta a renda certa sem dizer de onde vem. O de hoje
+          está em Rumo a 2029.
+        </p>
         {saida && saida.modo === 'renda' ? (
           <Renda2029 saida={saida} />
         ) : saida && ent?.entrada ? (
@@ -293,7 +298,7 @@ function ParametrosFamilia() {
       </details>
 
       {/* C3 (sim do dono): as premissas descem pra um bloco recolhido; o gráfico e os 3 números ficam em cima */}
-      <details className="numeros-conta">
+      <details className="numeros-conta" data-secao="objetivo" open={veioInformar || undefined}>
         <summary>
           <span>
             <b>Os números da conta</b>

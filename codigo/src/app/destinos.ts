@@ -16,7 +16,7 @@ export function enderecoDestino(d: DestinoResumo) {
 const secoes: Partial<Record<Rota, string[]>> = {
   orcamento: ['orcamento'],
   lancamentos: ['mes'],
-  planejamento: ['saldo', 'plano2029', 'recebimentos'],
+  planejamento: ['saldo', 'plano2029', 'objetivo', 'recebimentos'],
   cartoes: ['fatura'],
   guardado: ['aplicacoes', 'imoveis'],
   casa: ['feira', 'gas', 'prestadores', 'folha', 'custo'],

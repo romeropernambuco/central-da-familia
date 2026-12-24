@@ -1,6 +1,6 @@
 import type { Api, FamiliaMinha } from '../../api/tipos'
 import { lerControleReceitas, lerFontesReceita } from '../futuroReceitas'
-import { entradaDoCenario } from '../futuroReceitas'
+import { entradaDoCenario, type EntradaPronta } from '../futuroReceitas'
 import { futuro } from '../futuro'
 import { FUSO, hojeRecife, segundaDaSemana, somaDias } from '../formato'
 import { destaqueOrcamento, disponivelHojeCasa, envelopesVisiveis, projecaoCasal } from './orcamento'
@@ -13,6 +13,7 @@ import { situacaoCasa } from './casa'
 import { totaisDesejos } from './desejos'
 import { totalPendencias } from './pendencias'
 import { conferenciasDoPlano, numerosRumo2029 } from './plano2029'
+import { fonteDaPrevisao } from '../previsaoDaCaixa'
 import { saldoDasContas } from './saldos'
 import { camposAusentes } from './contrato'
 import { lerCompartilhado } from '../invalidacao'
@@ -46,8 +47,14 @@ export async function lerCasa(api: Api, id: string, hoje: string) {
   return situacaoCasa(e, feiras, estoque, segundaDaSemana(hoje))
 }
 export async function lerPlano(api: Api, id: string) {
+  return planoDaEntrada(await lerEntradaDoPlano(api, id))
+}
+export async function lerEntradaDoPlano(api: Api, id: string) {
   if (!api.futuroEntradas) throw new Error('Projeção indisponível')
-  const p = await api.futuroEntradas(id)
+  return api.futuroEntradas(id)
+}
+/** O plano de uma entrada já lida. Com a previsão da Caixa ligada nela, vale a previsão. */
+export function planoDaEntrada(p: EntradaPronta) {
   const e = entradaDoCenario(p, 'garantido')
   if (!e) throw new Error(p.motivo || 'Projeção incompleta')
   return {
@@ -55,7 +62,8 @@ export async function lerPlano(api: Api, id: string) {
     ...numerosRumo2029(futuro(e), e),
     confirmar: p.confirmar,
     conferenciaAntiga: false,
-    conferenciasPlano: conferenciasDoPlano(e),
+    conferenciasPlano: conferenciasDoPlano(p.daCaixa ? p.entrada! : e),
+    ...(p.daCaixa ? { fonteDaCaixa: fonteDaPrevisao(p.daCaixa.geradoEm) } : {}),
   }
 }
 export async function lerImoveis(api: Api, id: string) {

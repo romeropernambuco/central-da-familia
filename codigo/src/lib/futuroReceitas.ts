@@ -5,6 +5,7 @@
 import { Dec, PADROES_ECONOMISTA, folha13, type FuturoEntrada, type Imovel, type Parametros, type Taxa } from './futuro'
 import { donosComSalario, salariosAteAVirada } from './futuroSalario'
 import { viagensNoPlano } from './viagem'
+import type { DaCaixa } from './previsaoDaCaixa'
 import type {
   CenarioReceitas,
   ControleReceitas,
@@ -48,6 +49,8 @@ export interface EntradaPronta {
   receitasBase?: FuturoEntrada['recebimentos']
   fontesReceita?: FontesReceita
   controleReceitas?: ControleReceitas
+  /** a previsão da Caixa da Família, quando ligada (lib/previsaoDaCaixa) */
+  daCaixa?: DaCaixa
 }
 
 export const mesReceitaValido = (m: unknown): m is string => typeof m === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(m)
@@ -454,6 +457,8 @@ export function entradaDoCenario(
   fontes = p.fontesReceita ?? {},
   controle = p.controleReceitas ?? {},
 ): FuturoEntrada | null {
+  // com a Caixa ligada, a previsão dela já traz as receitas: os cenários do cadastro não somam por cima
+  if (p.entrada && p.daCaixa) return { ...p.entrada, ...p.daCaixa.troca }
   return p.entrada
     ? { ...p.entrada, recebimentos: prepararReceitas(p.receitasBase ?? p.entrada.recebimentos, fontes, controle, c) }
     : null

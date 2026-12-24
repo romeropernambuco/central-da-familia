@@ -1,0 +1,63 @@
+.fonte-previsao {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 24px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.fonte-previsao > .ico {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.fonte-previsao > div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.fonte-previsao p {
+  margin: 0;
+}
+.fonte-previsao .din {
+  font-size: inherit;
+}
+.fonte-previsao summary {
+  min-height: 44px;
+  padding-block: 12px;
+  cursor: pointer;
+}
+.fonte-previsao details p + p {
+  margin-top: 8px;
+}
+.fonte-previsao .lnk {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.fonte-previsao summary:focus-visible,
+.fonte-previsao .lnk:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.fonte-sem-gasto {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.fonte-sem-gasto h3,
+.fonte-sem-gasto p {
+  margin: 0;
+}
+.fonte-informar.lnk {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fonte-informar.lnk:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
