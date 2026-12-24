@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carteira: antes de tirar</title>
+<link rel="stylesheet" href="estilo.css">
+<script src="motor.js"></script>
+<script src="antes-de-tirar.js"></script>
+<style>
+  /* As cores do app no tema escuro (as mesmas de carteira-sugestao.html). */
+  :root {
+    --ground: #100e0c; --surface: #131312; --raised: #24201c; --sunken: #1b1b19; --border: #353632; --rule: #2b2723;
+    --ink: #f4f4f2; --ink-2: #d6d5d1; --muted: #a3a29e;
+    --accent: #45b98a; --accent-soft: #0f2a21; --accent-ink: #b5e6d0;
+    --warn-soft: #2a2010; --warn-ink: #fcd98a; --error: #ffb4bc; --error-soft: #351c22; --r-card: 16px;
+  }
+  .btn.primary { color: #04150f; }
+  .topo > div { flex: 1 1 200px; } .topo h1 { flex: none; }
+  .hoje { border: 1px dashed var(--border); border-radius: var(--r-card); padding: 12px 16px; color: var(--muted); font-size: 14px; }
+  .card { border: 1px solid var(--border); }
+  .nb { white-space: nowrap; }
+  .coluna { display: grid; gap: 16px; min-width: 0; }
+  .grande { font-size: 24px; line-height: 31px; font-weight: 700; letter-spacing: -0.01em; }
+  .falta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+  .regra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; border-color: var(--accent); }
+  .regra > div { flex: 1 1 300px; }
+  .regra .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 0 1 auto; }
+  .lista { list-style: none; margin: 0; padding: 0; }
+  .lista > li { border-top: 1px solid var(--rule); padding: 12px 0; display: grid; gap: 8px; }
+  .lista > li:last-child { padding-bottom: 0; }
+  .cab { display: flex; justify-content: space-between; gap: 12px; }
+  .cab > :last-child { text-align: right; flex: none; }
+  .rende { color: var(--accent-ink); font-weight: 700; }
+  .pergunta { background: var(--sunken); border-radius: var(--r-md); padding: 12px 14px; display: grid; gap: 8px; }
+  .campo { display: grid; gap: 6px; font-weight: 600; min-width: 0; }
+  .campo > input, .campo > select { font-weight: 400; width: 100%; }
+  input::placeholder { color: var(--muted); }
+  input[type='text'], select { border-color: #77776f; }
+  .junto { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .junto input { width: 96px; }
+  .junto select { flex: 1 1 130px; min-width: 0; }
+  .dois { display: grid; gap: 12px; }
+  @media (min-width: 560px) { .dois { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .escolha { display: flex; flex-wrap: wrap; gap: 8px; }
+  .escolha .btn { flex: 1 1 120px; padding: 8px 12px; font-size: 15px; }
+  .veredito { display: grid; gap: 6px; }
+  .veredito .btn, .falta .btn { background: var(--surface); color: var(--ink); }
+  .veredito .btn.primary { background: var(--accent); color: #04150f; }
+  .veredito ul { margin: 0; padding-left: 20px; }
+  .barras { display: grid; gap: 10px; }
+  .barras .t { display: flex; justify-content: space-between; gap: 12px; }
+  .barras .t span { overflow-wrap: anywhere; min-width: 0; }
+  .barras i { display: block; height: 22px; border-radius: 6px; background: var(--c); min-width: 2px; margin-top: 4px; }
+  #resposta, #saida, #formOutro { display: grid; gap: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <div><h1>Carteira</h1><p class="sub">antes de tirar dinheiro</p></div>
+    <span class="chip exemplo">Exemplo: dados inventados</span>
+    <button class="btn" type="button" id="olho" aria-pressed="false">Esconder valores</button>
+  </header>
+
+  <section class="card" aria-label="O principal" id="recado"></section>
+  <section class="card regra" aria-labelledby="t0" id="regra"></section>
+
+  <div class="grade">
+    <section class="card" aria-labelledby="t1">
+      <div><h2 id="t1">Quanto cada dinheiro rende?</h2><p class="sub" id="cdi"></p></div>
+      <ul class="lista" id="lista"></ul>
+    </section>
+    <section class="card" aria-labelledby="t2">
+      <h2 id="t2">Vai tirar? Para quê?</h2>
+      <div id="form" class="coluna"></div>
+      <div id="saida" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="t3">
+    <h2 id="t3">Pergunte à Carteira</h2>
+    <div class="perguntas" id="perguntas"></div>
+    <div id="resposta" aria-live="polite"></div>
+  </section>
+
+  <p class="hoje"><b>Igual a hoje, nada é retirado:</b> o cartão da reserva, o cartão "O dinheiro da conta já tem dono?", os Cartões e os Investimentos, com o salário da gordura. Esta parte nova entra junto. A Central só faz a conta: quem move o dinheiro são vocês, no banco. Só o casal vê; Duda, que ajuda na casa, não vê dinheiro.</p>
+</main>
+
+<script>
+// Contas em antes-de-tirar.entrada.ts (rendimento) e motor.js (2029). Tudo em centavos.
+const T = Tirar, DEZ_MIL = 1000000
+const PRAZOS = [['', 'Escolha'], ['365', 'A qualquer hora', 'Em 1 ano'], ['183', 'Em 6 meses', 'Em 6 meses'], ['364', 'Em 1 ano', 'Em 1 ano'], ['730', 'Em 2 anos', 'Em 2 anos'], ['1096', 'Só em 3 anos', 'Em 3 anos']]
+const EXEMPLOS = {
+  melhor: { nome: 'CDB de exemplo', taxa: '115', unidade: 'cdi', isento: 'nao', prazo: '364', certo: 'sim' },
+  talvez: { nome: 'Fundo de exemplo', taxa: '18', unidade: 'ano', isento: 'nao', prazo: '365', certo: 'nao' },
+  pior: { nome: 'Outro CDB de exemplo', taxa: '90', unidade: 'cdi', isento: 'nao', prazo: '365', certo: 'sim' },
+}
+const VAZIO = { nome: '', taxa: '', unidade: 'cdi', isento: 'nao', prazo: '', certo: '' }
+let oculto = false, pergunta = null, brunoLeu = false
+const digitado = {}, naoRende = {}
+const est = { valor: '10.000', de: 'cdb', via: 'extra', separado: null, ficou: 0, outro: { ...VAZIO } }
+
+// ------------------------------------------------ texto
+const $ = id => document.getElementById(id)
+const nb = t => `<span class="nb">${t}</span>`
+const R = c => nb(oculto ? 'R$\u00a0•••' : Central.reais(c).replace(' ', '\u00a0'))
+const P = v => oculto ? '•••' : v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%'
+/** Valor digitado: mostra os centavos quando houver. */
+const X = c => nb(oculto ? 'R$\u00a0•••' : 'R$\u00a0' + texto(c))
+const item = t => oculto ? '•••' : t
+const limpo = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
+const texto = c => (c / 100).toLocaleString('pt-BR', c % 100 ? { minimumFractionDigits: 2 } : {})
+/** "R$ 40 por mês"; abaixo de R$ 1 não finge um número redondo. */
+const porMes = c => Math.abs(c) < 100 && c ? 'menos de ' + R(100) + ' por mês' : R(c) + ' por mês'
+
+// ------------------------------------------------ taxas
+const dinheiro = id => T.DINHEIROS.find(d => d.id === id)
+function taxa(d) {
+  if (d.pct !== null) return d.pct
+  const v = T.lerTaxa(digitado[d.id] || '')
+  return v === 0 ? (naoRende[d.id] ? 0 : null) : Number.isNaN(v) ? null : v
+}
+const taxas = () => Object.fromEntries(T.DINHEIROS.map(d => [d.id, taxa(d)]))
+const podeSair = d => !d.vence || d.vence <= T.HOJE
+const soma = l => l.reduce((s, x) => s + x, 0)
+
+function recado() {
+  const sabe = T.DINHEIROS.filter(d => taxa(d)), parado = T.DINHEIROS.filter(d => taxa(d) === 0), falta = T.DINHEIROS.filter(d => taxa(d) === null)
+  $('recado').innerHTML = `<p class="grande">${R(soma(sabe.map(d => d.saldo)))} rendem ${R(soma(sabe.map(d => T.porMes(d, taxa(d)))))} por mês.</p>
+    <p class="resposta">Tirar ${R(DEZ_MIL)} custa ${R(T.perde2029(taxas(), 'cdb', DEZ_MIL))} por mês em 2029.</p>${parado.length ? `<p>Vocês confirmaram que ${R(soma(parado.map(d => d.saldo)))} não rendem.</p>` : ''}
+    ${falta.length ? `<div class="aviso extra falta"><b>Falta informar quanto rendem outros ${R(soma(falta.map(d => d.saldo)))}.</b>${oculto ? '' : '<button class="btn" type="button" data-a="informar">Informar agora</button>'}</div>` : ''}`
+}
+function regra() {
+  $('regra').innerHTML = `<div><h2 id="t0">A regra da casa</h2><p>Este dinheiro está rendendo. Só sai o extra do mês, ou o que rende mais do que hoje.</p></div>
+    <div class="chips" aria-live="polite">${oculto
+      ? `<span class="chip ${brunoLeu ? 'certo' : 'extra'}">${brunoLeu ? 'Os dois leram' : 'Falta uma pessoa ler'}</span>`
+      : `<span class="chip certo">Ana leu</span><span class="chip ${brunoLeu ? 'certo' : 'extra'}">${brunoLeu ? 'Bruno leu' : 'Bruno falta'}</span>`}
+      <button class="btn ${brunoLeu ? '' : 'primary'}" type="button" data-a="entendi">${brunoLeu ? 'Desfazer' : 'Entendi'}</button></div>`
+}
+
+// ------------------------------------------------ lista
+const linhaTaxa = d => {
+  const p = taxa(d), quando = d.vence ? `só sai em ${item(T.dataBr(d.vence))}` : 'sai quando quiser'
+  return p === null ? '<span class="chip extra">Falta informar quanto rende</span>'
+    : `<span class="sub">${p ? `${P(p)} do CDI, ${T.isento(d) ? 'sem imposto' : 'já sem o imposto'}` : 'Não rende, vocês confirmaram'} · ${quando}</span>`
+}
+const valorMes = d => taxa(d) === null ? '' : `<span class="rende">${R(T.porMes(d, taxa(d)))} por mês</span>`
+function efeitoTaxa(d) {
+  const cru = T.lerTaxa(digitado[d.id] || '')
+  if (cru === null) return '<p class="sub">Olhem no app do banco. Exemplo: 100% do CDI.</p>'
+  if (Number.isNaN(cru)) return '<p class="aviso extra">Digite um número de 0 a 300. Exemplo: 100.</p>'
+  if (cru === 0) return naoRende[d.id]
+    ? '<p>Anotado: não rende. Este dinheiro não cresce até 2029.</p>'
+    : `<p>0% quer dizer que não rende nada. Vocês viram isso no app do banco?</p><div class="escolha"><button class="btn" type="button" data-a="naorende" data-id="${d.id}">Sim, não rende</button></div>`
+  return `<p>Rende <b>${R(T.porMes(d, cru))} por mês</b> hoje. <b>2029 ganha ${porMes(T.vale2029(taxas(), d.id, cru))}</b>, contra não render nada.</p>`
+}
+function lista() {
+  $('cdi').innerHTML = `CDI é a taxa que os bancos usam. Aqui, de exemplo: ${P(T.CDI_ANO)} ao ano.`
+  $('lista').innerHTML = T.DINHEIROS.map(d => `<li>
+    <div class="cab"><span><b>${item(d.nome)}</b> <span class="sub nb">${item(d.banco)}</span></span><b>${R(d.saldo)}</b></div>
+    <div class="cab"><span id="s-${d.id}">${linhaTaxa(d)}</span><span id="v-${d.id}">${valorMes(d)}</span></div>
+    ${d.pct !== null ? '' : oculto ? '<p class="sub">Mostrem os valores para responder.</p>' : `<div class="pergunta">
+      <label for="p-${d.id}"><b>Quanto rende?</b> <span class="sub">${d.duvida}</span></label>
+      <div class="junto"><input type="text" inputmode="decimal" maxlength="6" id="p-${d.id}" data-taxa="${d.id}" value="${limpo(digitado[d.id] || '')}" placeholder="Ex.: 100" autocomplete="off"><span>% do CDI</span></div>
+      <div id="e-${d.id}" aria-live="polite">${efeitoTaxa(d)}</div></div>`}</li>`).join('')
+}
+/** Só os textos: o campo onde a pessoa digita não é redesenhado. */
+function atualizaTaxa(d) {
+  $('s-' + d.id).innerHTML = linhaTaxa(d); $('v-' + d.id).innerHTML = valorMes(d); $('e-' + d.id).innerHTML = efeitoTaxa(d)
+}
+
+// ------------------------------------------------ tirar
+const opcoes = (l, v) => l.map(([x, t]) => `<option value="${x}" ${x === v ? 'selected' : ''}>${t}</option>`).join('')
+function form() {
+  if (oculto) { $('form').innerHTML = '<p class="sub">Mostrem os valores para fazer a conta.</p>'; return }
+  const o = est.outro, via = (v, t) => `<button class="btn" type="button" data-a="via" data-v="${v}" aria-pressed="${est.via === v}">${t}</button>`
+  $('form').innerHTML = `<div class="dois">
+      <label class="campo">Quanto, em reais<input type="text" inputmode="decimal" maxlength="14" id="valor" value="${limpo(est.valor)}" placeholder="Ex.: 10.000" autocomplete="off"></label>
+      <label class="campo">De onde sai<select id="de">${opcoes(T.DINHEIROS.map(d => [d.id, d.nome]), est.de)}</select></label></div>
+    <div class="escolha" role="group" aria-label="Para quê?">${via('extra', 'Gasto extra do mês')}${via('outro', 'Outro investimento')}</div>
+    ${est.via === 'extra' ? '' : `<div id="formOutro">
+      <label class="campo">1. Qual é o investimento?<input type="text" id="o-nome" data-o="nome" maxlength="40" value="${limpo(o.nome)}" placeholder="Ex.: CDB de outro banco" autocomplete="off"></label>
+      <div class="campo"><label for="o-taxa">2. Quanto espera render?</label>
+        <div class="junto"><input type="text" inputmode="decimal" id="o-taxa" data-o="taxa" maxlength="6" value="${limpo(o.taxa)}" placeholder="Ex.: 110" autocomplete="off">
+        <select id="o-unidade" data-o="unidade" aria-label="Medida do rendimento">${opcoes([['cdi', '% do CDI'], ['ano', '% ao ano']], o.unidade)}</select>
+        <select id="o-isento" data-o="isento" aria-label="Paga imposto?">${opcoes([['nao', 'Paga imposto'], ['sim', 'Não paga imposto']], o.isento)}</select></div>
+        <div class="escolha" role="group" aria-label="Esse rendimento é certo?">${[['sim', 'É certo, está no contrato'], ['nao', 'É só esperado']].map(([v, t]) => `<button class="btn" type="button" data-a="certo" data-v="${v}" aria-pressed="${o.certo === v}">${t}</button>`).join('')}</div></div>
+      <label class="campo">3. Quando dá para tirar?<select id="o-prazo" data-o="prazo">${opcoes(PRAZOS, o.prazo)}</select></label>
+      <div><p class="sub">Testar com um exemplo:</p><div class="escolha">${[['melhor', 'Melhor e certo'], ['talvez', 'Melhor, mas incerto'], ['pior', 'Pior']].map(([v, t]) => `<button class="btn" type="button" data-a="exemplo" data-v="${v}">${t}</button>`).join('')}</div></div>
+    </div>`}`
+}
+const cartao = (cor, titulo, corpo) => `<div class="aviso ${cor} veredito"><p class="resposta">${titulo}</p>${corpo}</div>`
+const extraLivre = () => T.EXTRA.combinado - T.EXTRA.usado - (est.separado?.valor || 0)
+
+function saida() {
+  if (oculto) { $('saida').innerHTML = ''; return }
+  const d = dinheiro(est.de), v = T.lerValor(est.valor), p = taxa(d)
+  const separado = est.separado ? `<div class="aviso certo falta"><span>${R(est.separado.valor)} saem como extra do mês. Falta decidir o resto.</span><button class="btn" type="button" data-a="juntar">Desfazer</button></div>` : ''
+  const saldo = d.saldo - (est.separado?.de === d.id ? est.separado.valor : 0)
+  const poe = h => { $('saida').innerHTML = separado + h }
+  if (v === null || v === 0) return poe(`<p class="sub">Digite quanto quer tirar. A conta aparece aqui.</p>`)
+  if (Number.isNaN(v)) return poe(cartao('extra', 'Não entendi o valor.', '<p>Digite assim: 10.000 ou 10.000,50.</p>'))
+  if (!podeSair(d)) return poe(cartao('sai', `Este dinheiro só sai em ${T.dataBr(d.vence)}.`, `<p>Até lá, ele rende ${R(T.porMes(d, p))} por mês. Escolha outro lugar em "De onde sai".</p>`))
+  if (v > saldo) return poe(cartao('sai', `Ali só tem ${R(saldo)}.`, `<p>Faltariam ${X(v - saldo)}. Digite um valor menor.</p>`))
+  if (p === null) return poe(cartao('extra', 'Antes, falta informar quanto ele rende.', `<p>Sem isso, não dá para saber quanto custa tirar ${R(v)}.</p><div class="escolha"><button class="btn" type="button" data-a="informar" data-id="${d.id}">Informar agora</button></div>`))
+  poe(est.via === 'extra' ? saidaExtra(d, v, p) : saidaOutro(d, v, p))
+}
+const custo = (d, v, p) => `<p>${p ? `Deixa de render <b>${porMes(T.porMes(d, p, v))}</b> hoje.` : 'Hoje ele não rende.'} <b>2029 perde ${porMes(T.perde2029(taxas(), d.id, v))}</b>, todo mês.</p><p class="sub">Em 2029 o número é menor porque parte do rendimento fica guardada, para o dinheiro não perder valor.</p>`
+function saidaExtra(d, v, p) {
+  const cabe = extraLivre(), conta = `<p class="sub">Extra do mês: ${R(T.EXTRA.combinado)} combinados, ${R(T.EXTRA.usado + (est.separado?.valor || 0))} já usados, cabem ${R(cabe)}.</p>`
+  if (v <= cabe) return cartao('certo', v === cabe ? 'Cabe certinho no extra do mês.' : `Cabe no extra do mês. Ainda sobram ${X(cabe - v)}.`, custo(d, v, p) + conta + (est.ficou ? `<p>Os outros ${X(est.ficou)} ficam aplicados, rendendo ${porMes(T.porMes(d, p, est.ficou))}.</p>` : ''))
+  const resto = v - cabe
+  return cartao('sai', `Passa ${X(resto)} do extra do mês.`, `${custo(d, v, p)}${conta}<p><b>E os ${X(resto)} que passam?</b></p>
+    <div class="escolha"><button class="btn primary" type="button" data-a="deixar">Deixar aplicados</button><button class="btn" type="button" data-a="levar">Levar para outro investimento</button></div>`)
+}
+function saidaOutro(d, v, p) {
+  const o = est.outro, t = T.lerTaxa(o.taxa, o.unidade === 'cdi' ? 300 : 100), falta = []
+  if (!o.nome.trim()) falta.push('qual é o investimento')
+  if (t === null) falta.push('quanto espera render')
+  if (Number.isNaN(t)) falta.push(`um rendimento de 0 a ${o.unidade === 'cdi' ? 300 : 100}`)
+  if (!o.certo) falta.push('se o rendimento é certo ou só esperado')
+  if (!o.prazo) falta.push('quando dá para tirar')
+  if (falta.length) return cartao('sai', 'Deixe onde está, por enquanto.', `<p>${p ? `Ali, ${R(v)} rendem ${porMes(T.porMes(d, p, v))}.` : ''} Falta responder:</p><ul>${falta.map(x => `<li>${x}</li>`).join('')}</ul>`)
+  const novo = { unidade: o.unidade, taxa: t, isento: o.isento === 'sim', dias: +o.prazo === 364 ? 365 : +o.prazo }
+  const c = T.comparar(v, d.id, p, novo), dif = c.vai - c.fica, ef = T.troca2029(taxas(), d.id, v, novo)
+  const quando = PRAZOS.find(x => x[0] === o.prazo)[2], q = quando.toLowerCase()
+  const unid = o.unidade === 'cdi' ? 'do CDI' : 'ao ano'
+  const empate = `<p>Para empatar, precisa render <b>${P(c.empate)} ${unid}</b>.</p>`
+  const dois9 = `<p>${Math.abs(ef) < 100 ? 'Em 2029, quase não muda: menos de ' + R(100) + ' por mês.' : `<b>2029 ${ef > 0 ? 'ganha' : 'perde'} ${R(Math.abs(ef))} por mês</b>${o.certo === 'sim' ? '' : ', se render isso mesmo'}.`}</p>`
+  const preso = +o.prazo === 1096 ? '<p>Atenção: o dinheiro fica preso até depois do começo de 2029.</p>' : +o.prazo === 365 ? '' : `<p>Atenção: antes disso, o dinheiro fica preso.</p>`
+  const corpo = dif <= 0 ? cartao('sai', 'Deixe onde está.', `<p>${dif ? `${quando}, a troca renderia ${R(-dif)} a menos.` : `${quando}, dá no mesmo. Não é melhor.`}</p>${empate}${dois9}`)
+    : o.certo === 'sim' ? cartao('certo', `Rende mais e é certo: ${R(dif)} a mais ${q}.`, `${dois9}${preso}`)
+    : cartao('extra', 'Pode render mais, mas não é certo.', `<p>Se der certo, são ${R(dif)} a mais ${q}. Se não der, pode ser menos do que hoje.</p>${empate}${dois9}${preso}`)
+  const max = Math.max(c.fica, c.vai, 1)
+  const barra = (nome, x, cor) => `<div><div class="t"><span>${nome}</span><b>${R(x)}</b></div><i style="width:${Math.max(0, x / max * 100)}%;--c:${cor}"></i></div>`
+  return `${corpo}<div class="barras"><h3>Quem rende mais ${q}?</h3>${barra(`${d.curto}, onde está`, c.fica, '#45b98a')}${barra(limpo(o.nome.trim()) + (o.certo === 'sim' ? '' : ' (só esperado)'), c.vai, o.certo === 'sim' ? '#8b9bb0' : '#d9a441')}
+    <p>${dif > 0 ? (o.certo === "sim" ? "O outro" : "O outro, se der certo") : dif < 0 ? 'Onde está' : 'Nenhum: dá no mesmo'}${dif ? `, por ${R(Math.abs(dif))}` : ''}. Já sem imposto, para ${R(v)}.</p>
+    <p class="sub">${novo.isento ? 'O outro não paga imposto.' : `No outro, o imposto recomeça do primeiro dia: ${P(c.ir)} do que render.`} É só comparação, não é recomendação.</p></div>`
+}
+
+// ------------------------------------------------ perguntas
+const PERG = {
+  todo: () => `E se eu tirar ${R(DEZ_MIL)} todo mês?`,
+  valer: () => 'Quanto outro investimento precisa render?',
+  onde: () => 'De onde custa menos tirar?',
+}
+const RESP = {
+  todo: () => `<p class="resposta">2029 perde ${R(T.todoMes2029(taxas(), DEZ_MIL))} por mês.</p><p>É tirando ${R(DEZ_MIL)} do Tesouro todo mês, de janeiro de 2027 a dezembro de 2028. São ${R(DEZ_MIL * 24)} no total.</p>
+    <p class="sub">Fato: o saldo e a taxa de hoje. Estimativa: o CDI parado e o efeito em 2029, pela conta de 2029 do app.</p>`,
+  valer: () => {
+    const e = isento => T.comparar(DEZ_MIL, 'cdb', dinheiro('cdb').pct, { unidade: 'cdi', taxa: 100, isento, dias: 365 })
+    return `<p class="resposta">Mais de ${P(e(false).empate)} do CDI, se pagar imposto. Mais de ${P(e(true).empate)}, se não pagar.</p><p>É para ganhar do CDB em 1 ano. Lá, ${R(DEZ_MIL)} rendem ${R(e(false).fica)} nesse tempo, já sem imposto.</p>
+      <p class="sub">Fato: a taxa do CDB e a tabela do imposto. Estimativa: o CDI parado por 1 ano.</p>`
+  },
+  onde: () => {
+    const l = T.DINHEIROS.filter(d => podeSair(d) && taxa(d) !== null && d.saldo >= DEZ_MIL).map(d => ({ d, m: T.porMes(d, taxa(d), DEZ_MIL) })).sort((a, b) => a.m - b.m)
+    const falta = T.DINHEIROS.filter(d => taxa(d) === null)
+    return `<p class="resposta">${item(l[0].d.nome)}: ${R(DEZ_MIL)} de lá deixam de render ${R(l[0].m)} por mês.</p><p>${l.slice(1).map(x => `${item(x.d.nome)}: ${R(x.m)}`).join('. ')}.${falta.length ? ` Fora da conta, porque falta a taxa: ${falta.map(d => item(d.nome)).join(' e ')}.` : ''} A LCI só sai no vencimento.</p>
+      <p class="sub">Fato: as taxas informadas e o imposto de hoje. Estimativa: um mês com 21 dias úteis e o CDI de exemplo.</p>`
+  },
+}
+function perguntas() {
+  $('perguntas').innerHTML = Object.keys(PERG).map(k => `<button class="btn" type="button" data-p="${k}" aria-pressed="${pergunta === k}">${PERG[k]()}</button>`).join('')
+  $('resposta').innerHTML = pergunta ? oculto ? '<p class="sub">Resposta escondida.</p>' : RESP[pergunta]() : ''
+}
+const contas = () => { recado(); saida(); perguntas() }
+function desenha() {
+  regra(); lista(); form(); contas()
+  $('olho').textContent = oculto ? 'Mostrar valores' : 'Esconder valores'
+  $('olho').setAttribute('aria-pressed', oculto)
+}
+
+document.addEventListener('input', ev => {
+  const c = ev.target
+  if (c.dataset.taxa) { digitado[c.dataset.taxa] = c.value; naoRende[c.dataset.taxa] = false; atualizaTaxa(dinheiro(c.dataset.taxa)); contas() }
+  else if (c.id === 'valor') { est.valor = c.value; est.ficou = 0; saida() }
+  else if (c.id === 'de') { est.de = c.value; est.ficou = 0; saida() }
+  else if (c.dataset.o) { est.outro[c.dataset.o] = c.value; saida() }
+})
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button')
+  if (!b) return
+  const { a, v, p, id } = b.dataset
+  let foco = a && `[data-a="${a}"]${v ? `[data-v="${v}"]` : ''}`
+  if (b.id === 'olho') oculto = !oculto
+  else if (p) { pergunta = pergunta === p ? null : p; foco = `[data-p="${p}"]` }
+  else if (a === 'entendi') brunoLeu = !brunoLeu
+  else if (a === 'naorende') { naoRende[id] = true; foco = '#p-' + id }
+  else if (a === 'via') { est.via = v; est.ficou = 0 }
+  else if (a === 'certo') est.outro.certo = v
+  else if (a === 'exemplo') est.outro = { ...EXEMPLOS[v] }
+  else if (a === 'informar') { $('p-' + (id || T.DINHEIROS.find(d => taxa(d) === null).id)).focus(); return }
+  else if (a === 'deixar') { const cabe = extraLivre(); est.ficou = cabe ? T.lerValor(est.valor) - cabe : 0; est.valor = cabe ? texto(cabe) : ''; foco = '#valor' }
+  else if (a === 'levar') {
+    const cabe = extraLivre(), total = T.lerValor(est.valor)
+    if (cabe) est.separado = { valor: cabe, de: est.de }
+    est.valor = texto(total - cabe); est.via = 'outro'; foco = '#o-nome'
+  } else if (a === 'juntar') { const t = T.lerValor(est.valor); est.valor = texto((t || 0) + est.separado.valor); est.separado = null; est.via = 'extra'; foco = '#valor' }
+  desenha()
+  if (foco) document.querySelector(foco)?.focus({ preventScroll: a !== 'levar' })
+})
+desenha()
+</script>
+</body>
+</html>
