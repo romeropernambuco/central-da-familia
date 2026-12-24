@@ -101,7 +101,7 @@ it.each([
 it('olho fechado continua escondendo depois de abrir o dia a dia de um mês', async () => {
   const tela = await montar({ esconder: true })
   await tela.tocar('2029-09')
-  expect(tela.lido()).toContain('O pior dia é o dia')
+  expect(tela.lido()).toContain('O pior momento é o dia')
   expect(tela.lido()).not.toMatch(VALOR_EM_REAIS)
 })
 
@@ -134,11 +134,11 @@ it('tocar num mês abre o dia a dia dele, com o pior dia e quanto precisa ter no
   const tela = await montar()
   expect(tela.botaoDoMes('2029-09').tagName).toBe('BUTTON')
   expect(tela.botaoDoMes('2029-09').getAttribute('aria-expanded')).toBe('false')
-  expect(tela.lido()).not.toContain('O pior dia é o dia')
+  expect(tela.lido()).not.toContain('O pior momento é o dia')
 
   await tela.tocar('2029-09')
   expect(tela.botaoDoMes('2029-09').getAttribute('aria-expanded')).toBe('true')
-  expect(tela.lido()).toContain(`O pior dia é o dia ${setembro.piorDia.dia}`)
+  expect(tela.lido()).toContain(`O pior momento é o dia ${setembro.piorDia.dia}`)
   expect(setembro.precisaNoDia1).toBeGreaterThan(0)
   expect(tela.lido()).toContain(`Precisa ter ${texto(reais(setembro.precisaNoDia1 / 100))} no dia 1º`)
   expect(tela.caixa.buscar(n => n.getAttribute('class') === 'qp-dias')[0].childNodes).toHaveLength(setembro.dias)
@@ -148,7 +148,7 @@ it('tocar num mês abre o dia a dia dele, com o pior dia e quanto precisa ter no
   expect(tela.botaoDoMes('2029-09').getAttribute('aria-expanded')).toBe('false')
   expect(tela.botaoDoMes('2029-01').getAttribute('aria-expanded')).toBe('true')
   await tela.tocar('2029-01')
-  expect(tela.lido()).not.toContain('O pior dia é o dia')
+  expect(tela.lido()).not.toContain('O pior momento é o dia')
 })
 
 it('o mês mais apertado vem marcado por escrito, não só pela cor', async () => {

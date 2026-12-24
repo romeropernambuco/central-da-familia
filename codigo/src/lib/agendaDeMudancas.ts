@@ -123,7 +123,13 @@ function mudancasDoImovel(im: Imovel, s: FuturoSaida, mesDeHoje: string): SemJan
       tipo: 'venda_marcada',
       valorUnico: im.venda_valor,
       oQueDecidir: im.venda_contrato ? 'escolher onde aplicar o dinheiro da venda' : 'fechar o contrato da venda',
-      ...(haviaAluguel ? perda(aluguelDoMotor(s, im.id)) : { efeitoMes: 0 }),
+      // Venda ainda sem contrato fechado pode não sair: o fim do contrato de aluguel já mostra essa perda,
+      // e repetir aqui contaria o mesmo aluguel duas vezes.
+      ...(!haviaAluguel
+        ? { efeitoMes: 0 }
+        : im.venda_contrato
+          ? perda(aluguelDoMotor(s, im.id))
+          : { efeitoMes: null, motivoSemEfeito: 'depende de a venda sair' }),
     })
   }
   return lista

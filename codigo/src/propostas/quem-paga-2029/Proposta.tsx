@@ -80,7 +80,8 @@ function Resposta({ folha }: { folha: Folha }) {
       {cabecalho}
       <p className="qp-frase">
         Em janeiro entram <Dinheiro centavos={janeiro.totalCerto} /> certos. A família precisa de{' '}
-        <Dinheiro centavos={janeiro.gasto} /> por mês: <SobraOuFalta centavos={janeiro.sobra} />.
+        <Dinheiro centavos={Math.max(janeiro.gasto, janeiro.contasFixas)} /> por mês:{' '}
+        <SobraOuFalta centavos={janeiro.sobra} />.
       </p>
       <p>
         {folha.mesesQueFaltam > 0 ? (
@@ -202,7 +203,7 @@ function DiaADia({ mes }: { mes: MesDaFolha }) {
   return (
     <>
       <p>
-        O pior dia é o dia {pior.dia}:{' '}
+        O pior momento é o dia {pior.dia}, antes de o dinheiro do dia entrar:{' '}
         {pior.saldo < 0 ? (
           <span className="qp-risco">
             faltam <Dinheiro centavos={pior.saldo} /> na conta
