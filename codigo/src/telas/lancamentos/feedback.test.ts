@@ -551,7 +551,9 @@ it('Meu orcamento explica sobra sem cofrinho nem conta em linguagem de planilha'
   } as any
   const a = await montar(createElement(MeuOrcamento), { lancamentos: async () => [] }, { resumo })
   expect(a.box.textContent).toContain('o que sobra no mês dividido pelos dias que faltam')
-  expect(a.box.textContent.toLowerCase()).not.toContain('cofrinho')
+  // o quadro da Viagem fica de fora: o "cofrinho do cruzeiro" foi aprovado pelo dono (23/12/2026)
+  const viagem = a.box.buscar(n => n.getAttribute('id') === 'oViagem')[0]?.textContent ?? ''
+  expect(a.box.textContent.replace(viagem, '').toLowerCase()).not.toContain('cofrinho')
   expect(a.box.buscar(n => n.getAttribute('id') === 'oCofrinho')).toHaveLength(1)
 })
 
