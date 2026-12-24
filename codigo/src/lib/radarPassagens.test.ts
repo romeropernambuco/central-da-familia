@@ -8,6 +8,7 @@ import {
   diasSemDado,
   lerResumoDoRadar,
   linhasDoRadar,
+  mensagemParaOAgente,
   metaInternacional,
   metaNacional,
   porPessoaETotal,
@@ -245,5 +246,24 @@ describe('as linhas para a tela', () => {
       '2031-03-10',
     )
     expect(linhas.map(l => l.id)).toEqual(['achado', 'conferir', 'quase', 'bom', 'caro'])
+  })
+})
+
+describe('a mensagem para o agente de viagem', () => {
+  const linha = (x: Record<string, unknown>) => {
+    const lido = lerResumoDoRadar({ vistoEm: '2031-03-10', radares: [radar(x)] })
+    if (!lido) throw new Error('resumo de teste inválido')
+    return linhasDoRadar(lido, '2031-03-10')[0]
+  }
+  it('leva destino, preço por pessoa, datas, quantos viajam e o total', () => {
+    expect(mensagemParaOAgente(linha({}))).toBe(
+      'Olá! Vi passagem para Cidade do exemplo por R$ 3.900 por pessoa, ida e volta. Datas: 01/06/2031 a 10/06/2031. ' +
+        'Somos 7 pessoas: R$ 27.300 no total. ' +
+        'Consegue esse preço ou melhor, com mala e assentos juntos? Antes de emitir, me confirme o valor final.',
+    )
+  })
+  it('sem datas e sem quem viaja, não inventa', () => {
+    const m = mensagemParaOAgente(linha({ ida: null, volta: null, pessoas: null }))
+    expect(m).not.toMatch(/Datas|Somos|no total/)
   })
 })

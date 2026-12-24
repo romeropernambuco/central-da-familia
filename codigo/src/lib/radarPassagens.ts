@@ -249,3 +249,22 @@ export function linhasDoRadar(resumo: ResumoDoRadar, hoje: string): LinhaDoRadar
         a.destino.localeCompare(b.destino, 'pt-BR'),
     )
 }
+
+const emReais = (c: Centavos) =>
+  `R$ ${Math.round(c / 100)
+    .toString()
+    .replace(/\B(?=(\d{3})+$)/g, '.')}`
+const diaMes = (dia: string) => `${dia.slice(8, 10)}/${dia.slice(5, 7)}/${dia.slice(0, 4)}`
+
+/**
+ * A mensagem pronta para o agente de viagem. A Central só deixa o texto para copiar: nunca envia, compra nem paga.
+ * Não leva nome de ninguém nem link; quem manda é a pessoa, pelo canal dela.
+ */
+export function mensagemParaOAgente(l: LinhaDoRadar): string {
+  const partes = [`Olá! Vi passagem para ${l.destino} por ${emReais(l.porPessoa)} por pessoa, ida e volta.`]
+  if (l.ida && l.volta) partes.push(`Datas: ${diaMes(l.ida)} a ${diaMes(l.volta)}.`)
+  if (l.pessoas !== null && l.total !== null)
+    partes.push(`Somos ${l.pessoas} ${l.pessoas === 1 ? 'pessoa' : 'pessoas'}: ${emReais(l.total)} no total.`)
+  partes.push('Consegue esse preço ou melhor, com mala e assentos juntos? Antes de emitir, me confirme o valor final.')
+  return partes.join(' ')
+}

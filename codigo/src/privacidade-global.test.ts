@@ -133,6 +133,8 @@ const telas = [
   'Roteiro',
   'FolhaRoteiro',
   'FolhaMapa',
+  // o bloco inteiro (RadarDeHoje) é exercitado dentro da AbaViagens; aqui entra o cartão, com dado privado
+  'Achado',
 ]
 const segredo = 'NomeSentinelaPrivado'
 const dinheiro = 9876.54
@@ -195,6 +197,32 @@ const propsViagens: Record<string, object> = {
     salvar: async () => true,
   },
   FolhaMapa: { link: 'https://exemplo.test/' + segredo, fechar() {}, salvar: async () => true },
+  // Achado do radar com destino e preços privados: o cartão segue a regra do olho, e a mensagem não é copiada fechada.
+  Achado: {
+    l: {
+      id: 'rad-privado',
+      destino: segredo,
+      rota: 'internacional',
+      pessoas: 7,
+      ida: '2027-05-29',
+      volta: '2027-06-06',
+      porPessoa: Math.round(dinheiro * 100),
+      meta: Math.round(dinheiro * 100) + 100,
+      tipico: Math.round(dinheiro * 200),
+      segundaFonte: Math.round(dinheiro * 100),
+      cotacoes: 12,
+      vizinho: null,
+      situacao: 'achado',
+      total: Math.round(dinheiro * 100),
+      abaixoDoTipico: 50,
+      contraVizinho: null,
+      oportunidade: true,
+    },
+    e: null,
+    limite: '9876,54',
+    custo: '9876,54',
+    mudarCusto() {},
+  },
 }
 const negocioPrivado = {
   id: 'rua-privado',

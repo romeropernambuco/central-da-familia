@@ -21,6 +21,7 @@ import { Viagens } from '../lancamentos/Viagens'
 import { gente, Proxima, quando, Roteiro } from './CartaoRoteiro'
 import { FolhaMapa } from './FolhaMapa'
 import { FolhaRoteiro } from './FolhaRoteiro'
+import { RadarDeHoje } from './RadarDeHoje'
 import './aba-viagens.css'
 
 type Folha = RoteiroViagem | 'nova' | 'feita' | 'mapa' | null
@@ -62,6 +63,7 @@ export function AbaViagens() {
       )}
       {proxima && <Proxima r={proxima} hoje={hoje} comCompras={comCompras} />}
       {!proxima && leu && <SemViagem marcar={() => setFolha('nova')} />}
+      <RadarDeHoje hoje={hoje} />
       {abertas.some(r => r.compras.ligado || r.aReceber.length > 0) && (
         <div className="pills" role="group" aria-label="Como contar a viagem">
           <button type="button" className="pill" aria-pressed={!comCompras} onClick={() => setComCompras(false)}>

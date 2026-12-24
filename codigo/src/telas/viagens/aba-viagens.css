@@ -170,3 +170,49 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Oportunidades de hoje: o que o radar de passagens achou e a resposta do teto. */
+.vj-radar p {
+  margin: 0;
+}
+.vj-achados {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.vj-achado {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--sunken);
+}
+.vj-precos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.vj-precos span {
+  display: grid;
+  gap: 2px;
+}
+.vj-teto {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.vj-limite,
+.vj-teto .campo {
+  display: grid;
+  gap: 4px;
+}
+.vj-radar .inp-rs {
+  max-width: none;
+  justify-self: stretch;
+}
+.vj-radar .inp-rs input {
+  text-align: left;
+}

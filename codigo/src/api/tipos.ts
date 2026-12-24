@@ -640,6 +640,8 @@ export type ChaveConfig =
   | 'viagens'
   /** O roteiro das viagens: datas, quem vai, orçamento por parte, lista antes de ir (lib/viagemRoteiro.ts, 03/12/2026). */
   | 'viagens_roteiro'
+  /** O resumo do dia do radar de passagens: data e radares, em centavos (lib/radarPassagens.ts, 24/12/2026). */
+  | 'radar_passagens'
   /** Cofrinho da viagem sem destino: { meta, ja, porMes } em reais (lib/viagemDaFamilia.ts, 23/12/2026). */
   | 'cofrinho_oportunidade'
   /** Ordem da fila de desejos do casal: lista de ids (lib/filaDesejos.ts, 23/12/2026). */
