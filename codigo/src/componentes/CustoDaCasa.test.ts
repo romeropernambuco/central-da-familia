@@ -101,11 +101,11 @@ async function montar(
 
 it('mostra o total sem a folha e com a folha, e a semana que aperta', async () => {
   const a = await montar()
-  // janeiro: 4 feiras, 4 visitas, condomínio e luz = 4.660; a folha soma 1.800 + 350
+  // janeiro: 4 feiras, 4 visitas, condomínio e luz = 4.660; a folha soma 1.800 + 200
   expect(a.texto()).toContain('R$ 4.660 em janeiro, sem a folha. A semana de 4 a 10 aperta: R$ 2.260.')
   expect(a.texto()).toContain('É quando vencem Condomínio e Luz, junto com Feira e Diarista.')
-  expect(a.texto()).toContain('R$ 6.810')
-  expect(a.texto()).toMatch(/gasto previsto para 2029.*Já está dentro dele: não some de novo/)
+  expect(a.texto()).toContain('R$ 6.660')
+  expect(a.texto()).toMatch(/gasto previsto para 2029.*Se esse gasto já conta a casa, não some de novo/)
 })
 
 it('troca para este mês', async () => {

@@ -130,8 +130,8 @@ describe('falta informar', () => {
 })
 
 describe('folha', () => {
-  it('salário mais a parte do mês de férias e 13º', () => {
-    expect(folhaDaCasa(casa())).toEqual({ salarios: 1800, reserva: 350, total: 2150 })
+  it('salário mais a parte do mês do 13º e do terço de férias, sem contar o mês de férias duas vezes', () => {
+    expect(folhaDaCasa(casa())).toEqual({ salarios: 1800, reserva: 200, total: 2000 })
   })
 })
 

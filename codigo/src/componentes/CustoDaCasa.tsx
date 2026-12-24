@@ -60,7 +60,7 @@ function Totais({ f, m, teste, gasto2029 }: { f: FontesDaCasa; m: MesDaCasa; tes
           <b>{folha ? reais(centavos((m.total ?? 0) + folha.total)) : 'Falta informar'}</b>
           <span className="sub">
             {folha
-              ? `mais ${reais(folha.salarios)} de salário e ${reais(folha.reserva)} para férias e 13º`
+              ? `mais ${reais(folha.salarios)} de salário e ${reais(folha.reserva)} para 13º e terço de férias`
               : 'nenhum salário informado'}
           </span>
         </p>
@@ -73,8 +73,8 @@ function Totais({ f, m, teste, gasto2029 }: { f: FontesDaCasa; m: MesDaCasa; tes
       {gasto2029 && media > 0 ? (
         <p className="sub">
           A casa{folha ? ' com a folha' : ''} custa {reais(Math.round(media))} por mês, em média. São {parte} do gasto
-          previsto para 2029, que é de {reais(Math.round(gasto2029))} em dinheiro de hoje. Já está dentro dele: não some
-          de novo.
+          previsto para 2029, que é de {reais(Math.round(gasto2029))} em dinheiro de hoje. Se esse gasto já conta a
+          casa, não some de novo.
         </p>
       ) : (
         <p className="sub">

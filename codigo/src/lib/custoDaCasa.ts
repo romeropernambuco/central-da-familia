@@ -214,7 +214,7 @@ export function mesDaCasa(f: FontesDaCasa, mes: string, teste: Teste = {}): MesD
 
 export interface FolhaDoMes {
   salarios: number
-  /** a parte do mês para férias e 13º */
+  /** a parte do mês para o 13º e o terço de férias */
   reserva: number
   total: number
 }
@@ -222,7 +222,8 @@ export interface FolhaDoMes {
 export function folhaDaCasa(f: FontesDaCasa): FolhaDoMes | null {
   const salarios = pessoasDaFolha(f).filter(v => v > 0)
   if (!salarios.length) return null
-  const reserva = somar(salarios.map(v => reservaFolha(v).total))
+  // o salário do mês de férias já está nos 12 salários do ano: a mais, só o terço (a aba Folha guarda o mês inteiro)
+  const reserva = somar(salarios.map(v => centavos(reservaFolha(v).decimo + v / 36)))
   return { salarios: somar(salarios), reserva, total: somar([...salarios, reserva]) }
 }
 const pessoasDaFolha = (f: FontesDaCasa) =>
