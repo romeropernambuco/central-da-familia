@@ -134,6 +134,47 @@ tr.oferta+tr td{border-top:1px solid var(--border)}
 .regras dt{font-weight:500}
 .regras dd{margin:0;color:var(--muted)}
 
+/* facilidades */
+.menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.menu button{min-height:64px;padding:10px 12px;border-radius:var(--r-card);border:1px solid var(--border);background:var(--surface);text-align:left;font-weight:500;line-height:1.25;box-shadow:var(--shadow)}
+.menu button small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--muted)}
+.menu button:hover{border-color:var(--muted)}
+textarea,select{font:inherit;color:inherit}
+.f select{height:44px;width:100%;min-width:0;border:1px solid var(--border);border-radius:var(--r-ctl);background:var(--surface);padding:0 8px;font-size:16px;font-weight:500}
+.f input{min-width:0}
+.txt{width:100%;min-height:76px;resize:vertical;border:1px solid var(--border);border-radius:var(--r-ctl);background:var(--surface);padding:10px 12px;font-size:16px;line-height:1.4}
+.livre{display:grid;gap:8px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.btn{width:100%}
+.b2{background:var(--surface);color:var(--text);border-color:var(--border)}
+.cx{border:1px solid var(--border);border-radius:var(--r-card);padding:14px;display:grid;gap:10px;margin-bottom:16px}
+.ras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.ras .lk{justify-self:start;font-size:13px;color:var(--muted);min-height:32px}
+.ras .dica{grid-column:1/-1;font-size:13px;color:var(--muted);display:grid;gap:4px}
+.ras .dica:empty{display:none}
+.ras .f.tudo{grid-column:1/-1}
+.emi:focus,#viaDesf:focus{outline:none}
+.dupla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dupla .btn{grid-column:auto}
+.fer{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:14px}
+.fer .lk{min-height:36px;font-size:13px}
+.via{padding:14px 0;border-top:1px solid var(--rule);display:grid;gap:8px}
+.via:first-child{border-top:0;padding-top:0}
+.via .l1{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.via .l1 b,.via p b{font-weight:500}
+.via .l1 .q{font-weight:600}
+.via small,.linha .k small{display:block;font-size:12px;color:var(--muted)}
+.barra{height:8px;border-radius:99px;background:var(--raised);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--hue);border-radius:99px}
+.emi{display:grid;gap:6px;padding:12px;border-radius:var(--r-ctl);background:var(--raised)}
+.emi .lk{justify-self:start;min-height:32px;font-size:13px}
+#cmpDet summary{cursor:pointer;min-height:32px}
+#cmpDet summary h2{display:inline;margin-right:8px}
+#cmpDet[open] summary{margin-bottom:10px}
+.cmpL{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:4px 12px;align-items:end;padding:8px 0}
+.cmpL>b{font-weight:500;align-self:center}
+.linha .k b{font-weight:500;color:var(--text)}
+#cmpRes .pill{height:22px;font-size:12px}
+
 /* o que fazer agora, promoção e escolinha */
 .faz{margin:0;padding:0;list-style:none}
 .faz li{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;justify-content:space-between;padding:10px 0;border-top:1px solid var(--rule)}
@@ -154,7 +195,10 @@ tr.oferta+tr td{border-top:1px solid var(--border)}
 @media (max-width:860px){
   .licoes{grid-template-columns:minmax(0,1fr)}
   .grid{grid-template-columns:minmax(0,1fr)}
+  .menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .menu button:first-child{grid-column:1/-1}
   .col{display:contents}
+  #viagens{order:8}
   #cofre{order:9}
 }
 @media (max-width:420px){
@@ -162,6 +206,8 @@ tr.oferta+tr td{border-top:1px solid var(--border)}
   .campos .pes{grid-column:1/-1}
   .promo{grid-template-columns:repeat(2,minmax(0,1fr))}
   .promo .f:first-child{grid-column:1/-1}
+  .cmpL{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cmpL>b{grid-column:1/-1}
   th,td{padding-left:8px}
 }
 </style>
@@ -175,6 +221,14 @@ tr.oferta+tr td{border-top:1px solid var(--border)}
     </div>
     <a class="volta" href="../parcelas/" hidden>Parcelas</a>
   </header>
+
+  <nav class="menu" id="menu" aria-label="O que você quer fazer?">
+    <button type="button" data-m="anotar">Anotar milhas<small>fale, escreva ou cole</small></button>
+    <button type="button" data-m="passagem">Vi uma passagem<small>milhas ou dinheiro?</small></button>
+    <button type="button" data-m="promo">Vi uma promoção<small>o bônus vale a pena?</small></button>
+    <button type="button" data-m="viagem">Planejar viagem<small>quanto falta juntar</small></button>
+    <button type="button" data-m="conferir">Conferir saldos<small>um por vez</small></button>
+  </nav>
 
   <section class="card" aria-labelledby="hAgo" id="agora" hidden>
     <div class="head"><h2 id="hAgo">O que fazer agora</h2><span class="sub" id="agoSub"></span></div>
@@ -196,9 +250,20 @@ tr.oferta+tr td{border-top:1px solid var(--border)}
       <section class="card" aria-labelledby="hCof" id="cofre">
         <div class="head"><h2 id="hCof">Cofre de milhas</h2><span class="sub" id="cofSub">quanto a família tem guardado</span></div>
         <p class="nota" id="cofEx" hidden style="margin:0 0 12px">Família inventada, só para mostrar. Nada aqui é salvo. <a href="./">Sair do exemplo</a></p>
+        <form class="livre" id="livre" novalidate>
+          <div class="f"><label for="livTxt">Anote do seu jeito</label><textarea class="txt" id="livTxt" maxlength="6000" placeholder="Ana tem 30 mil Smiles, vence em março de 2027"></textarea></div>
+          <p class="nota" style="margin:0">Pode falar pelo microfone do teclado ou colar o extrato do programa. O texto é lido aqui no aparelho e não é guardado.</p>
+          <p class="err" id="livErr" role="alert"></p><p class="nota" id="livOk" role="status" style="margin:0"></p>
+          <button class="btn b2" type="submit">Separar os saldos</button>
+        </form>
+        <div class="cx" id="rasCx" hidden><p><b style="font-weight:500">Confira antes de guardar</b></p><div id="rasLista" style="display:grid;gap:12px"></div><p class="nota" id="rasFora" hidden></p><button class="btn" type="button" id="rasOk">Guardar</button><button class="lk" type="button" id="rasCanc" style="min-height:36px">Cancelar</button></div>
+        <div class="cx" id="confCx" hidden></div>
         <div id="cofLista"></div>
         <p class="nota" id="cofDesf" hidden></p>
         <div id="cofResumo"></div>
+        <div class="fer" id="cofFer" hidden><button type="button" class="lk" id="confAbre">Conferir um por vez</button><button type="button" class="lk" id="cofResu">Resumo para mandar</button><button type="button" class="lk" id="cofCal">Pôr vencimentos no calendário</button></div>
+        <p class="nota" id="calMsg" role="status" style="margin-top:4px"></p>
+        <div class="cx" id="resuCx" hidden style="margin-top:12px"><textarea class="txt" id="resuTxt" aria-label="Resumo das milhas"></textarea><p class="nota" style="margin:0">Nada é enviado sozinho. Você escolhe para quem mandar.</p><button type="button" class="btn" id="resuEnv">Escolher para quem mandar</button><button type="button" class="btn b2" id="resuCop">Copiar</button><p class="nota" id="resuMsg" role="status" style="margin:0"></p><button type="button" class="lk" id="resuFec" style="min-height:32px">Fechar</button></div>
         <div class="f" id="cofViBox" hidden style="margin-top:14px"><label for="cofViagem">Próxima viagem (mês), se já tiver</label><input id="cofViagem" type="month" autocomplete="off" placeholder="07/2027"></div>
         <form class="cofF" id="cofForm" hidden novalidate>
           <div class="f tudo"><span class="lbl" id="lCofP">Programa</span><div class="seg" id="cofProgs" role="group" aria-labelledby="lCofP"></div></div>
@@ -225,6 +290,27 @@ tr.oferta+tr td{border-top:1px solid var(--border)}
           <p class="nota">Regras para quem não tem categoria nem clube, lidas nos sites dos programas em 23/12/2026. Elas mudam: a data que vale é a que aparece na sua conta.</p>
         </details>
       </section>
+
+      <section class="card" aria-labelledby="hVia" id="viagens">
+        <div class="head"><h2 id="hVia">Milhas para cada viagem</h2><span class="sub">quanto falta juntar</span></div>
+        <p class="nota" style="margin:0 0 12px">Aqui é só a conta das milhas. O dinheiro da viagem continua na parte de viagens da Central.</p>
+        <div id="viaLista"></div>
+        <p class="nota" id="viaDesf" role="status" tabindex="-1" hidden></p>
+        <form class="cofF" id="viaForm" hidden novalidate>
+          <div class="f tudo"><label for="viaNome">Para onde</label><input id="viaNome" maxlength="30" autocomplete="off" placeholder="Buenos Aires"></div>
+          <div class="f"><label for="viaMes">Mês, se souber</label><input id="viaMes" type="month" autocomplete="off" placeholder="07/2027"></div>
+          <div class="f"><label for="viaPax">Pessoas</label><input id="viaPax" inputmode="numeric" autocomplete="off"></div>
+          <div class="f tudo"><label for="viaProg">Programa</label><select id="viaProg"></select></div>
+          <div class="f"><label for="viaMilhas">Milhas por pessoa</label><input id="viaMilhas" inputmode="numeric" autocomplete="off"></div>
+          <div class="f"><label for="viaTaxa">Taxas por pessoa (R$)</label><input id="viaTaxa" inputmode="decimal" autocomplete="off"></div>
+          <p class="nota tudo" style="margin:0">Se for ida e volta, some as milhas das duas.</p>
+          <p class="err" id="viaErr" role="alert"></p>
+          <button class="btn" type="submit">Salvar viagem</button>
+          <button class="lk tudo" type="button" id="viaCanc" style="min-height:36px">Cancelar</button>
+        </form>
+        <button class="btn" type="button" id="viaAdd" style="margin-top:14px">Adicionar viagem</button>
+        <p class="nota" id="viaNuvem">Salvo neste aparelho.</p>
+      </section>
     </div>
 
     <div class="col">
@@ -238,6 +324,13 @@ tr.oferta+tr td{border-top:1px solid var(--border)}
           </div>
         </div>
         <div class="res" id="res"></div>
+        <button class="lk" type="button" id="guardaViagem" style="min-height:36px;margin-top:8px;font-size:13px">Guardar esta viagem</button>
+      </section>
+
+      <section class="card" aria-labelledby="hCmp" id="comparar">
+        <details id="cmpDet"><summary><h2 id="hCmp">Comparar os programas</h2><span class="sub">a mesma viagem em cada um</span></summary>
+        <div id="cmpCampos"></div>
+        <div class="res" id="cmpRes" style="margin-top:8px"></div></details>
       </section>
 
       <section class="card" aria-labelledby="hMil" id="milheiro">
@@ -300,17 +393,30 @@ tr.oferta+tr td{border-top:1px solid var(--border)}
 "use strict";
 var PROGS=[{id:"smiles",n:"Smiles",c:"Smiles",ref:16},{id:"latam",n:"LATAM Pass",c:"LATAM",ref:26},{id:"azul",n:"Azul Fidelidade",c:"Azul",ref:13},{id:"outro",n:"Outro",c:"Outro",ref:20}];
 var S={prog:"latam",mil:{},cash:560,milhas:20000,taxa:45,pax:5};
-PROGS.forEach(function(p){S.mil[p.id]=p.ref});
 var EX=/[?&]exemplo=1(&|$)/.test(location.search);
-if(!EX)try{var g=JSON.parse(localStorage.getItem("milhas-v1")||"null");if(g&&g.mil){Object.keys(g.mil).forEach(function(k){if(g.mil[k]>0&&k in S.mil)S.mil[k]=g.mil[k]});if(g.prog&&g.prog in S.mil)S.prog=g.prog;if(g.pax)S.pax=g.pax}}catch(e){}
-function guardar(){if(EX)return;try{localStorage.setItem("milhas-v1",JSON.stringify({mil:S.mil,prog:S.prog,pax:S.pax}))}catch(e){}}
+/* O preço de 1.000 milhas. S.mil é o da tela (0 com o campo vazio). M.doc é o guardado: "mil" é o preço e "em" é a hora da mudança de cada programa.
+   Valor de partida não tem hora: perde para o da conta. Documento antigo da conta não tem "em": vale a hora do documento inteiro.
+   "falta" só existe no aparelho: é o que esta pessoa mudou e ainda não subiu. Hora "!" é texto que não é preço. */
+function limparMil(o){o=o&&typeof o==="object"?o:{};var j={mil:{},em:{},sinc:o.sinc===true},m=o.mil||{},h=o.em&&typeof o.em==="object"?o.em:null;
+  PROGS.forEach(function(p){var v=m[p.id];if(typeof v==="string"){j.em[p.id]="!";v=/^\s*\d+([.,]\d+)?\s*$/.test(v)?Number(v.replace(",",".")):0}
+    if(typeof v==="number"&&isFinite(v)&&v>0){j.mil[p.id]=v;j.em[p.id]=horaOk(h?h[p.id]:o.atualizado)}});return j}
+/* Programa por programa, vale a mudança mais nova. Na mesma hora, vale o da conta. */
+function juntarMil(conta,aqui){var j={mil:{},em:{},sinc:false};
+  PROGS.forEach(function(p){var k=p.id,d=conta.mil[k]&&(!aqui.mil[k]||conta.em[k]>=aqui.em[k])?conta:aqui;if(d.mil[k]){j.mil[k]=d.mil[k];j.em[k]=d.em[k]}});return j}
+var falta={},M=window.__milhas={S:S,exemplo:EX,aoMudar:null,limpar:limparMil,doc:{mil:{},em:{},sinc:false}};
+PROGS.forEach(function(p){M.doc.mil[p.id]=p.ref;M.doc.em[p.id]=""});
+if(!EX)try{var g=JSON.parse(localStorage.getItem("milhas-v1")||"null");if(g&&g.mil){M.doc=juntarMil(limparMil(g),M.doc);M.doc.sinc=g.sinc===true;falta=Object(g.falta);if(g.prog&&g.prog in M.doc.mil)S.prog=g.prog;if(g.pax)S.pax=g.pax}}catch(e){}
+PROGS.forEach(function(p){S.mil[p.id]=M.doc.mil[p.id]});
+function guardar(){if(EX)return;try{localStorage.setItem("milhas-v1",JSON.stringify({mil:M.doc.mil,em:M.doc.em,falta:falta,sinc:M.doc.sinc,prog:S.prog,pax:S.pax}))}catch(e){}}
 
 var $=function(id){return document.getElementById(id)};
 function num(t){t=String(t||"").trim().replace(/[^\d.,]/g,"");if(!t)return 0;
   if(t.indexOf(",")>=0)t=t.replace(/\./g,"").replace(",",".");
   else if(/\.\d{3}(\.|$)/.test(t))t=t.replace(/\./g,"");
   var n=parseFloat(t);return isFinite(n)?n:0}
-function inteiro(t){var n=parseInt(String(t||"").replace(/\D/g,""),10);return isFinite(n)?n:0}
+function inteiro(t){t=String(t||"").toLowerCase();var m=/^\D*(\d+)(?:[.,](\d{1,2}))?\s*(mil(?![a-zà-ÿ])|k(?![a-z])|milh(?:ão|ao|ões|oes))(?:\s+e\s+(meio)(?![a-z])|\s+(?:e\s+)?(\d{1,3})(?!\d))?/.exec(t);
+  if(m)return Math.round(parseFloat(m[1]+"."+(m[2]||0))*(m[3].length>3?1e6:1e3))+(m[4]&&m[3].length>3?5e5:0)+(m[5]?+m[5]*(m[3].length>3?1e3:1):0);
+  var n=parseInt(t.replace(/,\d{1,2}\s*$/,"").replace(/\D/g,""),10);return isFinite(n)?n:0}
 function n0(v){return Math.round(v).toLocaleString("pt-BR")}
 function rs(v){return '<span class="nw">R$ '+n0(v)+'</span>'}
 function rs2(v){return "R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -357,7 +463,7 @@ function veredito(){
   $("res").innerHTML=h+'</div>'+blocoTemos();
 }
 function pintar(){
-  tabela();veredito();pintarCofre();pintarAgora();pintarPromo();$("paxV").textContent=S.pax;
+  tabela();veredito();pintarCofre();pintarAgora();pintarPromo();if(C.aoPintar)C.aoPintar();$("paxV").textContent=S.pax;
   Array.prototype.forEach.call($("progs").children,function(b){b.setAttribute("aria-pressed",b.dataset.p===S.prog?"true":"false")});
 }
 
@@ -365,9 +471,42 @@ $("progs").innerHTML=PROGS.map(function(p){return '<button type="button" data-p=
 $("progs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;S.prog=b.dataset.p;guardar();pintar()});
 $("mils").innerHTML=PROGS.map(function(p){return '<div class="f"><label for="mil-'+p.id+'">'+p.n+'</label><input id="mil-'+p.id+'" data-p="'+p.id+'" inputmode="decimal" autocomplete="off"></div>'}).join("");
 PROGS.forEach(function(p){$("mil-"+p.id).value=br(S.mil[p.id])});
-var M=window.__milhas={S:S,aoMudar:null,aplicar:function(mil){PROGS.forEach(function(p){var v=Number(mil&&mil[p.id]);if(v>0){S.mil[p.id]=v;$("mil-"+p.id).value=br(v)}});guardar();pintar()}};
-function mudouMil(){guardar();pintar();if(M.aoMudar)M.aoMudar()}
-$("mils").addEventListener("input",function(e){var p=e.target.dataset.p;if(!p)return;S.mil[p]=num(e.target.value);mudouMil()});
+/* A tela muda a cada letra, mas o preço só é guardado quando a pessoa termina: sai do campo, toca em Enter, sai da página ou usa a ajuda.
+   Campo vazio ou 0 nunca é guardado: ao sair, volta o último preço guardado.
+   mexeu: o preço que estava na tela antes de digitar. perdeu: programas em que a mudança desta pessoa perdeu para a do outro celular. */
+var mexeu={},perdeu={};
+function mudou(x){var p=x.id,v=S.mil[p];return p in mexeu&&v>0&&v!==mexeu[p]&&v!==M.doc.mil[p]}
+/* Mexeu num campo e nada mudou: lê a conta mesmo assim, porque a tela pode estar com um preço que já não vale. */
+function fecharMil(){var d=M.doc,l=PROGS.filter(mudou),tocou=Object.keys(mexeu).length;
+  l.forEach(function(x){var p=x.id;d.mil[p]=S.mil[p];d.em[p]=carimbo(d.em[p]);falta[p]=1;delete perdeu[p]});
+  mexeu={};if(l.length){d.sinc=false;guardar()}
+  if((!d.sinc||tocou)&&M.aoMudar){if(l.length)M.estado("Salvo neste aparelho.");M.aoMudar()}}
+M.digitando=function(){return PROGS.some(mudou)};
+/* Põe na tela o preço guardado, menos no campo em que a pessoa está. */
+function mostrarMil(){var mudou=false;PROGS.forEach(function(x){var p=x.id,c=$("mil-"+p);if(p in mexeu||c===document.activeElement||S.mil[p]===M.doc.mil[p])return;
+  S.mil[p]=M.doc.mil[p];c.value=br(S.mil[p]);mudou=true});if(mudou)pintar()}
+M.aplicar=function(d){if(EX)return;M.doc=limparMil(d);guardar();mostrarMil()};
+M.sincronizado=function(){if(EX)return;M.doc.sinc=true;falta={};guardar()};
+M.juntar=function(conta,aqui){var j=juntarMil(conta,aqui);PROGS.forEach(function(x){var p=x.id;
+  if(falta[p]&&conta.em[p]>=aqui.em[p]){delete falta[p];if(j.mil[p]!==aqui.mil[p])perdeu[p]=true}});return j};
+/* Só abrir a página não grava preço sem hora, nem passa por cima de um texto que está na conta no lugar do preço. */
+M.nadaNovo=function(conta,j){return PROGS.every(function(x){var p=x.id;return !j.em[p]||j.em[p]===conta.em[p]||conta.em[p]==="!"&&!falta[p]})};
+/* Fica na tela até a pessoa mudar de novo o preço daquele programa ou abrir a página outra vez. */
+M.aviso=function(){var l=PROGS.filter(function(p){return perdeu[p.id]}).map(function(p){return p.id==="outro"?"no programa Outro":"no "+p.n}),u=l.pop();
+  return u?" N"+(l.length?l.join(", ")+" e "+u:u).slice(1)+" valeu o preço do outro celular, que é mais novo.":""};
+/* Saiu da conta: os preços ficam no aparelho sem hora, para perder para os da próxima conta que entrar aqui. Daí em diante nada mais é guardado. */
+M.sair=function(){fecharMil();PROGS.forEach(function(p){M.doc.em[p.id]=""});falta={};guardar();guardar=function(){}};
+M.retrato=function(d){return JSON.stringify(PROGS.map(function(p){return [d.mil[p.id],d.em[p.id]]}))};
+/* "tentou" separa "não gravou" de "não leu": o aparelho sempre tem preço, mesmo que ninguém tenha mudado nada. */
+var tentou=false;
+M.corpo=function(j){tentou=true;return {mil:j.mil,em:j.em,atualizado:new Date().toISOString()}};
+M.temAlgo=function(){return tentou||PROGS.some(function(p){return M.doc.em[p.id]})};
+$("mils").addEventListener("input",function(e){var p=e.target.dataset.p;if(!p)return;if(!(p in mexeu))mexeu[p]=S.mil[p];S.mil[p]=num(e.target.value);pintar()});
+$("mils").addEventListener("change",fecharMil);
+/* Ao sair do campo, espera o toque terminar: redesenhar a tela no meio dele faria o botão tocado não responder. */
+$("mils").addEventListener("focusout",function(){fecharMil();setTimeout(mostrarMil,300)});
+document.addEventListener("visibilitychange",function(){if(document.hidden)fecharMil()});
+window.addEventListener("pagehide",fecharMil);
 $("inMilhas").value=n0(S.milhas);$("inCash").value=br(S.cash);$("inTaxa").value=br(S.taxa);
 $("inMilhas").addEventListener("input",function(){S.milhas=inteiro(this.value);pintar()});
 $("inMilhas").addEventListener("blur",function(){if(S.milhas)this.value=n0(S.milhas)});
@@ -382,7 +521,7 @@ function ajuda(){var p=num($("ajPago").value),q=inteiro($("ajMilhas").value);ach
   $("ajUsar").disabled=!achado;$("ajUsar").textContent=achado?"Usar "+rs2(achado)+" em "+nome:"Usar este valor"}
 $("ajPago").addEventListener("input",ajuda);$("ajMilhas").addEventListener("input",ajuda);
 $("progs").addEventListener("click",ajuda);
-$("ajUsar").onclick=function(){if(!achado)return;S.mil[S.prog]=achado;$("mil-"+S.prog).value=br(achado);mudouMil()};
+$("ajUsar").onclick=function(){if(!achado)return;S.mil[S.prog]=achado;$("mil-"+S.prog).value=br(achado);mexeu[S.prog]=0;pintar();fecharMil()};
 /* Cofre de milhas: quanto a família tem, de quem é, quando vence e quando foi conferido.
    Não guarda senha, login, CPF nem número de conta. O valor em reais é só estimativa desta página:
    não é gravado em lugar nenhum e não entra no patrimônio nem na conta de 2029. */
@@ -533,7 +672,7 @@ function pintarPromo(){var mil=S.mil[P.prog]||0,c=contaPromo(P,mil),np=nomeProg(
   if(S.milhas>0){var pede=S.milhas*S.pax,qp=S.pax>1?S.pax+" pessoas":"1 pessoa";
     h+='<p class="sub">'+(P.prog!==S.prog?"A passagem lá de cima está em "+nomeProg(S.prog)+". Milhas "+np+" não servem para ela."
       :"A passagem lá de cima pede "+n0(pede)+" milhas para "+qp+": "+(tem+c.total>=pede?(tem>=pede?"o cofre já dá, sem comprar.":"com esta compra, dá."):"mesmo comprando, faltam "+n0(pede-tem-c.total)+".")+" Cada pessoa tem a sua conta.")+"</p>"}
-  $("proRes").innerHTML=h+'<p class="nota" style="margin-top:0">Compre só com a viagem escolhida. Confira a <a href="#escolinha">lista antes de transferir</a>.</p>'}
+  $("proRes").innerHTML=h+'<button type="button" class="btn b2" data-comprei>Comprei, anotar no cofre</button><p class="nota" style="margin-top:0">Compre só com a viagem escolhida. Confira a <a href="#escolinha">lista antes de transferir</a>.</p>'}
 $("proProgs").innerHTML=PROGS.map(function(p){return '<button type="button" data-p="'+p.id+'">'+p.n+"</button>"}).join("");
 $("proProgs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;P.prog=b.dataset.p;pintarPromo()});
 if(P.pago){$("proPago").value=br(P.pago);$("proPontos").value=n0(P.pontos);$("proBonus").value=br(P.bonus)}
@@ -604,16 +743,371 @@ $("cofLista").addEventListener("click",function(e){var b=e.target.closest("butto
     el.appendChild(d);el.hidden=false;clearTimeout(tDesf);tDesf=setTimeout(semDesfazer,8000);guardarCofre()}});
 $("cofViagem").addEventListener("change",function(){var t=this.value.trim(),m=lerMes(t);if(t&&!m)return;C.doc.viagem=m;C.doc.viagemEm=carimbo(C.doc.viagemEm);guardarCofre()});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)pintar()});
+C.limpar=function(d){return limparCofre(d,hojeISO())};
+C.corpo=function(j){return {v:1,atualizado:j.atualizado,viagem:j.viagem,viagemEm:j.viagemEm,saldos:j.saldos,apagados:j.apagados}};
+C.temAlgo=function(){return !!(C.doc.saldos.length||C.doc.apagados.length||C.doc.viagem)};
+C.kit={S:S,P:P,PROGS:PROGS,MAXS:MAXS,num:num,inteiro:inteiro,n0:n0,rs2:rs2,br:br,p2:p2,nomeProg:nomeProg,novoId:novoId,vivos:vivos,fmtData:fmtData,fmtMes:fmtMes,mesValido:mesValido,horaOk:horaOk,carimbo:carimbo,
+  horaDe:horaDe,esquecerApagado:esquecerApagado,acharSaldo:acharSaldo,guardarCofre:guardarCofre,guardar:guardar,pintar:pintar};
 pintar();
 })();
 </script>
 <script>
+/* Facilidades da aba: anotar do seu jeito, conferência rápida, milhas para cada viagem, comparar programas, resumo e calendário.
+   Nada aqui envia mensagem, compra ou emite sozinho. O texto colado é lido no aparelho e não é guardado. */
+(function(){
+"use strict";
+var C=window.__cofre,K=C.kit,S=K.S,PROGS=K.PROGS,EX=C.exemplo,n0=K.n0,rs2=K.rs2,esc=C.esc,nomeProg=K.nomeProg;
+var $=function(id){return document.getElementById(id)};
+function hoje(){return C.hojeISO()}
+function irPara(id,foco){var e=$(id);if(!e)return;e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});if(foco)$(foco).focus({preventScroll:true})}
+function opcoes(sel,vazio){return (vazio?'<option value="">Escolha</option>':"")+PROGS.map(function(p){return '<option value="'+p.id+'"'+(p.id===sel?" selected":"")+">"+p.n+"</option>"}).join("")}
+
+/* ---------- Ler texto livre ---------- */
+var MES={};["janeiro","fevereiro","marco","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"].forEach(function(m,i){MES[m]=i+1;MES[m.slice(0,3)]=i+1});
+var RM="(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)";
+var STOP={};("smiles gol latam pass multiplus tam azul fidelidade tudoazul livelo esfera outro clube conta programa milhas milha pontos ponto saldo total vence vencem vencimento venceu expira expiram validade valido validos ate em no na nos nas de do da dos das e ou com tem tenho temos tinha mais menos mil hoje amanha eu meu minha meus minhas nosso nossa nossos nossas voce voces ola oi extrato disponivel disponiveis resumo data dia mes ano meses dias anos quantidade nome titular paguei comprei comprou ganhei ganhou recebi recebeu juntei juntou transferi transferiu guardei anotei anotar anota coloca colocar temos agora hoje vi conta contas conferi gastei usei sobrou sobraram restam entraram entrou caiu cairam a o as os um uma para por que ja so ainda bonus compra compradas transferencia credito creditadas compramos comprar ganhamos recebemos juntamos gastou gastamos gastar usou usamos usar usadas usados gastas gastos compradas comprados recebidas recebidos emiti emitiu emitimos resgatei resgatou resgate perdi perdeu perdemos vendi vendeu tirei tirou tirar tira somei soma somar passei passou enviei enviou mandei mandou transferimos entrada saida expirar expirando expirou expiraram vencer vencendo vencido vencidas venceram milhao milhoes possui conferido ficou ficaram resta nivel categoria diamante ouro prata cliente esta esse este foi foram tambem sempre somente apenas nao sim la aqui juntos ambos cada ainda quase cerca "+Object.keys(MES).join(" ")).split(" ").forEach(function(p){STOP[p]=1});
+function simples(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function iso(a,m,d){var s=a+"-"+K.p2(m)+"-"+K.p2(d);return C.dataValida(s)?s:null}
+function ano(a){a=+a;return a<100?2000+a:a}
+function somaMeses(h,n){var p=h.split("-"),t=(+p[0])*12+(+p[1])-1+n,a=Math.floor(t/12),m=t%12+1,d=+p[2];while(d>28&&!iso(a,m,d))d--;return iso(a,m,d)}
+function fimDoMes(a,m){var d=31;while(!iso(a,m,d))d--;return iso(a,m,d)}
+/* Acha as datas da linha e apaga elas do texto, para o dia e o ano não virarem quantidade.
+   Só o mês: usa o dia 1, para avisar antes. Se for o mês de hoje, usa o último dia, porque o dia 1 já passou. */
+function lerDatas(t,h){var l=[],a0=+h.slice(0,4);
+  function regra(re,f){t=t.replace(re,function(){var a=arguments,i=a[a.length-2],r=f(a);if(!r||!r.iso)return a[0];l.push({iso:r.iso,aprox:!!r.aprox,i:i});return a[0].replace(/./g," ")})}
+  function jaFoi(i){return /(?:venceu|venceram|expirou|expiraram)[^0-9]{0,14}$/.test(t.slice(Math.max(0,i-30),i))}
+  function semAno(m,d,i){var s=iso(a0,m,d);if(jaFoi(i))return s&&s<=h?s:iso(a0-1,m,d);return s&&s<h?iso(a0+1,m,d):s||iso(a0+1,m,d)}
+  function soMes(a,m){return a===a0&&m===+h.slice(5,7)?fimDoMes(a,m):iso(a,m,1)}
+  var NAOQ="(?![.,]\\d|\\s*(?:mil|k|milh\\w*|pontos?|pts)\\b)";
+  regra(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})\b/g,function(a){return {iso:iso(ano(a[3]),+a[2],+a[1])}});
+  regra(new RegExp("\\b(\\d{1,2})[ºo]?\\s+de\\s+"+RM+"(?:\\s+de\\s+|\\s*\\/\\s*|\\s+)(20\\d{2})\\b"+NAOQ,"g"),function(a){return {iso:iso(+a[3],MES[a[2]],+a[1])}});
+  regra(new RegExp("\\b(\\d{1,2})[ºo]?\\s+de\\s+"+RM+"\\b","g"),function(a){return {iso:semAno(MES[a[2]],+a[1],a[a.length-2])}});
+  regra(new RegExp("\\b"+RM+"(?:\\s+de\\s+|\\s*\\/\\s*|\\s+)(20\\d{2}|\\d{2})\\b"+NAOQ,"g"),function(a){return {iso:soMes(ano(a[2]),MES[a[1]]),aprox:true}});
+  regra(/\b(0?[1-9]|1[0-2])\/(\d{4})\b/g,function(a){return {iso:soMes(+a[2],+a[1]),aprox:true}});
+  regra(/\b(\d{1,2})\/(\d{1,2})\b/g,function(a){return +a[2]>12&&+a[2]>=a0%100&&+a[1]>=1&&+a[1]<=12?{iso:soMes(ano(a[2]),+a[1]),aprox:true}:{iso:semAno(+a[2],+a[1],a[a.length-2])}});
+  regra(/\b(?:em|daqui a)\s+(\d{1,3})\s+(dias?|mes(?:es)?|anos?)\b/g,function(a){var n=+a[1];return {iso:/^d/.test(a[2])?C.maisDias(h,n):somaMeses(h,/^a/.test(a[2])?n*12:n)}});
+  regra(new RegExp("\\b(?:em|ate|de)\\s+"+RM+"\\b","g"),function(a){return {iso:MES[a[1]]===+h.slice(5,7)?fimDoMes(a0,MES[a[1]]):semAno(MES[a[1]],1,a[a.length-2]),aprox:true}});
+  return {t:t,datas:l}}
+function lerProg(t){return /\b(smiles|gol)\b/.test(t)?"smiles":/\b(latam|multiplus)\b/.test(t)?"latam":/\b(azul|tudoazul)\b/.test(t)?"azul":/\b(livelo|esfera)\b/.test(t)?"outro":""}
+function lerDono(orig,t,donos){var i,m,re,x,l=donos.slice().sort(function(a,b){return b.length-a.length});
+  function serve(p){return p&&p.length>1&&!STOP[simples(p)]&&(!/mente$/.test(simples(p))||simples(p)==="clemente")}
+  function maiu(p){return p.charAt(0).toUpperCase()+p.slice(1)}
+  function nome(p,q){return C.limparNome(maiu(p)+(q?" "+maiu(q):""))}
+  /* Nome mais comprido primeiro. "Ana Paula" no texto não é a "Ana" do cofre: fica o nome inteiro, e a conferência pergunta. */
+  for(i=0;i<l.length;i++){m=new RegExp("(^|[^a-z])("+simples(l[i]).replace(/[^a-z ]/g,".")+")(?![a-z])").exec(t);if(!m)continue;
+    x=/^\s+([A-Za-zÀ-ÖØ-öø-ÿ]+)(\s*:|\s+(?:tem|tinha|com|possui)\b)?/.exec(orig.slice(m.index+m[0].length));
+    if(x&&x[1].length>2&&serve(x[1])&&(x[2]||/^[A-ZÀ-ÖØ-Þ]/.test(x[1]))&&!donos.some(function(d){return simples(d)===simples(x[1])}))return nome(l[i],x[1]);
+    return l[i]}
+  re=/(?:([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+)\s+)?([A-Za-zÀ-ÖØ-öø-ÿ]+)\s*(?:\btem\b|\btinha\b|\bcom\b|\bpossui\b|:)/g;while((m=re.exec(orig)))if(serve(m[2]))return serve(m[1])?nome(m[1],m[2]):nome(m[2]);
+  re=/(?:^|[^A-Za-zÀ-ÿ])([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+)/g;while((m=re.exec(orig))){if(serve(m[1])){x=/^\s+([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+)/.exec(orig.slice(m.index+m[0].length));return nome(m[1],x&&serve(x[1])?x[1]:"")}re.lastIndex=m.index+m[0].length}
+  re=/(?:^|\s)(?:de|do|da)\s+([A-Za-zÀ-ÿ]+)/g;while((m=re.exec(orig)))if(serve(m[1]))return nome(m[1]);
+  return ""}
+/* O que a frase pede: "comprou" soma, "gastou" tira, "tem" troca o saldo. Verbo que serve para os 2 lados devolve "" e a pessoa escolhe. */
+var PEDE=[["somar",/\b(?:compr(?:ei|ou|amos|aram|ad[ao]s?|as?)|ganh(?:ei|ou|amos|aram|[ao]s?)|receb(?:i|eu|emos|eram|id[ao]s?)|entr(?:ou|aram)|caiu|cairam|creditad[ao]s?|bonus|som(?:ei|ar|a)|mais(?=\s+\d))\b/g],
+  ["tirar",/\b(?:gast(?:ei|ou|amos|aram|[ao]s?)|us(?:ei|ou|amos|aram|ad[ao]s?)|emit(?:i|iu|imos|iram)|resgat(?:ei|ou|amos|aram|ad[ao]s?)|perd(?:i|eu|emos|eram|id[ao]s?)|vend(?:i|eu|emos|eram|id[ao]s?)|tir(?:ei|ou|amos|ar|a)|menos(?=\s+\d))\b/g],
+  ["",/\b(?:transfer(?:i|iu|imos|iram|id[ao]s?)|pass(?:ei|ou|amos)|envi(?:ei|ou)|mand(?:ei|ou)|junt(?:ei|ou|amos|aram)|venceu|venceram|expirou|expiraram)\b/g],
+  ["tem",/\b(?:tem|tenho|temos|tinha|ficou|ficaram|sobrou|sobraram|resta|restam|conferi|saldo|total|disponive\w*)\b/g]];
+function pedido(antes,depois){var r=null,i=-1;
+  PEDE.forEach(function(p){var m;p[1].lastIndex=0;while((m=p[1].exec(antes)))if(m.index>i){i=m.index;r=p[0]}});if(r!==null)return r;
+  i=1e9;PEDE.slice(0,3).forEach(function(p){p[1].lastIndex=0;var m=p[1].exec(depois);if(m&&m.index<i){i=m.index;r=p[0]}});return r}
+function lerTexto(texto,h,donos){donos=donos||[];var itens=[],fora=[],ctx={prog:"",dono:""};
+  String(texto||"").slice(0,6000).normalize("NFC").split(/[\n\r;]+/).forEach(function(o){
+    o=o.replace(/[\t\u00a0]/g," ").replace(/(^|[^\d.,])(?:\d{3}\.\d{3}\.\d{3}[- ]?\d{2}|\d{3} \d{3} \d{3}[- ]\d{2}|\d{9}-?\d{2}|\d{4}(?:[ -]?\d{4}){3})(?![\d\/]|[.,]\d)/g,function(x,a){return a+x.slice(a.length).replace(/./g," ")});
+    var s=simples(o);if(s.length!==o.length||!s.trim())return;
+    var d=lerDatas(s,h),q=[],m,re=/(r\$\s*)?(\d{1,3}(?:[.,]\d{3})+(?!\d)|\d{1,3}(?: \d{3})+(?![\d.,])|\d+)(?:[.,](\d{1,2})(?!\d))?(?:\s*(milhao|milhoes|mil|k)\b)?(?:\s+de(?=\s+(?:milhas|pontos)))?\s*(%|milhas?\b|pontos?\b|pts\b|pessoas?\b|dias?\b|anos?\b|mes(?:es)?\b|passagens?\b)?/g;
+    while((m=re.exec(d.t))){var me=null,gr=/^milh/.test(m[4]||""),v=parseFloat(m[2].replace(/[., ]/g,"")+(m[3]?"."+m[3]:""))*(gr?1e6:m[4]?1e3:1),u=m[5]||"",un=/^(milha|ponto|pts)/.test(u),f=m.index+m[0].length;
+      /* "30 mil e 500" e "1 milhão e 200 mil" são 1 número só. */
+      if(gr&&!u){me=/^\s*e\s+meio\b/.exec(d.t.slice(f));if(me){v+=5e5;f+=me[0].length;re.lastIndex=f}}
+      if(m[4]&&!u&&!me){var x2=/^\s*(?:e\s+(?=\d)|(?=\d{3}(?!\d)))(\d{1,3})(?![\d.,])(\s*mil\b)?(?!\s*(?:mil\b|k\b|%|reais|dias?\b|mes(?:es)?\b|anos?\b|pessoas?\b|passagens?\b))/.exec(d.t.slice(f));if(x2&&gr===!!x2[2]){v+=+x2[1]*(gr?1e3:1);f+=x2[0].length;re.lastIndex=f}}
+      if(m[1]||(u&&!un))continue;if(!m[4]&&!un&&(v<100||/^(19|20)\d\d$/.test(m[2])))continue;
+      v=Math.round(v);if(v<1||v>9999999)continue;q.push({v:v,i:m.index,f:f})}
+    if(!q.length){ctx.prog=lerProg(s)||ctx.prog;var dn=lerDono(o,s,donos);if(dn)ctx.dono=dn;return}
+    var cortes=[0];
+    for(var k=0;k<q.length-1;k++){var meio=d.t.slice(q[k].f,q[k+1].i),ult=-1,r2=/[,.]\s| e | \+ | \| /g,x;while((x=r2.exec(meio))){ult=x.index;r2.lastIndex=x.index+1}
+      cortes.push(ult>=0?q[k].f+ult:lerProg(s.slice(cortes[k],q[k].i))?q[k].f:q[k+1].i)}
+    cortes.push(s.length);var antes=null;
+    q.forEach(function(it,k){var a=cortes[k],b=cortes[k+1],ts=s.slice(a,b),to=o.slice(a,b),dono=lerDono(to,ts,donos),eu=/\b(eu|meu|minha|minhas|meus|tenho)\b/.test(ts);
+      ctx.prog=lerProg(ts)||ctx.prog;ctx.dono=dono||(eu?"":ctx.dono);
+      var ds=d.datas.filter(function(z){return z.i>=a&&z.i<b}).sort(function(y,z){return y.i-z.i}),
+        dv=ds.filter(function(z){return /(venc\w*|expir\w*|valid\w*|ate)[^0-9]{0,14}$/.test(s.slice(Math.max(a,z.i-26),z.i))||/^(ate)\b/.test(s.slice(z.i))})[0]
+          ||(ds.length===1&&ds[0].iso>=h&&!/(conferi\w*|credit\w*)[^0-9]{0,10}$/.test(s.slice(Math.max(a,ds[0].i-26),ds[0].i))?ds[0]:null);
+      var pd=pedido(s.slice(a,it.i),s.slice(it.f,b)),parte=!!dv&&/\b(?:a (?:expirar|vencer)|vencem|expiram|expirando|vencendo)\b/.test(ts);if(pd===null)pd=antes;antes=pd;
+      itens.push({prog:ctx.prog,dono:ctx.dono,nome:dono||"",milhas:it.v,vence:dv?dv.iso:null,aprox:!!(dv&&dv.aprox),total:/\btotal\b/.test(ts),saldo:/\b(?:total|saldo|disponive\w*)\b/.test(ts),modo:pd===null||pd==="tem"?"trocar":pd,tem:pd==="tem",parte:parte})})});
+  function mesmo(i,j){return j!==i&&j.prog===i.prog&&(j.dono===i.dono||!i.dono)}
+  /* Extrato: "saldo 12.345" e "5.000 a expirar". A parte que vence já está dentro do saldo: separa, sem somar 2 vezes. */
+  itens=itens.filter(function(i,k){if(i.parte||i.vence||!(i.tem||i.total))return true;
+    /* O total só sai sozinho se vier depois e for mesmo a soma de 2 ou mais saldos, ou a repetição do saldo da mesma pessoa e programa.
+       Total com nome de alguém só soma saldos dessa pessoa. O que sai da lista vai para "fora", e a tela avisa. */
+    function outros(q){return itens.filter(function(j){return j!==i&&!j.total&&(q||j.prog===i.prog)})}
+    function soma(q){return outros(q).reduce(function(t,j){return t+j.milhas},0)}
+    function bate(q){var l=outros(q);return soma(q)===i.milhas&&(l.length>1?l.every(function(j){return itens.indexOf(j)<k&&(!i.nome||j.dono===i.nome)}):mesmo(i,l[0]))}
+    if(i.total&&(bate(true)||bate(false))){fora.push(i.milhas);return false}
+    /* Só desconta se o texto fala em saldo ou total, ou se a parte veio depois. Só some da lista o total que bate certo com as partes. */
+    var s=itens.reduce(function(t,j,n){return t+(j.parte&&mesmo(i,j)&&(i.saldo||n>k)?j.milhas:0)},0);
+    if(!s){i.soma=i.total&&soma(true)>0;return true}
+    if(s>=i.milhas){if(!i.saldo||s!==i.milhas)return true;fora.push(i.milhas);return false}i.cheio=i.milhas;i.milhas-=s;return true});
+  /* "Comprou 10 mil e agora tem 40 mil": vale o que tem agora. */
+  itens=itens.filter(function(i,k){return !(i.modo!=="trocar"&&itens.some(function(j,n){return n>k&&j.tem&&mesmo(i,j)}))}).slice(0,30);itens.fora=fora;return itens}
+/* Saldo que já existe para o mesmo programa e pessoa: atualiza, em vez de anotar 2 vezes. O vencido só entra se não houver outro. */
+function parecido(it,saldos,h){var l=saldos.filter(function(s){return s.prog===it.prog&&s.dono.toLowerCase()===String(it.dono||"").trim().toLowerCase()}),v=h?K.vivos(l,h):l;if(v.length)l=v;
+  return l.filter(function(s){return s.vence===(it.vence||null)})[0]||(l.length===1&&(!it.vence||!l[0].vence)?l[0]:null)}
+function porVence(a,b){return (a.vence||"9")<(b.vence||"9")?-1:(a.vence||"9")>(b.vence||"9")?1:0}
+function copia(x){return JSON.parse(JSON.stringify(x))}
+/* Faz a conta numa cópia do cofre. A tela mostra o resultado antes, e só o botão Guardar grava. */
+function simular(l,h){var W=C.doc.saldos.map(copia),usados={};
+  var passos=l.map(function(it){var d=C.limparNome(it.dono).toLowerCase();
+    function meus(){return W.filter(function(s){return s.prog===it.prog&&s.dono.toLowerCase()===d})}
+    function soma(){return K.vivos(meus(),h).reduce(function(t,s){return t+s.milhas},0)}
+    var tem=!!d&&meus().length>0,modo=tem||it.modo==="tirar"?it.modo:"novo",p={tem:tem,antes:soma(),depois:0,erro:"",nota:""},s=null,vl=K.vivos(meus(),h),
+      r=C.validarSaldo({prog:it.prog,dono:it.dono,milhas:it.milhas,vence:it.vence||null,conferido:h},h);
+    if(!r.ok){p.erro=r.erro;return p}
+    if(it.soma&&!it.certo){p.duvida=true;p.erro="Escolha o que fazer com este número.";p.nota="Este número parece ser o total dos outros. Se for, toque em Tirar este da lista.";return p}
+    if(modo===""){p.erro="Escolha o que fazer com este número.";return p}
+    if(modo==="tirar"){if(it.milhas>p.antes){p.erro=p.antes?"O cofre só tem "+n0(p.antes)+" para tirar. Confira o número.":"Não achei esse saldo no cofre para tirar.";return p}
+      var falta=it.milhas;vl.sort(porVence).forEach(function(x){var t=Math.min(falta,x.milhas);falta-=t;x.milhas-=t});W=W.filter(function(x){return x.milhas>0})}
+    else if(modo==="somar"&&(s=vl.filter(function(x){return x.vence===(it.vence||null)})[0]||(!it.vence&&vl.length===1?vl[0]:null))){
+      if(s.milhas+it.milhas>9999999){p.erro="O número ficou grande demais. Confira.";return p}
+      s.milhas+=it.milhas;if(!it.vence&&s.vence)p.nota="Fica com o vencimento que já estava, "+K.fmtData(s.vence)+". Se as novas vencem em outro dia, escreva a data."}
+    else if(modo==="trocar"&&(s=parecido(it,W.filter(function(x){return !usados[x.id]}),h))){usados[s.id]=1;
+      if(!it.vence&&s.vence)p.nota=s.vence>=h?"Continua vencendo em "+K.fmtData(s.vence)+".":"A data antiga, "+K.fmtData(s.vence)+", já passou e vai sair. Escreva a nova, se souber.";
+      s.vence=it.vence||(s.vence&&s.vence>=h?s.vence:null);s.milhas=it.milhas;s.conferido=h}
+    else{var outros=modo==="trocar"?vl.filter(function(x){return !usados[x.id]}):[],qt=outros.length===1?"1 saldo":outros.length+" saldos";
+      /* Não dá para saber qual saldo trocar: quem decide é a pessoa. */
+      if(outros.length&&!it.certo){p.duvida=true;p.erro="Escolha o que fazer com este número.";p.nota="No cofre há "+qt+" com outra data, somando "+n0(p.antes)+".";return p}
+      if(outros.length){p.nota="Entra no lugar do que estava no cofre ("+qt+").";W=W.filter(function(x){return outros.indexOf(x)<0})}
+      usados[r.saldo.id]=1;W.push(r.saldo)}
+    p.depois=soma();return p});
+  return {passos:passos,saldos:W}}
+/* Põe a cópia no lugar do cofre, com hora nova só no que mudou. Devolve a função que desfaz.
+   Ela só desfaz se ninguém mexeu nesses saldos depois, nem em outro celular. */
+function marca(id){return C.doc.saldos.concat(C.doc.apagados).reduce(function(h,x){return x.id===id?x.em:h},"")}
+function trocarCofre(W){var era={},ficou={},novo={};function cara(s){return JSON.stringify([s.prog,s.dono,s.milhas,s.vence,s.conferido])}
+  function por(s){s=copia(s);s.em=K.horaDe(s.id);K.esquecerApagado(s.id);if(K.acharSaldo(s.id))C.doc.saldos=C.doc.saldos.map(function(x){return x.id===s.id?s:x});else C.doc.saldos.push(s)}
+  W.forEach(function(s){novo[s.id]=1});C.doc.saldos.slice().forEach(function(s){if(!novo[s.id]){era[s.id]=copia(s);tirarSaldo(s)}});
+  W.forEach(function(s){var a=K.acharSaldo(s.id);if(a&&cara(a)===cara(s))return;era[s.id]=a?copia(a):null;por(s)});
+  var ids=Object.keys(era);ids.forEach(function(id){ficou[id]=marca(id)});
+  return function(){if(ids.some(function(id){return marca(id)!==ficou[id]}))return false;
+    ids.forEach(function(id){if(era[id])por(era[id]);else tirarSaldo(K.acharSaldo(id))});return true}}
+var MUDOU="O cofre mudou depois disso, então não desfiz. Confira o saldo e acerte em Editar.";
+
+var rasc=[],MODOS=[["trocar","O saldo agora é este"],["somar","Somar ao que já tem"],["tirar","Tirar do que já tem"],["novo","Anotar como outro saldo"]];
+function donosDoCofre(){var v={},l=[];C.doc.saldos.forEach(function(s){var k=s.dono.toLowerCase();if(!v[k]){v[k]=1;l.push(s.dono)}});return l}
+/* Um nome quase igual no cofre: "Ana Paula" no texto e "Ana" guardada. */
+function quaseIgual(it){function p1(t){return simples(t).split(" ")[0]}var d=C.limparNome(it.dono);return d&&!donosDoCofre().some(function(x){return simples(x)===simples(d)})?donosDoCofre().filter(function(x){return p1(x)===p1(d)&&simples(x)!==simples(d)})[0]:null}
+function dicas(){if(!rasc.length)return;var h=hoje(),r=simular(rasc,h);
+  rasc.forEach(function(it,i){var p=r.passos[i],q=p.tem||it.outra?null:quaseIgual(it);if(!$("rasDica"+i))return;
+    $("rk"+i).value=p.duvida?"":it.modo;
+    $("rkCx"+i).hidden=!(p.tem||it.soma||it.modo==="tirar");
+    $("rasDica"+i).innerHTML=(p.tem&&!p.erro?"<span>No cofre: "+n0(p.antes)+". <b>Vai ficar: "+n0(p.depois)+".</b></span>":"")+(p.nota?"<span>"+p.nota+"</span>":"")+
+      (it.cheio?"<span>O saldo é "+n0(it.cheio)+". Tirei daqui o que vence antes, que está anotado à parte.</span>":"")+
+      (it.aprox&&it.vence?"<span>Só veio o mês, então usei "+K.fmtData(it.vence)+"."+(it.vence.slice(0,7)===h.slice(0,7)?" <b>Está vencendo agora.</b>":"")+"</span>":"")+
+      (q?'<span>No cofre há '+esc(q)+'. É a mesma pessoa? <button type="button" class="lk" data-ser="'+i+'">Sim, é '+esc(q)+'</button> <button type="button" class="lk" data-outra="'+i+'">Não, é outra pessoa</button></span>':"")})}
+function pintarRasc(){$("rasCx").hidden=!rasc.length;
+  $("rasLista").innerHTML=rasc.map(function(it,i){return '<div class="ras"><div class="f"><label for="rp'+i+'">Programa</label><select id="rp'+i+'" data-i="'+i+'" data-c="prog">'+opcoes(it.prog,!it.prog)+'</select></div>'+
+    '<div class="f"><label for="rd'+i+'">De quem é</label><input id="rd'+i+'" data-i="'+i+'" data-c="dono" maxlength="20" autocomplete="off" placeholder="primeiro nome" value="'+esc(it.dono)+'"></div>'+
+    '<div class="f"><label for="rm'+i+'">Milhas</label><input id="rm'+i+'" data-i="'+i+'" data-c="milhas" inputmode="numeric" autocomplete="off" value="'+n0(it.milhas)+'"></div>'+
+    '<div class="f"><label for="rv'+i+'">Vence em</label><input id="rv'+i+'" data-i="'+i+'" data-c="vence" type="date" value="'+(it.vence||"")+'"></div>'+
+    '<div class="f tudo" id="rkCx'+i+'"><label for="rk'+i+'">O que fazer com este número</label><select id="rk'+i+'" data-i="'+i+'" data-c="modo">'+'<option value="">Escolha</option>'+MODOS.map(function(m){return '<option value="'+m[0]+'">'+m[1]+"</option>"}).join("")+"</select></div>"+
+    '<p class="err" id="rasErr'+i+'" role="alert"></p><div class="dica" id="rasDica'+i+'"></div><button type="button" class="lk" data-tirar="'+i+'">Tirar este da lista</button></div>'}).join("");
+  dicas();$("rasOk").textContent=rasc.length>1?"Guardar os "+rasc.length+" saldos":"Guardar este saldo"}
+function mostrarRasc(l){rasc=l;pintarRasc();var fora=l.fora||[];
+  $("rasFora").hidden=!fora.length;$("rasFora").textContent=fora.length?"Deixei fora da lista o total de "+fora.map(n0).join(" e de ")+", porque ele já está nos outros números. Se for um saldo separado, use Adicionar saldo.":"";if(l.length){irPara("rasCx");var f=l.map(function(x,i){return !x.prog?"rp"+i:!x.dono?"rd"+i:!$("rkCx"+i).hidden&&!$("rk"+i).value?"rk"+i:""}).filter(Boolean)[0];if(f)$(f).focus({preventScroll:true})}}
+$("livre").addEventListener("submit",function(e){e.preventDefault();$("livOk").textContent="";var l=lerTexto($("livTxt").value,hoje(),donosDoCofre());
+  $("livErr").textContent=l.length?"":"Não achei nenhuma quantidade. Escreva assim: Ana tem 30 mil Smiles, vence em março de 2027.";mostrarRasc(l)});
+$("rasLista").addEventListener("input",function(e){var i=e.target.dataset.i,c=e.target.dataset.c;if(!c)return;var it=rasc[i];
+  it[c]=c==="milhas"?K.inteiro(e.target.value):e.target.value||(c==="vence"?null:"");if(c==="vence")it.aprox=false;if(c==="milhas")it.cheio=0;if(c==="modo")it.certo=true;if(c==="dono")it.outra=false;$("rasErr"+i).textContent="";dicas()});
+$("rasLista").addEventListener("click",function(e){var b=e.target.closest("[data-tirar],[data-ser],[data-outra]");if(!b)return;
+  if(b.dataset.outra){var o=+b.dataset.outra;rasc[o].outra=true;$("rasErr"+o).textContent="";dicas();$("rd"+o).focus({preventScroll:true});return}
+  if(b.dataset.ser){var i=+b.dataset.ser,q=quaseIgual(rasc[i]);if(q){rasc[i].dono=q;$("rasErr"+i).textContent="";$("rd"+i).value=q;dicas();$("rd"+i).focus({preventScroll:true})}return}
+  rasc.splice(+b.dataset.tirar,1);pintarRasc()});
+$("rasCanc").onclick=function(){rasc=[];pintarRasc()};
+$("rasOk").onclick=function(){var r=simular(rasc,hoje()),n=rasc.length,bom=true;
+  r.passos.forEach(function(p,i){if(!p.erro&&!p.tem&&!rasc[i].outra&&quaseIgual(rasc[i]))p.erro="Diga se é a mesma pessoa.";$("rasErr"+i).textContent=p.erro;if(p.erro)bom=false});if(!bom)return;
+  if(r.saldos.length>K.MAXS&&r.saldos.length>C.doc.saldos.length){$("rasErr0").textContent="O cofre guarda até "+K.MAXS+" saldos. Apague alguns antes.";return}
+  var volta=trocarCofre(r.saldos),e=$("livOk"),b=document.createElement("button");e.textContent=n>1?"Pronto, "+n+" anotações guardadas no cofre. ":"Pronto, guardado no cofre. ";
+  b.type="button";b.className="lk";b.textContent="Desfazer";b.onclick=function(){var deu=volta();e.textContent=deu?"Desfeito. O cofre voltou ao que era.":MUDOU;if(deu)K.guardarCofre()};e.appendChild(b);
+  $("livTxt").value="";rasc=[];pintarRasc();K.guardarCofre()};
+/* Da conta da promoção direto para o cofre. O bônus vai separado, porque costuma vencer antes. */
+document.addEventListener("click",function(e){if(!e.target.closest("[data-comprei]"))return;var P=K.P,b=Math.round(P.pontos*P.bonus/100);$("livOk").textContent="";$("livErr").textContent="";
+  mostrarRasc([{prog:P.prog,dono:"",milhas:P.pontos,vence:null,modo:"novo"}].concat(b>0?[{prog:P.prog,dono:"",milhas:b,vence:null,modo:"novo"}]:[]))});
+
+/* ---------- Conferência rápida ---------- */
+var SITE={smiles:"https://www.smiles.com.br/",latam:"https://latampass.latam.com/pt_br/",azul:"https://www.voeazul.com.br/br/pt/programa-fidelidade"};
+var fila=null,feitos=0,filaN=0;
+function atual(){while(fila&&fila.length){var s=K.acharSaldo(fila[0]);if(s)return s;fila.shift()}return null}
+function pintarConf(){var n=C.doc.saldos.length;$("cofFer").hidden=!n;if(!fila){$("confCx").hidden=true;$("confCx").innerHTML="";$("confAbre").hidden=false;return}
+  var s=atual();$("confCx").hidden=false;$("confAbre").hidden=true;
+  if(!s){$("confCx").innerHTML='<p><b>Pronto.</b> '+(feitos===1?"1 saldo conferido.":feitos+" saldos conferidos.")+'</p><button type="button" class="lk" data-cf="fim">Fechar</button>';return}
+  /* A tela se redesenha quando a pessoa volta de outro aplicativo: o que ela já digitou fica. */
+  var q0=$("confQ"),dig=q0&&q0.dataset.id===s.id?{q:q0.value,v:$("confV").value!==$("confV").defaultValue?$("confV").value:null,f:document.activeElement&&document.activeElement.id}:null,passou=!!s.vence&&s.vence<hoje();
+  $("confCx").innerHTML='<p class="sub">'+(filaN-fila.length+1)+" de "+filaN+"</p><p><b>"+esc(nomeProg(s.prog))+" · "+esc(s.dono)+"</b></p><p>Da última vez: <b>"+n0(s.milhas)+"</b>"+(s.vence?(passou?", venceu em ":", vence em ")+K.fmtData(s.vence):"")+
+    (SITE[s.prog]?' · <a href="'+SITE[s.prog]+'" target="_blank" rel="noopener">Abrir o site</a>':"")+'</p><div class="f"><label for="confQ">Quantas tem agora (0 se acabou)</label><input id="confQ" data-id="'+s.id+'" inputmode="numeric" autocomplete="off" placeholder="'+n0(s.milhas)+'"></div><div class="f"><label for="confV">'+(passou?"Nova data de vencimento, se souber":"Vence em")+'</label><input id="confV" type="date" value="'+(s.vence&&!passou?s.vence:"")+'"></div>'+
+    '<div class="dupla"><button type="button" class="btn" data-cf="igual">Está igual</button><button type="button" class="btn b2" data-cf="muda">Mudou, salvar</button></div><p class="err" id="confErr" role="alert"></p><div class="acoes"><button type="button" class="lk" data-cf="pula">Pular</button><button type="button" class="lk" data-cf="fim">Parar</button></div>';
+  if(dig){$("confQ").value=dig.q;if(dig.v!==null)$("confV").value=dig.v;if(dig.f==="confQ"||dig.f==="confV")$(dig.f).focus({preventScroll:true})}}
+function comecarConf(){fila=C.doc.saldos.slice().sort(function(a,b){return a.conferido<b.conferido?-1:a.conferido>b.conferido?1:0}).map(function(s){return s.id});filaN=fila.length;feitos=0;pintarConf();irPara("confCx")}
+function tirarSaldo(s){var h=K.horaDe(s.id);C.doc.saldos=C.doc.saldos.filter(function(x){return x.id!==s.id});C.doc.apagados.push({id:s.id,em:h})}
+$("confAbre").onclick=comecarConf;
+$("confCx").addEventListener("click",function(e){var b=e.target.closest("[data-cf]");if(!b)return;var a=b.dataset.cf,s=atual();
+  if(a==="fim"||!s){fila=null;pintarConf();return}
+  if(a!=="pula"){var cv=$("confV");if(cv.validity.badInput||(cv.value&&!C.dataValida(cv.value))){$("confErr").textContent="A data não está completa. Confira o dia, o mês e o ano.";cv.focus();return}
+    if(a==="igual"&&cv.value)s.vence=cv.value;
+    if(a==="muda"){var t=$("confQ").value.trim(),q=K.inteiro(t);
+      if(!/\d/.test(t)||q>9999999){$("confErr").textContent="Escreva quantas milhas tem agora.";$("confQ").focus();return}
+      if(q===0)tirarSaldo(s);else{s.milhas=q;s.vence=cv.value||null}}
+    s.conferido=hoje();s.em=K.horaDe(s.id);feitos++}
+  fila.shift();if(a==="pula")pintarConf();else K.guardarCofre();var q2=$("confQ");if(q2)q2.focus({preventScroll:true})});
+$("confCx").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="confQ"){e.preventDefault();$("confCx").querySelector('[data-cf="'+(e.target.value.trim()?"muda":"igual")+'"]').click()}});
+
+/* ---------- Milhas para cada viagem (o dinheiro da viagem mora na config "viagens" da Central; aqui só as milhas) ---------- */
+var CV="milhas-viagens-v1",MAXV=20;
+function nomeViagem(t){return String(t==null?"":t).replace(/\d(?:[ .-]?\d){8,}/g,"").replace(/[^0-9A-Za-zÀ-ÖØ-öø-ÿ' .-]/g,"").replace(/\s+/g," ").trim().slice(0,30).trim()}
+function validarViagem(b){b=b&&typeof b==="object"?b:{};var nome=nomeViagem(b.nome),q=Math.round(Number(b.milhas)),p=Math.round(Number(b.pax)),t=Number(b.taxa)||0;
+  if(!nome)return {ok:false,erro:"Escreva para onde é a viagem."};if(!PROGS.some(function(x){return x.id===b.prog}))return {ok:false,erro:"Escolha o programa."};
+  if(!(q>=1&&q<=9999999))return {ok:false,erro:"Coloque quantas milhas a passagem pede por pessoa."};if(!(p>=1&&p<=12))return {ok:false,erro:"De 1 a 12 pessoas."};
+  return {ok:true,viagem:{id:typeof b.id==="string"&&/^[a-z0-9]{1,12}$/.test(b.id)?b.id:K.novoId(),nome:nome,prog:b.prog,milhas:q,pax:p,taxa:t>0&&t<1e5?Math.round(t*100)/100:0,mes:K.mesValido(b.mes)?b.mes:null,emitida:C.dataValida(b.emitida)?b.emitida:null,emiEm:K.horaOk(b.emiEm)}}}
+/* Por dentro usa o mesmo formato do cofre ("saldos" e "apagados"), para juntar 2 celulares com a mesma regra. */
+function limparV(o){o=o&&typeof o==="object"?o:{};var ids={},out=[],ap=[];
+  (Array.isArray(o.viagens)?o.viagens:Array.isArray(o.saldos)?o.saldos:[]).forEach(function(b){if(out.length>=200)return;var r=validarViagem(b);if(r.ok&&!ids[r.viagem.id]){ids[r.viagem.id]=1;r.viagem.em=K.horaOk(b.em);out.push(r.viagem)}});
+  (Array.isArray(o.apagados)?o.apagados:[]).forEach(function(b){if(b&&typeof b.id==="string"&&/^[a-z0-9]{1,12}$/.test(b.id)&&K.horaOk(b.em)&&!ids[b.id]){ids[b.id]=1;ap.push({id:b.id,em:b.em})}});
+  ap.sort(function(a,b){return a.em<b.em?1:a.em>b.em?-1:a.id<b.id?-1:1});
+  return {v:1,atualizado:typeof o.atualizado==="string"?o.atualizado:"",sinc:o.sinc===true,viagem:null,viagemEm:"",saldos:out,apagados:ap.slice(0,200)}}
+function porId(a,b){return a.id<b.id?-1:1}
+/* "Emitida" tem hora própria. Assim, quem edita o nome num celular desatualizado não apaga a emissão feita no outro. */
+function juntarV(conta,aqui){var j=C.juntar(conta,aqui),m={};[conta,aqui].forEach(function(d){d.saldos.forEach(function(v){if(!m[v.id]||v.emiEm>m[v.id].emiEm)m[v.id]=v})});
+  j.saldos=j.saldos.map(function(v){var e=m[v.id];if(e.emiEm===v.emiEm)return v;var n=copia(v);n.emitida=e.emitida;n.emiEm=e.emiEm;return n});return j}
+var V=window.__viagens={exemplo:EX,doc:limparV(null),aoMudar:null,limpar:limparV,juntar:juntarV,
+  retrato:function(d){return JSON.stringify([d.saldos.slice().sort(porId).map(function(v){return [v.id,v.em,v.nome,v.prog,v.milhas,v.pax,v.taxa,v.mes,v.emitida,v.emiEm]}),d.apagados.slice().sort(porId).map(function(x){return [x.id,x.em]})])},
+  corpo:function(j){return {v:1,atualizado:j.atualizado,viagens:j.saldos,apagados:j.apagados}},
+  temAlgo:function(){return !!(V.doc.saldos.length||V.doc.apagados.length)},
+  aplicar:function(d){if(EX)return;V.doc=limparV(d);gravarV();pintarV()},sincronizado:function(){if(EX)return;V.doc.sinc=true;gravarV()},
+  estado:function(m){$("viaNuvem").textContent=m}};
+function gravarV(){if(EX)return;try{localStorage.setItem(CV,JSON.stringify(V.doc))}catch(e){}}
+function guardarV(){if(!EX){V.doc.atualizado=new Date().toISOString();V.doc.sinc=false;gravarV()}pintarV();if(!EX&&V.aoMudar)V.aoMudar()}
+function horaV(id){return K.carimbo(V.doc.saldos.concat(V.doc.apagados).reduce(function(h,x){return x.id===id&&x.em>h?x.em:h},""))}
+function acharV(id){return V.doc.saldos.filter(function(v){return v.id===id})[0]}
+function mesesAte(mes,h){return (+mes.slice(0,4)-+h.slice(0,4))*12+(+mes.slice(5)-+h.slice(5,7))}
+/* A mesma milha não serve para 2 viagens: a que vem antes no calendário usa primeiro, a seguinte conta com o que sobra. */
+function planos(viagens,saldos,mil,h){var W=K.vivos(saldos,h).map(copia);
+  function tem(v){return W.reduce(function(t,s){return t+(s.prog===v.prog?s.milhas:0)},0)}
+  return viagens.filter(function(v){return !v.emitida}).sort(function(a,b){return (a.mes||"9")<(b.mes||"9")?-1:(a.mes||"9")>(b.mes||"9")?1:a.nome.localeCompare(b.nome,"pt-BR")}).map(function(v){
+    var precisa=v.milhas*v.pax,passou=!!v.mes&&v.mes<h.slice(0,7),usa=passou?0:Math.min(tem(v),precisa),
+      falta=precisa-usa,meses=v.mes?mesesAte(v.mes,h):0,d=falta?{partes:[],resta:0}:dividir(v,W,h),todas=falta?0:dividir(v,saldos,h).resta;
+    /* Gasta conta por conta, como na emissão, para a viagem seguinte saber o que sobra em cada uma. */
+    if(usa){d.partes.forEach(function(p){usa-=p.milhas;gastar(W,v.prog,p.k,p.milhas,h)});gastar(W,v.prog,null,usa,h)}
+    usa=precisa-falta;
+    return {v:v,precisa:precisa,tem:usa,falta:falta,passou:passou,pct:Math.floor(usa/precisa*100),custo:falta/1000*(mil[v.prog]||0),meses:meses,porMes:falta>0&&meses>0?Math.ceil(falta/meses):0,resta:d.resta,depois:d.resta>todas}})}
+/* Tira as milhas de uma conta (ou de todas, com dono null), primeiro as que vencem antes. */
+function gastar(W,prog,dono,q,h){K.vivos(W,h).filter(function(s){return s.prog===prog&&(dono===null||s.dono.toLowerCase()===dono)}).sort(porVence).forEach(function(s){var t=Math.min(q,s.milhas);q-=t;s.milhas-=t})}
+/* De qual conta sai cada passagem: primeiro a conta com milha vencendo antes. Uma passagem sai inteira de uma conta só. */
+function dividir(v,saldos,h){var m={},l=[];K.vivos(saldos,h).forEach(function(s){if(s.prog!==v.prog)return;var k=s.dono.toLowerCase();if(!m[k]){m[k]={dono:s.dono,k:k,total:0,vence:"9"};l.push(m[k])}m[k].total+=s.milhas;if(s.vence&&s.vence<m[k].vence)m[k].vence=s.vence});
+  l.sort(function(a,b){return a.vence<b.vence?-1:a.vence>b.vence?1:b.total-a.total});var resta=v.pax,partes=[];
+  l.forEach(function(c){var n=Math.min(resta,Math.floor(c.total/v.milhas));if(n>0){partes.push({dono:c.dono,k:c.k,passagens:n,milhas:n*v.milhas});resta-=n}});
+  return {partes:partes,resta:resta}}
+function descontar(v,partes,h){var W=C.doc.saldos.map(copia);partes.forEach(function(p){gastar(W,v.prog,p.k,p.milhas,h)});
+  return trocarCofre(W.filter(function(s){return s.milhas>0}))}
+var viaId=null,emitindo=null,desfaz=null,tDesV=null;
+function frase(n){return n===1?"1 passagem":n+" passagens"}
+function pintarV(){if(desfaz&&!desfaz.vale()){desfaz=null;$("viaDesf").hidden=true}var h=hoje(),l=planos(V.doc.saldos,C.doc.saldos,S.mil,h),em=V.doc.saldos.filter(function(v){return v.emitida});
+  if(EX)V.estado("Valores de exemplo. Nada é salvo.");
+  var t=l.length?"":'<p class="sub">Nenhuma viagem anotada. Coloque um destino e veja quanto falta juntar.</p>';
+  t+=l.map(function(p){var v=p.v,q='<div class="via"><div class="l1"><span><b>'+esc(v.nome)+"</b><small>"+(v.mes?K.fmtMes(v.mes)+" · ":"")+(v.pax>1?v.pax+" pessoas":"1 pessoa")+" · "+esc(nomeProg(v.prog))+'</small></span><span class="q">'+(p.falta?p.pct+"%":p.resta?"Quase":"Dá")+"</span></div>";
+    q+='<div class="barra" role="img" aria-label="'+p.pct+'% das milhas"><i style="width:'+p.pct+'%"></i></div>';
+    if(p.passou)q+='<p class="sub">O mês desta viagem já passou. Edite ou apague.</p>';
+    else if(p.resta)q+="<p>As "+n0(p.precisa)+" milhas já estão no cofre, mas em contas separadas. <b>"+(p.depois?"Depois das viagens que vêm antes, pagam ":"Hoje pagam ")+(v.pax-p.resta)+" das "+v.pax+" passagens.</b></p>";
+    else if(!p.falta)q+="<p>As "+n0(p.precisa)+" milhas já estão no cofre.</p>";
+    else q+="<p>Tem "+n0(p.tem)+" de "+n0(p.precisa)+". <b>Faltam "+n0(p.falta)+".</b></p><p class=\"sub\">"+(p.porMes?"Juntando "+n0(p.porMes)+" por mês, chega a tempo. ":"")+(p.custo>0?"Comprar o que falta custaria cerca de R$ "+n0(p.custo)+".":"")+"</p>";
+    if(emitindo===v.id){var d=dividir(v,C.doc.saldos,h);q+='<div class="emi" id="emiCx" tabindex="-1">'+(d.resta?"<p><b>Ainda não dá para todos.</b> "+(d.partes.length?"As contas pagam "+frase(v.pax-d.resta)+" das "+v.pax+".":"Nenhuma conta paga uma passagem inteira.")+" Cada passagem sai de uma conta só.</p>"
+        :"<p><b>De qual conta sai cada passagem</b></p>"+d.partes.map(function(x){return "<p>"+esc(x.dono)+": "+frase(x.passagens)+", "+n0(x.milhas)+" milhas</p>"}).join("")+'<p class="sub">Emita no site do programa primeiro. Depois toque no botão para descontar do cofre.</p><button type="button" class="btn" data-v="feito" data-id="'+v.id+'">Já emiti, descontar do cofre</button>')+'<button type="button" class="lk" data-v="fecha">Fechar</button></div>'}
+    return q+'<div class="acoes">'+(emitindo===v.id||p.passou?"":'<button type="button" class="lk" data-v="emitir" data-id="'+v.id+'">Quem emite?</button>')+'<button type="button" class="lk" data-v="conta" data-id="'+v.id+'">Vale a pena?</button><button type="button" class="lk" data-v="edit" data-id="'+v.id+'">Editar</button><button type="button" class="lk" data-v="del" data-id="'+v.id+'">Apagar</button></div></div>'}).join("");
+  if(em.length)t+='<details class="regras"><summary>Já emitidas ('+em.length+")</summary>"+em.map(function(v){return '<p class="nota" style="margin-top:4px">'+esc(v.nome)+" · "+(v.mes?K.fmtMes(v.mes)+" · ":"")+n0(v.milhas*v.pax)+" milhas "+esc(nomeProg(v.prog))+', emitida em '+K.fmtData(v.emitida)+' <button type="button" class="lk" data-v="del" data-id="'+v.id+'">Apagar</button></p>'}).join("")+"</details>";
+  $("viaLista").innerHTML=t}
+function abrirV(v){viaId=v&&v.id||null;v=v||{};$("viaNome").value=v.nome||"";$("viaMes").value=v.mes||"";$("viaProg").innerHTML=opcoes(v.prog||S.prog);$("viaPax").value=v.pax||S.pax;$("viaMilhas").value=v.milhas?n0(v.milhas):"";$("viaTaxa").value=v.taxa?K.br(v.taxa):"";
+  $("viaErr").textContent="";$("viaForm").hidden=false;$("viaAdd").hidden=true;irPara("viaForm","viaNome")}
+function fecharV(){$("viaForm").hidden=true;$("viaAdd").hidden=false;viaId=null}
+$("viaAdd").onclick=function(){abrirV(null)};$("viaCanc").onclick=fecharV;
+$("viaForm").addEventListener("submit",function(e){e.preventDefault();var t=$("viaMes").value.trim(),mes=C.lerMes(t);if(t&&!mes){$("viaErr").textContent="Escreva o mês assim: 07/2027.";return}
+  var ant=viaId&&acharV(viaId),r=validarViagem({id:viaId,nome:$("viaNome").value,mes:mes,prog:$("viaProg").value,pax:K.inteiro($("viaPax").value),milhas:K.inteiro($("viaMilhas").value),taxa:K.num($("viaTaxa").value),emitida:ant?ant.emitida:null,emiEm:ant?ant.emiEm:""});
+  if(r.ok&&!ant&&V.doc.saldos.length>=MAXV)r={ok:false,erro:"Cabem até "+MAXV+" viagens. Apague uma antes."};
+  if(!r.ok){$("viaErr").textContent=r.erro;return}
+  var v=r.viagem;v.em=horaV(v.id);V.doc.apagados=V.doc.apagados.filter(function(x){return x.id!==v.id});
+  if(acharV(v.id))V.doc.saldos=V.doc.saldos.map(function(x){return x.id===v.id?v:x});else V.doc.saldos.push(v);
+  fecharV();guardarV();
+  if(mes&&mes>=hoje().slice(0,7)&&(!C.doc.viagem||C.doc.viagem<hoje().slice(0,7))){C.doc.viagem=mes;C.doc.viagemEm=K.carimbo(C.doc.viagemEm);K.guardarCofre()}});
+/* "vale" diz se ainda há o que desfazer: se o outro celular já desfez, o botão some. */
+function avisoV(txt,volta,vale){var e=$("viaDesf");desfaz={volta:volta,vale:vale};e.textContent=txt+" ";var b=document.createElement("button");b.type="button";b.className="lk";b.textContent="Desfazer";
+  function some(){desfaz=null;e.hidden=true}
+  b.onclick=function(){var d=desfaz;clearTimeout(tDesV);if(!d)return some();desfaz=null;var erro=d.volta();if(erro)e.textContent=erro;else some()};
+  e.appendChild(b);e.hidden=false;e.focus();clearTimeout(tDesV);tDesV=setTimeout(some,60000)}
+$("viaLista").addEventListener("click",function(e){var b=e.target.closest("[data-v]");if(!b)return;var a=b.dataset.v,v=acharV(b.dataset.id);
+  if(a==="fecha"){var ab=emitindo;emitindo=null;pintarV();var bt=$("viaLista").querySelector('[data-v="emitir"][data-id="'+ab+'"]');if(bt)bt.focus({preventScroll:true});return}if(!v)return;
+  if(a==="emitir"){emitindo=v.id;pintarV();$("emiCx").focus({preventScroll:true})}
+  else if(a==="edit")abrirV(v);
+  else if(a==="conta"){S.prog=v.prog;S.milhas=v.milhas;S.pax=v.pax;S.taxa=v.taxa;$("inMilhas").value=n0(v.milhas);$("inTaxa").value=K.br(v.taxa);K.guardar();K.pintar();irPara("hVer","inCash")}
+  else if(a==="del"){var c=v;if(viaId===v.id)fecharV();var h=horaV(v.id);V.doc.saldos=V.doc.saldos.filter(function(x){return x.id!==c.id});V.doc.apagados.push({id:c.id,em:h});guardarV();
+    avisoV("Viagem apagada.",function(){if(!acharV(c.id)){c.em=horaV(c.id);V.doc.apagados=V.doc.apagados.filter(function(x){return x.id!==c.id});V.doc.saldos.push(c)}guardarV()},function(){return !acharV(c.id)})}
+  else if(a==="feito"){if(v.emitida)return;var d=dividir(v,C.doc.saldos,hoje());if(d.resta){pintarV();return}var id=v.id,volta=descontar(v,d.partes,hoje());v.emitida=hoje();v.emiEm=K.carimbo(v.emiEm);v.em=horaV(id);emitindo=null;K.guardarCofre();guardarV();
+    avisoV("Passagens de "+v.nome+" descontadas do cofre.",function(){var x=acharV(id);if(!x||!x.emitida)return "Esta emissão já foi desfeita.";if(!volta())return MUDOU;
+      x.emitida=null;x.emiEm=K.carimbo(x.emiEm);x.em=horaV(id);K.guardarCofre();guardarV()},function(){var x=acharV(id);return !!(x&&x.emitida)})}});
+$("guardaViagem").onclick=function(){abrirV({prog:S.prog,milhas:S.milhas,pax:S.pax,taxa:S.taxa})};
+
+/* ---------- Comparar os programas ---------- */
+var CP={smiles:{m:0,t:0},latam:{m:0,t:0},azul:{m:0,t:0}},CPL=PROGS.filter(function(p){return CP[p.id]});
+if(EX)CP={smiles:{m:32000,t:48},latam:{m:20000,t:45},azul:{m:30000,t:52}};
+/* custo = quanto a passagem vale de verdade; bolso = o que sai do bolso agora, usando antes o que está no cofre. */
+function comparar(cp,cash,pax,mil,saldos,h){var tem={};K.vivos(saldos,h).forEach(function(s){tem[s.prog]=(tem[s.prog]||0)+s.milhas});
+  var l=CPL.filter(function(p){return cp[p.id].m>0&&mil[p.id]>0}).map(function(p){var c=cp[p.id],pr=c.m*pax,f=Math.max(0,pr-(tem[p.id]||0));return {id:p.id,n:p.n,custo:(c.m/1000*mil[p.id]+c.t)*pax,bolso:c.t*pax+f/1000*mil[p.id],falta:f}});
+  if(cash>0)l.push({id:"dinheiro",n:"Dinheiro",custo:cash*pax,bolso:cash*pax,falta:0});return l.sort(function(a,b){return a.custo-b.custo})}
+function pintarCmp(){var l=comparar(CP,S.cash,S.pax,S.mil,C.doc.saldos,hoje()),tem=l.some(function(x){return x.id!=="dinheiro"}),pe=S.pax>1?S.pax+" pessoas":"1 pessoa";
+  if(!tem){$("cmpRes").innerHTML='<p class="sub">Coloque quantas milhas cada programa pede. Pode deixar em branco o que não achou.</p>';return}
+  var b=l.slice().sort(function(x,y){return x.bolso-y.bolso})[0];
+  $("cmpRes").innerHTML="<div>"+l.map(function(x,i){return '<div class="linha"><span class="k"><b>'+x.n+"</b>"+(i===0&&l.length>1?' <span class="pill ok">melhor</span>':"")+"<small>"+(x.id==="dinheiro"?"preço lá de cima":(x.falta?"faltam "+n0(x.falta)+" milhas":"o cofre já paga as milhas")+", sai do bolso R$ "+n0(x.bolso))+'</small></span><span class="x">R$ '+n0(x.custo)+"</span></div>"}).join("")+"</div>"+
+    '<p class="sub">Total para '+pe+", já com as taxas e as milhas pelo nosso preço."+(b.id!==l[0].id?" Para gastar menos dinheiro agora, use <b>"+b.n+"</b>.":"")+"</p>"}
+$("cmpCampos").innerHTML=CPL.map(function(p){return '<div class="cmpL"><b>'+p.n+'</b><div class="f"><label for="cm-'+p.id+'">Milhas por pessoa</label><input id="cm-'+p.id+'" data-p="'+p.id+'" data-c="m" inputmode="numeric" autocomplete="off" value="'+(CP[p.id].m?n0(CP[p.id].m):"")+'"></div><div class="f"><label for="ct-'+p.id+'">Taxas (R$)</label><input id="ct-'+p.id+'" data-p="'+p.id+'" data-c="t" inputmode="decimal" autocomplete="off" value="'+(CP[p.id].t?K.br(CP[p.id].t):"")+'"></div></div>'}).join("");
+$("cmpCampos").addEventListener("input",function(e){var d=e.target.dataset;if(!d.p)return;CP[d.p][d.c]=d.c==="m"?K.inteiro(e.target.value):K.num(e.target.value);pintarCmp()});
+
+if(EX)$("cmpDet").open=true;
+
+/* ---------- Resumo e calendário ---------- */
+function resumo(h){var l=C.ordenar(C.doc.saldos,h),t="Nossas milhas em "+K.fmtData(h)+"\n";
+  K.vivos(l,h).forEach(function(s){t+="\n"+nomeProg(s.prog)+", "+s.dono+": "+n0(s.milhas)+(s.vence?" (vence em "+K.fmtData(s.vence)+")":"")});
+  var p=planos(V.doc.saldos,C.doc.saldos,S.mil,h).filter(function(x){return !x.passou});if(p.length)t+="\n\nViagens:";
+  p.forEach(function(x){t+="\n"+x.v.nome+(x.v.mes?", "+K.fmtMes(x.v.mes):"")+": "+(x.falta?"faltam "+n0(x.falta)+" milhas "+nomeProg(x.v.prog):x.resta?"as milhas estão em contas separadas e pagam "+(x.v.pax-x.resta)+" das "+x.v.pax+" passagens":"já temos as milhas")});
+  var a=C.tarefas(C.doc,h).filter(function(x){return x.u});if(a.length)t+="\n\nAtenção:\n"+a.slice(0,4).map(function(x){return x.t+". "+x.d}).join("\n");return t}
+function agenda(h){function e(t){return t.replace(/([\\,;])/g,"\\$1")}var l=C.doc.saldos.filter(function(s){return s.vence&&s.vence>=h});if(!l.length)return "";
+  var o=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Central da Familia//Milhas//PT","CALSCALE:GREGORIAN"];
+  l.forEach(function(s){var t=e("Vencem "+n0(s.milhas)+" milhas "+nomeProg(s.prog)+" de "+s.dono);
+    o.push("BEGIN:VEVENT","UID:"+s.id+"@milhas-central","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d{3}/g,""),"DTSTART;VALUE=DATE:"+s.vence.replace(/-/g,""),"SUMMARY:"+t);
+    [60,15].forEach(function(d){o.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+t,"TRIGGER:-P"+d+"D","END:VALARM")});o.push("END:VEVENT")});
+  return o.concat("END:VCALENDAR","").join("\r\n")}
+$("cofResu").onclick=function(){var t=resumo(hoje()),cx=$("resuTxt");cx.value=t;$("resuCx").hidden=false;cx.style.height="auto";cx.style.height=cx.scrollHeight+4+"px";$("resuMsg").textContent="";$("resuEnv").hidden=!navigator.share};
+$("resuEnv").onclick=function(){navigator.share({text:$("resuTxt").value}).catch(function(){})};
+$("resuCop").onclick=function(){var cx=$("resuTxt"),ok=function(){$("resuMsg").textContent="Copiado. Agora é só colar na conversa."},nao=function(){cx.focus();cx.select();$("resuMsg").textContent="Texto marcado. Copie e cole na conversa."};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cx.value).then(ok,nao);else nao()};
+$("resuFec").onclick=function(){$("resuCx").hidden=true};
+$("cofCal").onclick=function(){var t=agenda(hoje());if(!t){$("calMsg").textContent="Nenhum saldo tem data de vencimento anotada.";return}
+  var a=document.createElement("a"),u=URL.createObjectURL(new Blob([t],{type:"text/calendar"}));a.href=u;a.download="milhas-vencimentos.ics";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+  $("calMsg").textContent="Abra o arquivo baixado para pôr no calendário. Ele avisa 60 e 15 dias antes. Se mudar um saldo, baixe de novo."};
+
+/* ---------- O que você quer fazer? ---------- */
+$("menu").addEventListener("click",function(e){var b=e.target.closest("[data-m]");if(!b)return;var m=b.dataset.m;
+  if(m==="anotar")irPara("livre","livTxt");else if(m==="passagem"){irPara("hTab","inMilhas");$("inMilhas").select()}else if(m==="promo")irPara("promocao","proPago");
+  else if(m==="viagem")abrirV(null);else if(C.doc.saldos.length)comecarConf();else irPara("livre","livTxt")});
+
+if(EX){var x=new Date();x=function(n){var d=new Date();d=new Date(d.getFullYear(),d.getMonth()+n,1);return d.getFullYear()+"-"+K.p2(d.getMonth()+1)};
+  V.doc=limparV({viagens:[{id:"v1",nome:"Buenos Aires",prog:"latam",milhas:20000,pax:4,taxa:45,mes:x(5)},{id:"v2",nome:"Lisboa",prog:"latam",milhas:60000,pax:4,taxa:180,mes:x(14)}]})}
+else try{V.doc=limparV(JSON.parse(localStorage.getItem(CV)||"null"))}catch(e){}
+C.aoPintar=function(){pintarConf();pintarV();pintarCmp();dicas()};
+C.mais={lerTexto:lerTexto,simular:simular,parecido:parecido,planos:planos,dividir:dividir,comparar:comparar,agenda:agenda,resumo:resumo};
+C.aoPintar();
+})();
+</script>
+<script>
 /* Milheiro e cofre iguais em todos os celulares: quem entra na Central lê e grava em docs, painel "milhas"
-   (config/milheiros e cofre/saldos). Sem login tudo funciona do mesmo jeito e fica só no aparelho.
+   (config/milheiros, cofre/saldos e cofre/viagens). Sem login tudo funciona do mesmo jeito e fica só no aparelho.
    O cofre guarda saldo, dono, vencimento e data de conferência. Nunca senha, login, CPF ou número de conta. */
 (function(){
 "use strict";
-var M=window.__milhas,C=window.__cofre,$=function(id){return document.getElementById(id)},el=$("nuvem");
+var M=window.__milhas,C=window.__cofre,V=window.__viagens,$=function(id){return document.getElementById(id)},el=$("nuvem");
 var SO_AQUI="Salvo só neste aparelho.";
 if(C.exemplo){el.textContent="Valores de exemplo. Nada é salvo.";return}
 if(!window.supabase){el.textContent=SO_AQUI;return}
@@ -629,50 +1123,59 @@ function tela(m){modo=m;var troca=m==="trocar";$("conta").hidden=false;$("ctErr"
   $("ctSenha").setAttribute("autocomplete",troca?"new-password":"current-password");
   $("ctSenha").value="";$("ctSenha2").value="";$("ctBtn").textContent=troca?"Salvar senha":"Entrar"}
 
-var t=null;
-function gravar(){clearTimeout(t);t=setTimeout(function(){
-  sb.from("docs").upsert({painel:"milhas",colecao:"config",doc_id:"milheiros",dados:{mil:M.S.mil,atualizado:new Date().toISOString()}},{onConflict:"painel,colecao,doc_id"})
-    .then(function(r){salvo(r.error?"Não salvou na conta da família. Ficou salvo neste aparelho.":"Salvo na conta da família.")},
-          function(){salvo("Sem internet agora. Ficou salvo neste aparelho.")})},800)}
-function salvo(msg){el.textContent=msg+" ";var b=document.createElement("button");b.type="button";b.className="lk";b.textContent="Sair desta conta";
-  b.onclick=function(){try{if(C.doc.sinc)localStorage.removeItem("milhas-cofre-v1")}catch(e){}sb.auth.signOut().finally(function(){location.reload()})};el.appendChild(b)}
-/* O cofre: outro documento, e 2 celulares podem mexer ao mesmo tempo. Por isso nunca grava por cima:
-   lê a conta, junta com o aparelho e só grava se ninguém gravou no meio (atualizado_em, que o banco carimba). Se gravou, lê e junta de novo. */
-var tc=null,pend=false,ocupado=false,denovo=false,VEZES=5;
-function gravarCofre(){if(C.exemplo)return;pend=true;clearTimeout(tc);tc=setTimeout(function(){pend=false;lerCofre()},800)}
-function docCofre(q){return q.eq("painel","milhas").eq("colecao","cofre").eq("doc_id","saldos")}
-function acertarCofre(vez){
-  return docCofre(sb.from("docs").select("dados,atualizado_em")).maybeSingle().then(function(q){
-    if(q.error)throw q.error;
-    var nuvem=C.limparCofre(q.data&&q.data.dados,C.hojeISO()),j=C.juntar(nuvem,C.doc),foto=C.retrato(j);
-    if(foto!==C.retrato(C.doc))C.aplicar(j);
-    if(foto===C.retrato(nuvem)){if(q.data)C.sincronizado();return !!q.data}
-    var dados={v:1,atualizado:j.atualizado,viagem:j.viagem,viagemEm:j.viagemEm,saldos:j.saldos,apagados:j.apagados};
-    var g=q.data?docCofre(sb.from("docs").update({dados:dados})).eq("atualizado_em",q.data.atualizado_em).select("doc_id")
-      :sb.from("docs").insert({painel:"milhas",colecao:"cofre",doc_id:"saldos",dados:dados}).select("doc_id");
-    return g.then(function(r){
-      if(r.error&&r.error.code!=="23505")throw r.error;
-      if(r.error||!r.data||!r.data.length){if(vez>=VEZES)throw new Error("não gravou");return acertarCofre(vez+1)}
-      if(foto===C.retrato(C.doc))C.sincronizado();
-      return true})})}
-function lerCofre(){if(C.exemplo)return;C.aoMudar=gravarCofre;
-  if(ocupado){denovo=true;return}
-  ocupado=true;
-  return acertarCofre(1).then(function(naConta){C.estado(naConta?"Cofre salvo na conta da família.":"Salvo neste aparelho.")},function(e){
-    var nada=C.doc.sinc||!(C.doc.saldos.length||C.doc.apagados.length||C.doc.viagem);
-    C.estado(nada?"Não deu para ler o cofre da conta da família agora. Usando o que está neste aparelho."
-      :navigator.onLine===false||/fetch|network|load failed/i.test(e&&e.message||"")?"Sem internet agora. O cofre ficou salvo neste aparelho."
-      :"O cofre não salvou na conta da família. Ficou salvo neste aparelho.")
-  }).then(function(){ocupado=false;if(denovo){denovo=false;return lerCofre()}})}
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&C.aoMudar&&!pend)lerCofre()});
-function carregar(){$("conta").hidden=true;
+/* Troca só a frase, sem refazer o botão: ele podia sumir no meio do toque. */
+function salvo(msg){var b=el.querySelector("button");if(b){el.firstChild.nodeValue=msg+" ";return}el.textContent=msg+" ";b=document.createElement("button");b.type="button";b.className="lk";b.textContent="Sair desta conta";
+  b.onclick=function(){function fim(){location.reload()}saindo=true;try{M.sair();if(C.doc.sinc)localStorage.removeItem("milhas-cofre-v1");if(V.doc.sinc)localStorage.removeItem("milhas-viagens-v1")}catch(e){}setTimeout(fim,LIMITE);sb.auth.signOut().finally(fim)};el.appendChild(b)}
+/* O preço, o cofre e as viagens: 2 celulares podem mexer ao mesmo tempo. Por isso nunca grava por cima:
+   lê a conta, junta com o aparelho e só grava se ninguém gravou no meio (atualizado_em, que o banco carimba). Se gravou, lê e junta de novo.
+   L é o que está no aparelho (M, C ou V); f são as frases que a pessoa lê; pausa é quanto espera antes de gravar.
+   Pedido sem resposta em 30 s é cancelado e não trava os próximos. Depois do toque em "Sair desta conta", nenhuma resposta vale. */
+var VEZES=5,LIMITE=30000,saindo=false;
+function pedir(q){var ct=window.AbortController?new AbortController():null,t;if(ct&&q.abortSignal)q=q.abortSignal(ct.signal);
+  return Promise.race([q,new Promise(function(ok,no){t=setTimeout(function(){no(new Error("lenta"));if(ct)ct.abort()},LIMITE)})])
+    .then(function(r){clearTimeout(t);if(saindo)throw new Error("saiu");return r})}
+function sincronizador(L,colecao,docId,pausa,f){var tc=null,pend=false,ocupado=false,denovo=false;
+  function gravar(){if(L.exemplo)return;pend=true;clearTimeout(tc);tc=setTimeout(function(){pend=false;ler()},pausa)}
+  function este(q){return q.eq("painel","milhas").eq("colecao",colecao).eq("doc_id",docId)}
+  function acertar(vez){
+    return pedir(este(sb.from("docs").select("dados,atualizado_em")).maybeSingle()).then(function(q){
+      if(q.error)throw q.error;
+      var nuvem=L.limpar(q.data&&q.data.dados),j=L.juntar(nuvem,L.doc),foto=L.retrato(j);
+      if(foto!==L.retrato(L.doc)){L.aplicar(j);if(f.chegou)f.chegou()}
+      if(foto===L.retrato(nuvem)||q.data&&L.nadaNovo&&L.nadaNovo(nuvem,j)){if(q.data)L.sincronizado();return !!q.data}
+      var dados=L.corpo(j);
+      var g=q.data?este(sb.from("docs").update({dados:dados})).eq("atualizado_em",q.data.atualizado_em).select("doc_id")
+        :sb.from("docs").insert({painel:"milhas",colecao:colecao,doc_id:docId,dados:dados}).select("doc_id");
+      return pedir(g).then(function(w){
+        if(w.error&&w.error.code!=="23505")throw w.error;
+        if(w.error||!w.data||!w.data.length){if(vez>=VEZES)throw new Error("não gravou");return acertar(vez+1)}
+        if(foto===L.retrato(L.doc))L.sincronizado();
+        return true})})}
+  function ler(){if(L.exemplo||saindo)return;L.aoMudar=gravar;
+    if(ocupado){denovo=true;return}
+    ocupado=true;
+    return acertar(1).then(function(naConta){return naConta&&L.doc.sinc?f.ok:"Salvo neste aparelho."},function(e){var m=e&&e.message||"";
+      return m==="lenta"?"A internet está lenta agora. "+f.fica:L.doc.sinc||!L.temAlgo()?f.ler:navigator.onLine===false||/fetch|network|load failed/i.test(m)?"Sem internet agora. "+f.fica:f.nao
+    }).then(function(msg){if(saindo)return;L.estado(msg);ocupado=false;if(denovo){denovo=false;return ler()}})}
+  document.addEventListener("visibilitychange",function(){if(!document.hidden&&L.aoMudar&&!pend)ler()});
+  return ler}
+/* Com preço digitado e ainda não guardado, não diz "Salvo". Espera o toque terminar: a frase nova pode tirar o botão de baixo do dedo. */
+var frase="";
+function mostrar(){if(frase)salvo(M.digitando()?"Saia do campo para salvar o preço.":frase+M.aviso())}
+M.estado=function(msg){frase=msg;setTimeout(mostrar,300)};
+$("mils").addEventListener("input",mostrar);$("ajUsar").addEventListener("click",mostrar);
+/* Pausa 0: a pessoa já terminou de digitar. */
+var lerPreco=sincronizador(M,"config","milheiros",0,{ok:"Salvo na conta da família.",ler:"Não deu para ler a conta da família agora. Usando o que está neste aparelho.",
+  fica:"Ficou salvo neste aparelho.",nao:"Não salvou na conta da família. Ficou salvo neste aparelho."});
+var lerCofre=sincronizador(C,"cofre","saldos",800,{ok:"Cofre salvo na conta da família.",ler:"Não deu para ler o cofre da conta da família agora. Usando o que está neste aparelho.",
+  fica:"O cofre ficou salvo neste aparelho.",nao:"O cofre não salvou na conta da família. Ficou salvo neste aparelho."});
+var lerViagens=sincronizador(V,"cofre","viagens",800,{ok:"Viagens salvas na conta da família.",ler:"Não deu para ler as viagens da conta da família agora. Usando o que está neste aparelho.",
+  fica:"As viagens ficaram salvas neste aparelho.",nao:"As viagens não salvaram na conta da família. Ficaram salvas neste aparelho.",
+  /* Emitir mexe na viagem e no cofre. Se chegou viagem nova do outro celular, relê o cofre também. */
+  chegou:function(){lerCofre()}});
+function carregar(){$("conta").hidden=true;frase="Salvo neste aparelho.";
   sb.from("pessoas").select("papel").maybeSingle().then(function(r){if(r.data&&r.data.papel==="romero"){var v=document.querySelector(".volta");if(v)v.hidden=false}},function(){});
-  return sb.from("docs").select("dados").eq("painel","milhas").eq("colecao","config").eq("doc_id","milheiros").maybeSingle().then(function(q){
-    if(q.error){salvo("Não deu para ler a conta da família agora. Usando o que está neste aparelho.");return}
-    M.aoMudar=gravar;
-    if(q.data&&q.data.dados&&q.data.dados.mil){M.aplicar(q.data.dados.mil);salvo("Salvo na conta da família.")}
-    else gravar();
-  }).then(lerCofre)}
+  lerPreco();lerCofre();lerViagens()}
 function seguir(user){if(user&&user.user_metadata&&user.user_metadata.trocar_senha)tela("trocar");else carregar()}
 
 $("ctForm").addEventListener("submit",function(ev){ev.preventDefault();var b=$("ctBtn"),err=$("ctErr");if(b.disabled)return;err.textContent="";
