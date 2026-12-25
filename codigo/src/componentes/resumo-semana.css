@@ -183,3 +183,36 @@
   inline-size: 100%;
   justify-content: center;
 }
+
+/* Semana, Mês e Ano na mesma folha (25/12/2026) */
+.semana-periodos { margin-block-end: 16px; }
+.semana-tambem { margin-block-start: 10px; text-align: center; }
+.periodo .din.hero { display: block; margin-block: 6px 8px; }
+.periodo-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 20px 0 0; border-block: 1px solid var(--rule); }
+.periodo-tres > div { padding: 12px 12px 12px 0; min-inline-size: 0; }
+.periodo-tres > div + div { padding-inline-start: 12px; border-inline-start: 1px solid var(--rule); }
+.periodo-tres dt { font: 500 14px/1.3 var(--font); color: var(--muted); }
+.periodo-tres dd { margin: 2px 0 0; font-size: 18px; }
+.periodo-tres .din { font-weight: 700; white-space: nowrap; }
+.periodo-tres .faltou dt, .periodo-tres .faltou .din { color: var(--warn-ink); }
+.periodo-tres .sobrou dt, .periodo-tres .sobrou .din { color: var(--accent-ink); }
+@media (max-width: 400px) { .periodo-tres dd { font-size: 16px; } .periodo-tres .din .cents { display: none; } }
+.periodo-sem { margin-block-start: 16px; }
+.periodo-t { margin: 28px 0 8px; font: 700 18px/1.3 var(--font); letter-spacing: -.01em; }
+.periodo-barras-h { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.periodo-barras-h li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: baseline; }
+.periodo-barras-h .n { font-weight: 600; overflow-wrap: anywhere; }
+.periodo-barras-h .din { font-weight: 600; }
+.periodo-barras-h .b { grid-column: 1 / -1; block-size: 8px; border-radius: 99px; background: var(--raised); overflow: hidden; }
+.periodo-barras-h .b i { display: block; block-size: 100%; border-radius: 99px; background: var(--accent); }
+.periodo-tipos .tile { inline-size: 40px; block-size: 40px; border-radius: 12px; background: var(--raised); color: var(--ink-2); display: grid; place-items: center; flex: none; }
+.periodo-tipos .m b { display: block; font-weight: 600; }
+.periodo-rodape { margin-block-start: 16px; }
+/* os 12 meses numa linha só; aqui não existe a linha tracejada do valor do dia */
+.semana-dias.periodo-meses { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; margin-block-end: 4px; }
+.semana-dias.periodo-meses::before { display: none; }
+.periodo-destaques { margin: 0; display: grid; }
+.periodo-destaques > div { padding-block: 12px; }
+.periodo-destaques > div + div { border-block-start: 1px solid var(--rule); }
+.periodo-destaques dt { font: 500 14px/1.3 var(--font); color: var(--muted); }
+.periodo-destaques dd { margin: 2px 0 0; font: 600 16px/1.4 var(--font); overflow-wrap: anywhere; }

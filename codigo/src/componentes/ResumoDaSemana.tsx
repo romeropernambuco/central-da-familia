@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, Trophy, Wrench } from 'lucide-react'
 import { useDadosDoDia, useOlhoApp, useSessaoAtual } from '../app/contexto'
 import { useLeituraRemota } from '../app/useLeituraRemota'
-import { dataCurta, hojeRecife, plural, reais } from '../lib/formato'
+import { dataCurta, hojeRecife, mesLongo, plural, reais } from '../lib/formato'
 import { mascararTexto } from '../lib/olho'
 import { lerLancamentosMes } from '../lib/resumo/leituras'
 import { Botao, Din, Sheet } from './base'
@@ -15,6 +15,8 @@ import {
   vitoriaDaSemana,
   type ResumoSemana,
 } from './resumoSemanaDados'
+import { ResumoDoMesVista, RetrospectivaVista } from './ResumoPeriodos'
+import { anoDaRetrospectiva, mesFechado } from './resumoPeriodoDados'
 import './resumo-semana.css'
 
 const INICIAIS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
@@ -76,6 +78,7 @@ export function ResumoDaSemana() {
           <button type="button" className="btn primary semana-abrir" onClick={() => setAberto(true)}>
             Abrir o resumo <ArrowRight size={20} aria-hidden="true" />
           </button>
+          <p className="sub semana-tambem">Dentro tem também o mês e o ano.</p>
         </>
       ) : s ? (
         <p className="sub">Nenhum gasto anotado nessa semana.</p>
@@ -107,25 +110,50 @@ function FolhaDaSemana({
   oculto: boolean
   fechar: () => void
 }) {
+  const [periodo2, setPeriodo2] = useState<'semana' | 'mes' | 'ano'>('semana')
   const [jeito, setJeito] = useState<'cartaz' | 'equipe'>('cartaz')
   const esconde = (t: string) => (oculto ? mascararTexto(t) : t)
+  const hoje = hojeRecife()
+  const titulo =
+    periodo2 === 'semana'
+      ? 'Resumo da semana'
+      : periodo2 === 'mes'
+        ? `Resumo de ${mesLongo(mesFechado(hoje) + '-01')}`
+        : `Retrospectiva de ${anoDaRetrospectiva(hoje)}`
   return (
-    <Sheet titulo="Resumo da semana" subtitulo={periodo} fechar={fechar}>
-      <div className="seg semana-jeito" role="group" aria-label="Como ver a semana">
-        <button type="button" aria-pressed={jeito === 'cartaz'} onClick={() => setJeito('cartaz')}>
-          Cartaz
+    <Sheet titulo={titulo} subtitulo={periodo2 === 'semana' ? periodo : undefined} fechar={fechar}>
+      <div className="seg semana-periodos" role="group" aria-label="Qual período ver">
+        <button type="button" aria-pressed={periodo2 === 'semana'} onClick={() => setPeriodo2('semana')}>
+          Semana
         </button>
-        <button type="button" aria-pressed={jeito === 'equipe'} onClick={() => setJeito('equipe')}>
-          Equipe
+        <button type="button" aria-pressed={periodo2 === 'mes'} onClick={() => setPeriodo2('mes')}>
+          Mês
+        </button>
+        <button type="button" aria-pressed={periodo2 === 'ano'} onClick={() => setPeriodo2('ano')}>
+          Ano
         </button>
       </div>
-      {jeito === 'cartaz' ? (
-        <Cartaz s={s} oculto={oculto} esconde={esconde} />
-      ) : (
-        <Equipe s={s} oculto={oculto} esconde={esconde} />
+      {periodo2 === 'semana' && (
+        <>
+          <div className="pills semana-jeito" role="group" aria-label="Como ver a semana">
+            <button type="button" className="pill" aria-pressed={jeito === 'cartaz'} onClick={() => setJeito('cartaz')}>
+              Cartaz
+            </button>
+            <button type="button" className="pill" aria-pressed={jeito === 'equipe'} onClick={() => setJeito('equipe')}>
+              Equipe
+            </button>
+          </div>
+          {jeito === 'cartaz' ? (
+            <Cartaz s={s} oculto={oculto} esconde={esconde} />
+          ) : (
+            <Equipe s={s} oculto={oculto} esconde={esconde} />
+          )}
+        </>
       )}
+      {periodo2 === 'mes' && <ResumoDoMesVista oculto={oculto} />}
+      {periodo2 === 'ano' && <RetrospectivaVista oculto={oculto} />}
       <a className="btn line semana-gastos" href="#/lancamentos" onClick={fechar}>
-        Ver a semana em Gastos <ArrowRight size={20} aria-hidden="true" />
+        Ver tudo em Gastos <ArrowRight size={20} aria-hidden="true" />
       </a>
     </Sheet>
   )
