@@ -38,11 +38,13 @@
 .orcamento-f29 .pills .pill { display: inline-flex; align-items: center; gap: 8px; padding-inline-start: 6px; }
 
 /* Acabamento de 24/11 (tarde) — mesma estrutura, mais clara a hierarquia */
-/* 1. De quem é o orçamento: 3 botões iguais, lado a lado, sem quebrar no celular; "só ver" embaixo do nome */
-.orcamento-f29 > .pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; max-inline-size: 560px; }
-.orcamento-f29 > .pills .pill { min-inline-size: 0; min-block-size: 52px; padding: 6px 12px 6px 8px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); white-space: normal; text-align: start; }
+/* 1. De quem é o orçamento: cada botão do tamanho do nome, que fica inteiro numa linha só; quando não cabem
+   todos lado a lado, os que sobram descem para a linha de baixo (antes a largura era fatiada em partes iguais
+   e, com 4 ou 5 pessoas no celular, o nome quebrava letra por letra); "só ver" embaixo do nome */
+.orcamento-f29 > .pills { display: flex; flex-wrap: wrap; gap: 8px; max-inline-size: 560px; }
+.orcamento-f29 > .pills .pill { flex: 0 1 auto; max-inline-size: 100%; min-block-size: 52px; padding: 6px 12px 6px 8px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); white-space: normal; text-align: start; }
 .orcamento-f29 > .pills .pill[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 0 0 2px var(--accent); }
-.orcamento-f29 .pill-nome { display: grid; min-inline-size: 0; line-height: 1.15; overflow-wrap: anywhere; }
+.orcamento-f29 .pill-nome { display: grid; justify-items: start; min-inline-size: 0; line-height: 1.15; text-align: start; overflow-wrap: break-word; }
 .orcamento-f29 .pill-nome .pill-dono { margin: 2px 0 0; font-size: 12px; font-weight: 500; opacity: 1; color: var(--muted); }
 
 /* 2. Atalhos (Hoje, Sobra, Compras): viram abas discretas, para não parecerem os botões das pessoas */
