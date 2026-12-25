@@ -17,6 +17,7 @@ import { EscritorioInicio } from './EscritorioInicio'
 import { InformarSaldo } from '../planejamento/SaldoConta'
 import { ResumoApresentacao } from './ResumoFamilia'
 import { UltimosLancamentos } from './UltimosLancamentos'
+import { ResumoDaSemana } from '../../componentes/ResumoDaSemana'
 import { SobreHoje } from './SobreHoje'
 import { Linha2028Resumo } from '../../componentes/Linha2028'
 import { SetaDoMes } from '../../componentes/SetaDoMes'
@@ -250,7 +251,12 @@ function InicioReformulado() {
             </section>
           )
         }
-        lancamentos={<UltimosLancamentos />}
+        lancamentos={
+          <>
+            <ResumoDaSemana />
+            <UltimosLancamentos />
+          </>
+        }
         resumo={
           <ResumoApresentacao
             {...{ resumo, repetir, hoje, oculto }}
@@ -351,6 +357,7 @@ function InicioFamilia() {
           jaMostrados={JA_NO_TOPO}
           informarSaldo={casal && api.salvarSaldoConta ? () => setSaldo(true) : undefined}
         />
+        <ResumoDaSemana />
         <UltimosLancamentos />
       </div>
       {saldo && <InformarSaldo fechar={() => setSaldo(false)} />}
