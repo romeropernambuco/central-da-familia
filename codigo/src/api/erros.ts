@@ -66,9 +66,9 @@ export const TRADUZ: Record<string, string> = {
   // convite por e-mail (casal e pessoa)
   'entre com o e-mail do convite': 'Entre com o mesmo e-mail que recebeu o convite.',
   'confirme o seu e-mail com o codigo de 6 numeros antes de entrar na familia':
-    'Confirme o seu e-mail com o código de 6 números antes de entrar na família.',
+    'Confirme o seu e-mail: saia, toque em "Primeiro acesso ou esqueci a senha" e abra o link que chegar.',
   'entre com o codigo de 6 numeros enviado pro e-mail do convite':
-    'Pra entrar na família, saia e entre de novo com o código de 6 números que chega no e-mail do convite.',
+    'Para entrar na família, saia e entre de novo pelo link de "Primeiro acesso ou esqueci a senha".',
   'esse e-mail ja foi convidado nesta familia':
     'Esse e-mail já foi convidado nesta família. A pessoa só precisa entrar com ele.',
   'a familia ja tem 50 pessoas': 'A família já tem 50 pessoas.',
