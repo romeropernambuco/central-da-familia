@@ -109,7 +109,11 @@
   .orc-v3 #oCompras .compras-todas { margin-block-start: auto; align-self: flex-start; }
   .orc-v3 :is(#oOnde, #oRepete, #oCompras) { grid-column: span 2; }
   .orc-v3 .tela-larga:not(:has(#oRepete)) #oCompras { grid-column: span 4; }
-  .orc-pote3d { inline-size: 84px; }
+  /* sem o cartão da semana e do mês (ele some quando o mês passou do combinado), as linhas ficavam com 5 e 4
+     das 6 colunas e sobrava um vazio à direita: os cartões de baixo passam a dividir a linha meio a meio */
+  .orc-v3 .tela-larga:not(:has(#oRitmo)) :is(#oOnde, #oRepete, #oCompras) { grid-column: span 3; }
+  .orc-v3 .tela-larga:not(:has(#oRitmo)):not(:has(#oRepete)) #oCompras { grid-column: 1 / -1; }
+  .orc-pote3d { inline-size: 84px; block-size: auto; }
 }
 
 /* ============================================================================================
@@ -199,8 +203,12 @@
 .orc-v3 .onde-lista > li + li::before { content: ""; position: absolute; inset-block-start: 0; inset-inline: 52px 0; block-size: 1px; background: var(--rule); }
 .orc-v3 .onde-lista { gap: 0; }
 .orc-v3 .onde-lista > li { position: relative; padding-block: 12px; }
-.orc-v3 .repete-lista .m { display: grid; grid-template-columns: minmax(0, auto) auto; justify-content: start; align-items: center; column-gap: 8px; }
-.orc-v3 .repete-lista .m small { grid-column: 1 / -1; }
+/* o nome ocupa a linha inteira; as bolinhas (uma por vez que a compra voltou) ficam embaixo, coladas no
+   "3 vezes" que elas contam (antes ficavam soltas ao lado do nome e desalinhavam quando o nome quebrava) */
+.orc-v3 .repete-lista .m { display: grid; grid-template-columns: auto minmax(0, 1fr); justify-content: start; align-items: center; column-gap: 8px; }
+.orc-v3 .repete-lista .m b { grid-column: 1 / -1; }
+.orc-v3 .repete-lista .m .repete-vezes { grid-column: 1; grid-row: 2; align-self: start; block-size: 20px; align-items: center; } /* 20 px = altura da linha do texto ao lado */
+.orc-v3 .repete-lista .m small { grid-column: 2; grid-row: 2; }
 .orc-v3 .repete-vezes { margin: 0; flex-wrap: nowrap; }
 .orc-v3 .repete-vezes i { inline-size: 6px; block-size: 6px; }
 
