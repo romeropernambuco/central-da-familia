@@ -278,7 +278,7 @@ function ConvidarAlguem({ aoConvidar }: { aoConvidar: () => void }) {
         <small>
           {jaConvidado
             ? 'Convite guardado. A mensagem não leva nenhum valor em dinheiro: só o link e o e-mail.'
-            : 'A pessoa entra com esse e-mail, digita o código de 6 números que chega nele e já cai na família.'}
+            : 'A pessoa entra com esse e-mail. Na primeira vez, ela toca em "Primeiro acesso ou esqueci a senha", recebe um link e cria a senha.'}
         </small>
       </label>
       <div className="row-btns" style={{ marginTop: 10 }}>
@@ -373,6 +373,12 @@ function JaEntrou({ c }: { c: ConviteFamilia }) {
   )
 }
 
+/** No app real ainda não dá para cancelar convite: a frase só promete o que existe. */
+const fraseOutroEmail = (podeCancelar: boolean) =>
+  podeCancelar
+    ? 'Se ela usar outro e-mail, cancele e convide de novo.'
+    : 'Por aqui, ainda não dá para cancelar um convite nem trocar o e-mail dele.'
+
 function QuemEsta({ lista, mudou }: { lista: ConviteFamilia[] | null; mudou: () => void }) {
   const { api, familia } = useSessaoAtual()
   const { tentar, toast } = useAcoes()
@@ -461,11 +467,7 @@ function QuemEsta({ lista, mudou }: { lista: ConviteFamilia[] | null; mudou: () 
         ))}
       </ul>
       <p className="sub" style={{ marginTop: 8 }}>
-        A pessoa entra com o mesmo e-mail do convite.{' '}
-        {/* no app real ainda não dá para cancelar convite: a frase só promete o que existe */}
-        {api.cancelarConvite
-          ? 'Se ela usar outro e-mail, cancele e convide de novo.'
-          : 'Por aqui, ainda não dá para cancelar um convite nem trocar o e-mail dele.'}
+        A pessoa entra com o mesmo e-mail do convite. {fraseOutroEmail(!!api.cancelarConvite)}
       </p>
       {cancelar && (
         <Sheet titulo={textoPrivado(`Cancelar o convite de ${cancelar.nome}?`)} fechar={() => setCancelar(null)}>
